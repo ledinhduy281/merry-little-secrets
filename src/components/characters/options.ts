@@ -70,6 +70,7 @@ export const OUTFIT_STYLE_OPTIONS: Array<{ value: OutfitStyle; label: string }> 
   { value: 'shawl', label: 'Áo choàng vai' },
   { value: 'fairIsle', label: 'Áo len họa tiết Noel' },
   { value: 'collaredSweater', label: 'Áo len cổ sơ mi' },
+  { value: 'dressShirt', label: 'Áo sơ mi' },
 ];
 
 export const COLOR_OPTIONS: Array<{ value: OutfitColor; label: string }> = [
@@ -114,7 +115,7 @@ export const ACCESSORY_OPTIONS: Array<{ value: Accessory; label: string }> = [
   { value: 'chageeTea', label: 'Ly trà sữa Chagee' },
   { value: 'gameController', label: 'Tay cầm chơi game' },
   { value: 'dumbbell', label: 'Cầm cục tạ gym' },
-  { value: 'bingsuBowl', label: 'Tô Bingsu dâu kem' },
+  { value: 'bingsuBowl', label: 'Tô Bingsu xoài' },
   { value: 'gundamModel', label: 'Mô hình Gundam dưới chân' },
   { value: 'cocoaMug', label: 'Ly cacao nóng bốc khói' },
   { value: 'giftBox', label: 'Ôm hộp quà Giáng sinh' },

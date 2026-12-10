@@ -211,11 +211,6 @@ export function AudioPlayer({
               aria-label="Âm lượng nhạc nền"
               className="h-1.5 w-20 cursor-pointer accent-[#234D3C]"
             />
-            {!customAudioUrl && (
-              <span className="hidden text-[10px] text-[#6B5144]/75 md:inline">
-                Kevin MacLeod (CC BY)
-              </span>
-            )}
           </div>
         )}
 

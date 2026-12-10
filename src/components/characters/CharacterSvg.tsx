@@ -220,9 +220,49 @@ export function CharacterSvg({
         {/* Legs / lower winter silhouette */}
         <path d="M95 216 L90 250 L108 250 L114 216 Z" fill={pantsFill} stroke={pantsStroke} strokeWidth="1.2" />
         <path d="M126 216 L132 250 L150 250 L145 216 Z" fill={pantsFill} stroke={pantsStroke} strokeWidth="1.2" />
-        {/* Cozy winter boots */}
-        <path d="M84 246 C84 241 96 240 109 243 L110 252 L83 252 Z" fill="#5A3E32" />
-        <path d="M131 243 C144 240 156 241 156 246 L157 252 L130 252 Z" fill="#5A3E32" />
+        {/* Footwear: either 1 gym slide + 1 barefoot (missing slipper) or cozy winter boots */}
+        {config.footwear === 'missingOneSlipper' ? (
+          <g>
+            {/* Left foot: sporty gym slide sandal */}
+            <path
+              d="M85 246 C86 240 97 239 109 243 L109 247 L85 247 Z"
+              fill={skin.base}
+              stroke={skin.shadow}
+              strokeWidth="1"
+            />
+            <rect x="82" y="246" width="29" height="6" rx="2.8" fill="#1E293B" />
+            <rect
+              x="91"
+              y="240"
+              width="12"
+              height="6.5"
+              rx="2.5"
+              fill="#2563EB"
+              stroke="#1E293B"
+              strokeWidth="1"
+            />
+            <line x1="94" y1="240.5" x2="94" y2="246" stroke="#FAF6EF" strokeWidth="1.2" />
+            <line x1="99" y1="240.5" x2="99" y2="246" stroke="#FAF6EF" strokeWidth="1.2" />
+
+            {/* Right foot: barefoot — lost 1 slipper! */}
+            <path
+              d="M131 243 C139 241 149 242 154 246 C156.5 248 156 252 152 252 L131 252 Z"
+              fill={skin.base}
+              stroke={skin.shadow}
+              strokeWidth="1.2"
+            />
+            <circle cx="154.5" cy="249.5" r="2.1" fill={skin.base} stroke={skin.shadow} strokeWidth="0.9" />
+            <circle cx="151.5" cy="247.8" r="1.8" fill={skin.base} stroke={skin.shadow} strokeWidth="0.9" />
+            <text x="160" y="247" fontSize="12" fontWeight="bold" fill="#9E3545">
+              ?
+            </text>
+          </g>
+        ) : (
+          <>
+            <path d="M84 246 C84 241 96 240 109 243 L110 252 L83 252 Z" fill="#5A3E32" />
+            <path d="M131 243 C144 240 156 241 156 246 L157 252 L130 252 Z" fill="#5A3E32" />
+          </>
+        )}
 
         {/* Left Arm */}
         <g
@@ -419,6 +459,50 @@ export function CharacterSvg({
             <circle cx="129" cy="180" r="3" fill={accent.main} />
           </g>
         )}
+        {config.outfitStyle === 'dressShirt' && (
+          <g>
+            {/* Crisp fold-down dress shirt collar */}
+            <path
+              d="M103 121 L120 137 L110 144 L97 126 Z"
+              fill={primary.light}
+              stroke={isCrispWhite ? '#94A3B8' : primary.dark}
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M137 121 L120 137 L130 144 L143 126 Z"
+              fill={primary.light}
+              stroke={isCrispWhite ? '#94A3B8' : primary.dark}
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+            {/* Center button placket */}
+            <line
+              x1="120"
+              y1="137"
+              x2="120"
+              y2="221"
+              stroke={isCrispWhite ? '#94A3B8' : primary.dark}
+              strokeOpacity="0.6"
+              strokeWidth="1.4"
+            />
+            <circle cx="120" cy="150" r="2.1" fill={accent.dark} />
+            <circle cx="120" cy="168" r="2.1" fill={accent.dark} />
+            <circle cx="120" cy="186" r="2.1" fill={accent.dark} />
+            <circle cx="120" cy="204" r="2.1" fill={accent.dark} />
+            {/* Left chest pocket */}
+            <rect
+              x="131"
+              y="152"
+              width="16"
+              height="16"
+              rx="2"
+              fill={primary.light}
+              stroke={isCrispWhite ? '#94A3B8' : primary.dark}
+              strokeWidth="1.1"
+            />
+          </g>
+        )}
 
         {/* Cozy Scarf */}
         {(config.scarfVisible || config.outfitStyle === 'scarfWrap') && (
@@ -571,15 +655,45 @@ export function CharacterSvg({
             />
           )}
 
-          {/* Optional cozy round glasses */}
-          {config.hasGlasses && (
-            <g fill="none" stroke="#3B312B" strokeWidth="1.9">
-              <circle cx="108" cy="83" r="8.5" />
-              <circle cx="132" cy="83" r="8.5" />
-              <path d="M116.5 83 L123.5 83" />
-              <path d="M92 81 L99.5 82 M140.5 82 L148 81" strokeWidth="1.5" />
-            </g>
-          )}
+          {/* Optional cozy round glasses or softly tinted sunglasses */}
+          {config.hasGlasses &&
+            (config.glassesStyle === 'tintedSunglasses' ? (
+              <g>
+                <rect
+                  x="98.5"
+                  y="75.5"
+                  width="19"
+                  height="14.5"
+                  rx="4.5"
+                  fill="#1E293B"
+                  fillOpacity="0.42"
+                  stroke="#1F2937"
+                  strokeWidth="2"
+                />
+                <rect
+                  x="122.5"
+                  y="75.5"
+                  width="19"
+                  height="14.5"
+                  rx="4.5"
+                  fill="#1E293B"
+                  fillOpacity="0.42"
+                  stroke="#1F2937"
+                  strokeWidth="2"
+                />
+                <path d="M117.5 81 Q120 79.5 122.5 81" fill="none" stroke="#1F2937" strokeWidth="2" />
+                <path d="M91 79 L98.5 80 M141.5 80 L149 79" fill="none" stroke="#1F2937" strokeWidth="1.6" />
+                <line x1="102" y1="86" x2="107" y2="78.5" stroke="#FFFFFF" strokeOpacity="0.42" strokeWidth="1.4" strokeLinecap="round" />
+                <line x1="126" y1="86" x2="131" y2="78.5" stroke="#FFFFFF" strokeOpacity="0.42" strokeWidth="1.4" strokeLinecap="round" />
+              </g>
+            ) : (
+              <g fill="none" stroke="#3B312B" strokeWidth="1.9">
+                <circle cx="108" cy="83" r="8.5" />
+                <circle cx="132" cy="83" r="8.5" />
+                <path d="M116.5 83 L123.5 83" />
+                <path d="M92 81 L99.5 82 M140.5 82 L148 81" strokeWidth="1.5" />
+              </g>
+            ))}
 
           {/* Front Hair Styles */}
           {config.hairStyle === 'manBun' && (
@@ -1077,19 +1191,45 @@ export function CharacterSvg({
 
           {config.accessory === 'bingsuBowl' && (
             <g>
-              {/* Left & right arms holding a cute strawberry Bingsu bowl */}
+              {/* Left & right arms holding a Mango Bingsu bowl */}
               <path d="M160 142 C174 164 166 186 146 190" fill="none" stroke={primary.main} strokeWidth={armWidth} strokeLinecap="round" />
               {/* Silver dessert spoon */}
-              <line x1="138" y1="158" x2="127" y2="180" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
-              <ellipse cx="140" cy="155" rx="4.5" ry="3" transform="rotate(-24 140 155)" fill="#CBD5E1" />
-              {/* Fluffy shaved ice mound */}
-              <path d="M98 184 Q102 162 120 159 Q138 162 142 184 Z" fill="#FFFFFF" stroke="#E2EEF2" strokeWidth="1.2" />
-              {/* Strawberry ice cream scoop & berry toppings */}
-              <circle cx="120" cy="161" r="8.5" fill="#F49CB2" />
-              <circle cx="109" cy="175" r="4" fill="#DC2626" />
-              <circle cx="131" cy="175" r="4" fill="#DC2626" />
-              <circle cx="120" cy="179" r="3.5" fill="#EF4444" />
-              <ellipse cx="125" cy="153" rx="3.8" ry="2" transform="rotate(-28 125 153)" fill="#234D3C" />
+              <line x1="139" y1="158" x2="128" y2="180" stroke="#94A3B8" strokeWidth="3" strokeLinecap="round" />
+              <ellipse cx="141" cy="155" rx="4.5" ry="3" transform="rotate(-24 141 155)" fill="#CBD5E1" />
+              {/* Creamy pale-yellow mango shaved-ice mound & syrup */}
+              <path d="M98 184 Q102 161 120 158 Q138 161 142 184 Z" fill="#FEF9C3" stroke="#FDE047" strokeWidth="1.3" />
+              <path
+                d="M103 176 Q111 168 120 174 Q129 168 137 176"
+                fill="none"
+                stroke="#F59E0B"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                opacity="0.85"
+              />
+              {/* Bright yellow mango cubes */}
+              <rect x="105" y="170" width="6.5" height="6.5" rx="1.5" fill="#FACC15" stroke="#D97706" strokeWidth="0.9" />
+              <rect x="117" y="172" width="6.5" height="6.5" rx="1.5" fill="#F59E0B" stroke="#D97706" strokeWidth="0.9" />
+              <rect x="128" y="169" width="6.5" height="6.5" rx="1.5" fill="#FACC15" stroke="#D97706" strokeWidth="0.9" />
+              {/* Whole ripe golden-yellow mango perched prominently on top */}
+              <g transform="translate(120, 154) rotate(-14)">
+                <path
+                  d="M-12 2 C-13 -7 -5 -12 4 -10 C12 -8 15 -1 12 6 C9 12 -2 12 -8 9 C-11 7 -12 5 -12 2 Z"
+                  fill="#FACC15"
+                  stroke="#D97706"
+                  strokeWidth="1.3"
+                />
+                <path
+                  d="M-6 6 C1 9 8 7 10 1"
+                  fill="none"
+                  stroke="#F59E0B"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  opacity="0.6"
+                />
+                <ellipse cx="-3" cy="-4.5" rx="4.5" ry="2.2" transform="rotate(-15 -3 -4.5)" fill="#FEFCE8" opacity="0.85" />
+                <path d="M2 -10 Q3 -14 5 -15" fill="none" stroke="#6B5144" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M4 -12 Q12 -17 15 -11 Q10 -8 4 -12 Z" fill="#16A34A" stroke="#15803D" strokeWidth="0.9" />
+              </g>
               {/* Pastel pink dessert bowl */}
               <path d="M94 182 L146 182 C144 203 134 210 120 210 C106 210 96 203 94 182 Z" fill="#F29DB4" stroke="#D97B95" strokeWidth="1.6" />
               <ellipse cx="120" cy="182" rx="26" ry="4" fill="#FAD4DF" />

@@ -7,9 +7,9 @@
  */
 
 const DEFAULT_PLAYLIST = [
-  '/audio/deck-the-halls-piano.m4a',
-  '/audio/jingle-bells-calm.m4a',
-  '/audio/silent-night-piano.m4a',
+  '/audio/oh-christmas-tree-jazz.m4a',
+  '/audio/deck-the-halls-guitar.m4a',
+  '/audio/we-wish-merry-christmas.m4a',
 ] as const;
 
 class ChristmasAudioEngine {

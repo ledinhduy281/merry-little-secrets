@@ -54,6 +54,7 @@ export const OUTFIT_STYLES: OutfitStyle[] = [
   'shawl',
   'fairIsle',
   'collaredSweater',
+  'dressShirt',
 ];
 export const OUTFIT_COLORS: OutfitColor[] = [
   'forestGreen',
@@ -141,7 +142,9 @@ export const CharacterConfigSchema = z.object({
   bodyBuild: z.enum(['regular', 'muscular']).optional(),
   expression: z.enum(['smile', 'bigLaugh', 'squintSmile', 'singing']).optional(),
   pantsColor: z.enum(['charcoal', 'beige']).optional(),
+  footwear: z.enum(['boots', 'missingOneSlipper']).optional(),
   hasGlasses: z.boolean().optional(),
+  glassesStyle: z.enum(['round', 'tintedSunglasses']).optional(),
   hasEarring: z.boolean().optional(),
   hasFreckles: z.boolean().optional(),
   scarfVisible: z.boolean().optional(),

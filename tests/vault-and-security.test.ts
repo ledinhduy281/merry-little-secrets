@@ -63,7 +63,17 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Đức')].genderStyle).toBe('masculine');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Đức')].hairStyle).toBe('manBun');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Hiển')].accessory).toBe('gameController');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Hiển')].outfitStyle).toBe('dressShirt');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Hiển')].glassesStyle).toBe('tintedSunglasses');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Hường')].hairColor).toBe('jetBlack');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Hường')].outfitPrimary).toBe('softPink');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Hường')].accessory).toBe('bingsuBowl');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Việt')].outfitStyle).toBe('dressShirt');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Việt')].outfitPrimary).toBe('crispWhite');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Việt')].accessory).toBe('carryBackpack');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].outfitStyle).toBe('winterCoat');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].outfitPrimary).toBe('denimBlue');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].accessory).toBe('chageeTea');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Văn Lâm')].accessory).toBe('gundamModel');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].outfitStyle).toBe('collaredSweater');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Phúc')].hat).toBe('backwardCap');
@@ -75,6 +85,9 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].hasGlasses).toBe(true);
     expect(DEFAULT_CHARACTER_PRESETS[idx('Tiến Duy')].hasGlasses).toBeFalsy();
     expect(DEFAULT_CHARACTER_PRESETS[idx('Thành Đạt')].accessory).toBe('dumbbell');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Thành Đạt')].footwear).toBe('missingOneSlipper');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Hường')].outfitPrimary).toBe('softPink');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Hường')].accessory).toBe('bingsuBowl');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].outfitPrimary).toBe('crispWhite');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].pantsColor).toBe('beige');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].expression).toBe('singing');

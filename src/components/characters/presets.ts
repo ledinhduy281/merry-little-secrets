@@ -53,7 +53,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'sage',
   },
   {
-    // 4. Thành Đạt - Nam, tóc ngắn, cơ bắp to, cầm cục tạ
+    // 4. Thành Đạt - Nam, tóc ngắn, cơ bắp to, cầm cục tạ, mất 1 chiếc dép đi tập gym
     skinTone: 'ivory',
     genderStyle: 'masculine',
     bodyBuild: 'muscular',
@@ -62,6 +62,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     outfitStyle: 'cableKnit',
     outfitPrimary: 'forestGreen',
     outfitAccent: 'champagneGold',
+    footwear: 'missingOneSlipper',
     posture: 'cheerful',
     hat: 'none',
     accessory: 'dumbbell',
@@ -104,19 +105,20 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'gold',
   },
   {
-    // 7. Thanh Hiển - Nam, tóc ngắn, đeo kính, cầm tay cầm chơi game
+    // 7. Thanh Hiển - Nam, tóc ngắn, đeo kính râm mờ, mặc áo sơ mi, cầm tay cầm chơi game
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'sidePart',
     hairColor: 'jetBlack',
     hasGlasses: true,
-    outfitStyle: 'turtleneckVest',
-    outfitPrimary: 'forestGreen',
-    outfitAccent: 'champagneGold',
+    glassesStyle: 'tintedSunglasses',
+    outfitStyle: 'dressShirt',
+    outfitPrimary: 'skyBlue',
+    outfitAccent: 'crispWhite',
     posture: 'relaxed',
     hat: 'none',
     accessory: 'gameController',
-    scarfVisible: true,
+    scarfVisible: false,
     idleMotion: 'hug-gift',
     entranceMotion: 'wave-in',
     backdropTint: 'pine',
@@ -139,11 +141,11 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'rose',
   },
   {
-    // 9. Minh Hường - Nữ, tóc dài, thích màu hồng, cầm tô Bingsu
+    // 9. Minh Hường - Nữ, tóc dài đen, thích màu hồng, cầm tô Bingsu xoài
     skinTone: 'ivory',
     genderStyle: 'feminine',
     hairStyle: 'longStraight',
-    hairColor: 'chestnut',
+    hairColor: 'jetBlack',
     outfitStyle: 'cardigan',
     outfitPrimary: 'softPink',
     outfitAccent: 'dustyRose',
@@ -340,15 +342,15 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'pine',
   },
   {
-    // 21. Hoàng Việt - Nam, đeo kính, mặc áo khoác jean, xách ba lô như vali
+    // 21. Hoàng Việt - Nam, đeo kính, mặc áo sơ mi trắng, xách ba lô như vali
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
     hairColor: 'jetBlack',
     hasGlasses: true,
-    outfitStyle: 'denimJacket',
-    outfitPrimary: 'denimBlue',
-    outfitAccent: 'warmIvory',
+    outfitStyle: 'dressShirt',
+    outfitPrimary: 'crispWhite',
+    outfitAccent: 'slatePine',
     posture: 'relaxed',
     hat: 'none',
     accessory: 'carryBackpack',
@@ -357,21 +359,21 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'cocoa',
   },
   {
-    // 22. Trường Vũ - Nam, đeo kính, tóc ngắn, uống trà sữa Chagee
+    // 22. Trường Vũ - Nam, đeo kính, tóc ngắn, mặc áo khoác xanh dương, uống trà sữa Chagee
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
     hairColor: 'jetBlack',
     hasGlasses: true,
-    outfitStyle: 'turtleneckVest',
-    outfitPrimary: 'oatmeal',
-    outfitAccent: 'forestGreen',
+    outfitStyle: 'winterCoat',
+    outfitPrimary: 'denimBlue',
+    outfitAccent: 'warmIvory',
     posture: 'cheerful',
     hat: 'none',
     accessory: 'chageeTea',
     idleMotion: 'sip-cocoa',
     entranceMotion: 'cozy-peek',
-    backdropTint: 'pine',
+    backdropTint: 'cream',
   },
 ];
 

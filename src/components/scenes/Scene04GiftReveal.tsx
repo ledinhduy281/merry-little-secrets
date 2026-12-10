@@ -68,14 +68,13 @@ export function Scene04GiftReveal({
     setStage('shaking');
     const claimPromise = onClaimGift();
 
-    await new Promise((r) => setTimeout(r, 480));
-    setStage('untying');
-    await new Promise((r) => setTimeout(r, 420));
+    await new Promise((r) => setTimeout(r, 180));
     setStage('opening');
-    await new Promise((r) => setTimeout(r, 460));
-    setStage('glowing');
 
-    const recipient = await claimPromise;
+    const [recipient] = await Promise.all([
+      claimPromise,
+      new Promise((r) => setTimeout(r, 260)),
+    ]);
     setIsClaiming(false);
 
     if (!recipient) {
@@ -84,7 +83,6 @@ export function Scene04GiftReveal({
       return;
     }
 
-    await new Promise((r) => setTimeout(r, 420));
     audioEngine.playRevealChime();
     setStage('revealed');
   };
@@ -117,7 +115,7 @@ export function Scene04GiftReveal({
               className="relative flex flex-col items-center"
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
+              exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.12 } }}
             >
               {/* Warm golden light beam emerging on opening/glowing */}
               {(stage === 'opening' || stage === 'glowing') && (
@@ -156,7 +154,7 @@ export function Scene04GiftReveal({
                     ? { rotate: [0, -6, 6, -5, 5, 0], scale: [1, 1.04, 1.04, 1] }
                     : { rotate: 0, scale: 1 }
                 }
-                transition={{ duration: 0.45 }}
+                transition={{ duration: 0.18 }}
                 className={`group relative cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#234D3C] ${
                   stage === 'idle' ? 'mls-gift-idle' : ''
                 }`}
@@ -178,7 +176,7 @@ export function Scene04GiftReveal({
                         ? { y: -34, rotate: -14, x: -8 }
                         : { y: 0, rotate: 0, x: 0 }
                     }
-                    transition={{ duration: 0.45, ease: 'easeOut' }}
+                    transition={{ duration: 0.24, ease: 'easeOut' }}
                     style={{ originX: '44px', originY: '88px' }}
                   >
                     <rect x="34" y="64" width="152" height="30" rx="8" fill="#B5495E" />
@@ -225,7 +223,7 @@ export function Scene04GiftReveal({
               key="revealed-card"
               initial={{ opacity: 0, y: 28, scale: 0.92 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
               className="relative flex flex-col items-center"
             >
               {/* Gentle celebratory confetti */}
@@ -247,7 +245,7 @@ export function Scene04GiftReveal({
                   />
                 ))}
 
-              <div className="rounded-3xl border border-[#C7A66B]/45 bg-[#FAF6EF] px-7 py-6 shadow-sm">
+              <div className="flex flex-col items-center rounded-3xl border border-[#C7A66B]/45 bg-[#FAF6EF] px-7 py-6 shadow-sm">
                 <CharacterSvg
                   config={parseCharacterConfig(
                     revealedRecipient.characterConfigJson,

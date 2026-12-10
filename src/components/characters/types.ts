@@ -39,7 +39,8 @@ export type OutfitStyle =
   | 'winterCoat'
   | 'shawl'
   | 'fairIsle'
-  | 'collaredSweater';
+  | 'collaredSweater'
+  | 'dressShirt';
 
 export type OutfitColor =
   | 'forestGreen'
@@ -116,7 +117,9 @@ export interface CharacterConfig {
   bodyBuild?: 'regular' | 'muscular';
   expression?: 'smile' | 'bigLaugh' | 'squintSmile' | 'singing';
   pantsColor?: 'charcoal' | 'beige';
+  footwear?: 'boots' | 'missingOneSlipper';
   hasGlasses?: boolean;
+  glassesStyle?: 'round' | 'tintedSunglasses';
   hasEarring?: boolean;
   hasFreckles?: boolean;
   scarfVisible?: boolean;

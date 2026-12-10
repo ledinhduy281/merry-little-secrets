@@ -246,6 +246,63 @@ export async function initializeDatabase(ctx: DbContext = getDbContext()): Promi
       ],
     });
   }
+
+  const presetMigrationMarkerV4 = 'migration_char_presets_2026_12_v4';
+  const migResV4 = await ctx.client.execute({
+    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
+    args: ['live', presetMigrationMarkerV4],
+  });
+  if (migResV4.rows.length === 0) {
+    const idx = SEED_PARTICIPANT_NAMES.indexOf('Thành Đạt');
+    const migratedAt = Date.now();
+    if (idx >= 0) {
+      await ctx.client.execute({
+        sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE full_name = ?',
+        args: [getSeedCharacterPreset(idx), migratedAt, 'Thành Đạt'],
+      });
+    }
+    await ctx.client.execute({
+      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      args: [
+        crypto.randomUUID(),
+        'live',
+        'system',
+        presetMigrationMarkerV4,
+        JSON.stringify({ updated: ['Thành Đạt'] }),
+        migratedAt,
+      ],
+    });
+  }
+
+  const presetMigrationMarkerV5 = 'migration_char_presets_2026_12_v5';
+  const migResV5 = await ctx.client.execute({
+    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
+    args: ['live', presetMigrationMarkerV5],
+  });
+  if (migResV5.rows.length === 0) {
+    const targets = ['Thành Đạt', 'Minh Hường', 'Thanh Hiển', 'Trường Vũ', 'Hoàng Việt'];
+    const migratedAt = Date.now();
+    for (const fullName of targets) {
+      const idx = SEED_PARTICIPANT_NAMES.indexOf(fullName);
+      if (idx >= 0) {
+        await ctx.client.execute({
+          sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE full_name = ?',
+          args: [getSeedCharacterPreset(idx), migratedAt, fullName],
+        });
+      }
+    }
+    await ctx.client.execute({
+      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      args: [
+        crypto.randomUUID(),
+        'live',
+        'system',
+        presetMigrationMarkerV5,
+        JSON.stringify({ updated: targets }),
+        migratedAt,
+      ],
+    });
+  }
 }
 
 export async function ensureDatabaseInitialized(): Promise<void> {
