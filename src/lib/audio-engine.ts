@@ -1,16 +1,40 @@
 'use client';
 
 /**
- * Studio Christmas instrumental playlist + Web Audio synthesizer fallback & SFX.
- * Plays calm piano & celesta holiday arrangements (~8.5 minutes total loop)
+ * Studio joyful piano instrumental playlist + Web Audio synthesizer fallback & SFX.
+ * Plays upbeat warm piano pieces (~4 minutes 50 seconds total loop)
  * with optional admin customAudioUrl override and Web Audio gift/reveal chimes.
  */
 
-const DEFAULT_PLAYLIST = [
-  '/audio/oh-christmas-tree-jazz.m4a',
-  '/audio/deck-the-halls-guitar.m4a',
-  '/audio/we-wish-merry-christmas.m4a',
-] as const;
+export interface AudioTrackInfo {
+  src: string;
+  title: string;
+  artist: string;
+}
+
+const DEFAULT_PLAYLIST: readonly AudioTrackInfo[] = [
+  {
+    src: '/audio/heartwarming-piano.m4a',
+    title: 'Heartwarming',
+    artist: 'Kevin MacLeod',
+  },
+  {
+    src: '/audio/bright-wish-piano.m4a',
+    title: 'Bright Wish',
+    artist: 'Kevin MacLeod',
+  },
+  {
+    src: '/audio/troika-tchaikovsky.m4a',
+    title: 'Troika',
+    artist: 'Tchaikovsky',
+  },
+];
+
+const SYNTH_FALLBACK_TRACK: AudioTrackInfo = {
+  src: '',
+  title: 'Winter Waltz',
+  artist: 'Piano',
+};
 
 class ChristmasAudioEngine {
   private ctx: AudioContext | null = null;
@@ -18,10 +42,11 @@ class ChristmasAudioEngine {
   private musicGain: GainNode | null = null;
   private loopTimer: number | null = null;
   private trackAudio: HTMLAudioElement | null = null;
-  private playlist: string[] = [...DEFAULT_PLAYLIST];
+  private playlist: AudioTrackInfo[] = [...DEFAULT_PLAYLIST];
   private playlistIndex = 0;
   private activeSourceKey = 'default';
   private useSynthFallback = false;
+  private trackListeners = new Set<(track: AudioTrackInfo) => void>();
 
   private isPlaying = false;
   private isMuted = false;
@@ -46,11 +71,58 @@ class ChristmasAudioEngine {
     return this.ctx;
   }
 
+  private notifyTrackChange(): void {
+    const current = this.getCurrentTrack();
+    this.trackListeners.forEach((listener) => listener(current));
+  }
+
+  public getCurrentTrack(): AudioTrackInfo {
+    if (this.useSynthFallback) {
+      return SYNTH_FALLBACK_TRACK;
+    }
+    return this.playlist[this.playlistIndex] ?? this.playlist[0] ?? DEFAULT_PLAYLIST[0];
+  }
+
+  public subscribeTrackChange(listener: (track: AudioTrackInfo) => void): () => void {
+    this.trackListeners.add(listener);
+    return () => {
+      this.trackListeners.delete(listener);
+    };
+  }
+
+  public hasMultipleTracks(): boolean {
+    return this.playlist.length > 1 && !this.useSynthFallback;
+  }
+
+  public nextTrack(): boolean {
+    if (this.playlist.length === 0) return false;
+    this.playlistIndex = (this.playlistIndex + 1) % this.playlist.length;
+    this.useSynthFallback = false;
+    this.notifyTrackChange();
+
+    const next = this.playlist[this.playlistIndex] ?? this.playlist[0];
+    if (!next) return false;
+
+    const audio = this.ensureTrackAudio();
+    if (audio) {
+      audio.src = next.src;
+      audio.load();
+      this.applyVolume();
+      this.isPlaying = true;
+      void audio.play().catch(() => {
+        this.isPlaying = false;
+      });
+      return true;
+    }
+
+    return this.startMusic();
+  }
+
   private ensureTrackAudio(): HTMLAudioElement | null {
     if (typeof window === 'undefined' || this.useSynthFallback) return null;
     if (!this.trackAudio) {
-      const src = this.playlist[this.playlistIndex] ?? this.playlist[0];
-      const audio = new Audio(src);
+      const current = this.playlist[this.playlistIndex] ?? this.playlist[0];
+      const audio = new Audio(current.src);
       audio.preload = 'auto';
       audio.loop = this.playlist.length === 1;
       audio.muted = this.isMuted;
@@ -59,7 +131,9 @@ class ChristmasAudioEngine {
       audio.addEventListener('ended', () => {
         if (!this.isPlaying || this.playlist.length <= 1) return;
         this.playlistIndex = (this.playlistIndex + 1) % this.playlist.length;
-        audio.src = this.playlist[this.playlistIndex] ?? this.playlist[0];
+        this.notifyTrackChange();
+        const next = this.playlist[this.playlistIndex] ?? this.playlist[0];
+        audio.src = next.src;
         audio.load();
         void audio.play().catch(() => {
           this.isPlaying = false;
@@ -70,6 +144,7 @@ class ChristmasAudioEngine {
         if (this.useSynthFallback) return;
         this.useSynthFallback = true;
         this.trackAudio = null;
+        this.notifyTrackChange();
         if (this.isPlaying) {
           const ctx = this.ensureContext();
           if (ctx) {
@@ -102,9 +177,12 @@ class ChristmasAudioEngine {
     if (nextKey === this.activeSourceKey) return;
 
     this.activeSourceKey = nextKey;
-    this.playlist = clean ? [clean] : [...DEFAULT_PLAYLIST];
+    this.playlist = clean
+      ? [{ src: clean, title: 'Nhạc nền sự kiện', artist: '' }]
+      : [...DEFAULT_PLAYLIST];
     this.playlistIndex = 0;
     this.useSynthFallback = false;
+    this.notifyTrackChange();
 
     if (this.trackAudio) {
       this.trackAudio.pause();

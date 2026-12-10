@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Moon, Pause, Play, Snowflake, Volume2, VolumeX } from 'lucide-react';
-import { audioEngine } from '@/lib/audio-engine';
+import { Moon, Music2, Pause, Play, SkipForward, Snowflake, Volume2, VolumeX } from 'lucide-react';
+import { audioEngine, type AudioTrackInfo } from '@/lib/audio-engine';
 
 interface AudioPlayerProps {
   musicEnabledDefault: boolean;
@@ -23,6 +23,9 @@ export function AudioPlayer({
   const [isMuted, setIsMuted] = useState(false);
   const [volume, setVolume] = useState(0.45);
   const [expanded, setExpanded] = useState(false);
+  const [currentTrack, setCurrentTrack] = useState<AudioTrackInfo>(() =>
+    audioEngine.getCurrentTrack()
+  );
   const containerRef = useRef<HTMLDivElement | null>(null);
   const userPausedRef = useRef(false);
 
@@ -40,7 +43,12 @@ export function AudioPlayer({
 
   useEffect(() => {
     audioEngine.setCustomAudioUrl(customAudioUrl);
+    setCurrentTrack(audioEngine.getCurrentTrack());
   }, [customAudioUrl]);
+
+  useEffect(() => {
+    return audioEngine.subscribeTrackChange(setCurrentTrack);
+  }, []);
 
   useEffect(() => {
     try {
@@ -154,6 +162,15 @@ export function AudioPlayer({
     savePrefs({ muted: next });
   };
 
+  const handleNextTrack = () => {
+    userPausedRef.current = false;
+    const ok = audioEngine.nextTrack();
+    if (ok) {
+      setIsPlaying(true);
+      savePrefs({ musicWanted: true });
+    }
+  };
+
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = Number(e.target.value);
     setVolume(next);
@@ -167,10 +184,15 @@ export function AudioPlayer({
     }
   };
 
+  const trackLabel = currentTrack.artist
+    ? `${currentTrack.title} - ${currentTrack.artist}`
+    : currentTrack.title;
+  const canSkipTrack = audioEngine.hasMultipleTracks();
+
   return (
     <div
       ref={containerRef}
-      className="sticky bottom-3 z-40 ml-auto mr-3 mt-4 w-fit safe-pb sm:mr-5"
+      className="sticky bottom-3 z-40 ml-auto mr-3 mt-4 w-fit max-w-[calc(100vw-1.5rem)] safe-pb sm:mr-5"
       role="region"
       aria-label="Điều khiển nhạc Giáng sinh và hiệu ứng"
     >
@@ -178,17 +200,39 @@ export function AudioPlayer({
         <button
           type="button"
           onClick={togglePlay}
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-[#234D3C] text-[#FAF6EF] transition hover:bg-[#31644F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C]"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#234D3C] text-[#FAF6EF] transition hover:bg-[#31644F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C]"
           aria-label={isPlaying ? 'Tạm dừng nhạc Giáng sinh' : 'Phát nhạc Giáng sinh'}
           title={isPlaying ? 'Tạm dừng nhạc' : 'Phát nhạc Giáng sinh'}
         >
           {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 translate-x-[0.5px]" />}
         </button>
 
+        {canSkipTrack && (
+          <button
+            type="button"
+            onClick={handleNextTrack}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#6B5144] transition hover:bg-[#F3ECE0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C]"
+            aria-label="Chuyển sang bản nhạc tiếp theo"
+            title="Chuyển bài tiếp theo"
+          >
+            <SkipForward className="h-3.5 w-3.5" />
+          </button>
+        )}
+
+        <div className="flex min-w-0 items-center gap-1 px-1" title={trackLabel}>
+          <Music2 className="hidden h-3 w-3 shrink-0 text-[#C7A66B] sm:inline" aria-hidden="true" />
+          <span
+            data-testid="audio-track-label"
+            className="max-w-[115px] truncate text-[11px] font-medium text-[#234D3C] sm:max-w-[205px] sm:text-xs"
+          >
+            {trackLabel}
+          </span>
+        </div>
+
         <button
           type="button"
           onClick={toggleMute}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B5144] transition hover:bg-[#F3ECE0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C]"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#6B5144] transition hover:bg-[#F3ECE0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C]"
           aria-label={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
           title={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
         >
@@ -217,18 +261,18 @@ export function AudioPlayer({
         <button
           type="button"
           onClick={() => setExpanded((prev) => !prev)}
-          className="hidden sm:inline-flex items-center rounded-full px-2 py-1 text-xs font-medium text-[#6B5144] transition hover:bg-[#F3ECE0]"
+          className="hidden shrink-0 items-center rounded-full px-2 py-1 text-xs font-medium text-[#6B5144] transition hover:bg-[#F3ECE0] sm:inline-flex"
           aria-expanded={expanded}
         >
           {expanded ? 'Thu gọn' : 'Âm lượng'}
         </button>
 
-        <span className="h-4 w-px bg-[#C7A66B]/35" aria-hidden="true" />
+        <span className="h-4 w-px shrink-0 bg-[#C7A66B]/35" aria-hidden="true" />
 
         <button
           type="button"
           onClick={() => onToggleAnimations(!animationsEnabled)}
-          className={`flex h-8 items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C] sm:text-xs ${
+          className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C] sm:text-xs ${
             animationsEnabled
               ? 'bg-[#234D3C]/12 text-[#234D3C] ring-1 ring-[#234D3C]/25 hover:bg-[#234D3C]/20'
               : 'bg-[#F3ECE0] text-[#6B5144] ring-1 ring-[#6B5144]/20 hover:bg-[#E8DFD1]'
