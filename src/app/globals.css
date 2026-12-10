@@ -260,8 +260,49 @@ body {
   }
 }
 
+/* Audio player scrolling track marquee */
+@keyframes mls-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.mls-marquee-viewport {
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+
+.mls-marquee-track {
+  display: inline-flex;
+  width: max-content;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mls-marquee-viewport {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mls-marquee-viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .mls-marquee-dup {
+    display: none;
+  }
+}
+
 /* Opt-in motion only when animations are enabled and reduced-motion is NOT requested */
 @media (prefers-reduced-motion: no-preference) {
+  .mls-marquee-track {
+    animation: mls-marquee 12s linear infinite;
+  }
+  .mls-marquee-viewport:hover .mls-marquee-track {
+    animation-play-state: paused;
+  }
   .mls-animate .mls-snow {
     animation: mls-snow-fall var(--snow-dur, 12s) linear infinite;
     animation-delay: var(--snow-delay, 0s);

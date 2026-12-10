@@ -22,11 +22,12 @@ export function AudioPlayer({
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [volume, setVolume] = useState(0.45);
-  const [expanded, setExpanded] = useState(false);
+  const [volumeOpen, setVolumeOpen] = useState(false);
   const [currentTrack, setCurrentTrack] = useState<AudioTrackInfo>(() =>
     audioEngine.getCurrentTrack()
   );
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const volumeControlRef = useRef<HTMLDivElement | null>(null);
   const userPausedRef = useRef(false);
 
   const shouldAutoStart = (): boolean => {
@@ -49,6 +50,33 @@ export function AudioPlayer({
   useEffect(() => {
     return audioEngine.subscribeTrackChange(setCurrentTrack);
   }, []);
+
+  useEffect(() => {
+    if (!volumeOpen) return;
+
+    const handleOutsidePointerDown = (e: PointerEvent) => {
+      if (
+        volumeControlRef.current &&
+        e.target instanceof Node &&
+        !volumeControlRef.current.contains(e.target)
+      ) {
+        setVolumeOpen(false);
+      }
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setVolumeOpen(false);
+      }
+    };
+
+    window.addEventListener('pointerdown', handleOutsidePointerDown, { capture: true });
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', handleOutsidePointerDown, { capture: true });
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [volumeOpen]);
 
   useEffect(() => {
     try {
@@ -155,13 +183,6 @@ export function AudioPlayer({
     }
   };
 
-  const toggleMute = () => {
-    const next = !isMuted;
-    setIsMuted(next);
-    audioEngine.setMuted(next);
-    savePrefs({ muted: next });
-  };
-
   const handleNextTrack = () => {
     userPausedRef.current = false;
     const ok = audioEngine.nextTrack();
@@ -171,22 +192,31 @@ export function AudioPlayer({
     }
   };
 
-  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const next = Number(e.target.value);
-    setVolume(next);
-    audioEngine.setVolume(next);
-    if (next > 0 && isMuted) {
-      setIsMuted(false);
-      audioEngine.setMuted(false);
-      savePrefs({ volume: next, muted: false });
+  const applyVolumeLevel = (next: number) => {
+    const clamped = Math.max(0, Math.min(1, next));
+    if (clamped <= 0) {
+      setVolume(0);
+      setIsMuted(true);
+      audioEngine.setVolume(0);
+      audioEngine.setMuted(true);
+      savePrefs({ volume: 0, muted: true });
     } else {
-      savePrefs({ volume: next });
+      setVolume(clamped);
+      setIsMuted(false);
+      audioEngine.setVolume(clamped);
+      audioEngine.setMuted(false);
+      savePrefs({ volume: clamped, muted: false });
     }
+  };
+
+  const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    applyVolumeLevel(Number(e.target.value));
   };
 
   const trackLabel = currentTrack.artist
     ? `${currentTrack.title} - ${currentTrack.artist}`
     : currentTrack.title;
+  const fullTrackText = `Đang phát: ${trackLabel}`;
   const canSkipTrack = audioEngine.hasMultipleTracks();
 
   return (
@@ -196,7 +226,7 @@ export function AudioPlayer({
       role="region"
       aria-label="Điều khiển nhạc Giáng sinh và hiệu ứng"
     >
-      <div className="flex items-center gap-1.5 rounded-full border border-[#C7A66B]/45 bg-[#FAF6EF]/92 px-2.5 py-1.5 shadow-[0_12px_30px_-10px_rgba(107,81,68,0.28)] backdrop-blur-md">
+      <div className="flex items-center gap-1 rounded-full border border-[#C7A66B]/45 bg-[#FAF6EF]/92 px-2 py-1.5 shadow-[0_12px_30px_-10px_rgba(107,81,68,0.28)] backdrop-blur-md sm:gap-1.5 sm:px-2.5">
         <button
           type="button"
           onClick={togglePlay}
@@ -219,60 +249,79 @@ export function AudioPlayer({
           </button>
         )}
 
-        <div className="flex min-w-0 items-center gap-1 px-1" title={trackLabel}>
+        <div className="flex items-center gap-1" title={fullTrackText}>
           <Music2 className="hidden h-3 w-3 shrink-0 text-[#C7A66B] sm:inline" aria-hidden="true" />
-          <span
-            data-testid="audio-track-label"
-            className="max-w-[115px] truncate text-[11px] font-medium text-[#234D3C] sm:max-w-[205px] sm:text-xs"
-          >
-            {trackLabel}
-          </span>
+          <div className="mls-marquee-viewport w-[128px] sm:w-[220px]">
+            <div
+              key={fullTrackText}
+              className="mls-marquee-track text-[11px] font-medium text-[#234D3C] sm:text-xs"
+            >
+              <span data-testid="audio-track-label" className="inline-block pr-8">
+                {fullTrackText}
+              </span>
+              <span className="mls-marquee-dup inline-block pr-8" aria-hidden="true">
+                {fullTrackText}
+              </span>
+            </div>
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={toggleMute}
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#6B5144] transition hover:bg-[#F3ECE0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C]"
-          aria-label={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-          title={isMuted ? 'Bật âm thanh' : 'Tắt âm thanh'}
-        >
-          {isMuted || volume === 0 ? (
-            <VolumeX className="h-4 w-4 text-[#9E3545]" />
-          ) : (
-            <Volume2 className="h-4 w-4" />
+        <div ref={volumeControlRef} className="relative flex items-center">
+          <button
+            type="button"
+            onClick={() => setVolumeOpen((prev) => !prev)}
+            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C] ${
+              volumeOpen ? 'bg-[#F3ECE0] text-[#234D3C]' : 'text-[#6B5144] hover:bg-[#F3ECE0]'
+            }`}
+            aria-label="Điều chỉnh âm lượng"
+            aria-expanded={volumeOpen}
+            title="Điều chỉnh âm lượng"
+          >
+            {isMuted || volume === 0 ? (
+              <VolumeX className="h-4 w-4 text-[#9E3545]" />
+            ) : (
+              <Volume2 className="h-4 w-4" />
+            )}
+          </button>
+
+          {volumeOpen && (
+            <div
+              role="group"
+              aria-label="Thanh trượt âm lượng"
+              className="absolute bottom-full right-0 z-50 mb-2 flex items-center gap-2 rounded-full border border-[#C7A66B]/45 bg-[#FAF6EF]/96 px-3 py-2 shadow-[0_12px_30px_-10px_rgba(107,81,68,0.32)] backdrop-blur-md"
+            >
+              <button
+                type="button"
+                onClick={() => applyVolumeLevel(0)}
+                className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#9E3545] transition hover:bg-[#9E3545]/10"
+                aria-label="Tắt tiếng"
+                title="Kéo hết sang trái hoặc nhấn để tắt tiếng"
+              >
+                <VolumeX className="h-3.5 w-3.5" />
+              </button>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={isMuted ? 0 : volume}
+                onChange={handleVolumeChange}
+                aria-label="Âm lượng nhạc nền"
+                className="h-2 w-28 cursor-pointer touch-none accent-[#234D3C]"
+              />
+              <span className="w-8 shrink-0 text-right text-[11px] font-semibold tabular-nums text-[#6B5144]">
+                {isMuted || volume === 0 ? 'Tắt' : `${Math.round(volume * 100)}%`}
+              </span>
+            </div>
           )}
-        </button>
-
-        {expanded && (
-          <div className="flex items-center gap-2 pr-1">
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.05"
-              value={isMuted ? 0 : volume}
-              onChange={handleVolumeChange}
-              aria-label="Âm lượng nhạc nền"
-              className="h-1.5 w-20 cursor-pointer accent-[#234D3C]"
-            />
-          </div>
-        )}
-
-        <button
-          type="button"
-          onClick={() => setExpanded((prev) => !prev)}
-          className="hidden shrink-0 items-center rounded-full px-2 py-1 text-xs font-medium text-[#6B5144] transition hover:bg-[#F3ECE0] sm:inline-flex"
-          aria-expanded={expanded}
-        >
-          {expanded ? 'Thu gọn' : 'Âm lượng'}
-        </button>
+        </div>
 
         <span className="h-4 w-px shrink-0 bg-[#C7A66B]/35" aria-hidden="true" />
 
         <button
           type="button"
           onClick={() => onToggleAnimations(!animationsEnabled)}
-          className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[11px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C] sm:text-xs ${
+          className={`flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C] sm:px-3 sm:text-xs ${
             animationsEnabled
               ? 'bg-[#234D3C]/12 text-[#234D3C] ring-1 ring-[#234D3C]/25 hover:bg-[#234D3C]/20'
               : 'bg-[#F3ECE0] text-[#6B5144] ring-1 ring-[#6B5144]/20 hover:bg-[#E8DFD1]'
