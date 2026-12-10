@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Moon, Pause, Play, Snowflake, Volume2, VolumeX } from 'lucide-react';
 import { audioEngine } from '@/lib/audio-engine';
 
@@ -23,7 +23,20 @@ export function AudioPlayer({
   const [isMuted, setIsMuted] = useState(false);
   const [volume, setVolume] = useState(0.45);
   const [expanded, setExpanded] = useState(false);
-  const [hasInteracted, setHasInteracted] = useState(false);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const userPausedRef = useRef(false);
+
+  const shouldAutoStart = (): boolean => {
+    if (!musicEnabledDefault || userPausedRef.current) return false;
+    try {
+      const raw = localStorage.getItem(PREF_KEY);
+      const prefs = raw ? (JSON.parse(raw) as { musicWanted?: boolean; muted?: boolean }) : {};
+      if (prefs.musicWanted === false || prefs.muted === true) return false;
+    } catch {
+      // Ignore storage errors in restricted webviews
+    }
+    return true;
+  };
 
   useEffect(() => {
     audioEngine.setCustomAudioUrl(customAudioUrl);
@@ -53,28 +66,61 @@ export function AudioPlayer({
   }, []);
 
   useEffect(() => {
-    if (!musicEnabledDefault || hasInteracted) return;
+    if (!shouldAutoStart()) return;
 
-    const handleFirstGesture = () => {
-      setHasInteracted(true);
+    let cancelled = false;
+    let inFlight = false;
+    const events = ['pointerdown', 'touchend', 'click', 'keydown'] as const;
+
+    const removeListeners = () => {
+      events.forEach((evt) => {
+        window.removeEventListener(evt, handleGesture);
+      });
+    };
+
+    const attemptStart = async () => {
+      if (cancelled || inFlight || !shouldAutoStart()) return;
+      inFlight = true;
+      let started = false;
       try {
-        const raw = localStorage.getItem(PREF_KEY);
-        const prefs = raw ? (JSON.parse(raw) as { musicWanted?: boolean; muted?: boolean }) : {};
-        if (prefs.musicWanted === false || prefs.muted === true) return;
-      } catch {
-        // Ignore
+        started = await audioEngine.tryAutoStartMusic();
+      } finally {
+        inFlight = false;
       }
-      const started = audioEngine.startMusic();
-      if (started) setIsPlaying(true);
+      if (cancelled) {
+        if (started && userPausedRef.current) {
+          audioEngine.stopMusic();
+        }
+        return;
+      }
+      if (started) {
+        setIsPlaying(true);
+        removeListeners();
+      }
     };
 
-    window.addEventListener('pointerdown', handleFirstGesture, { once: true, passive: true });
-    window.addEventListener('keydown', handleFirstGesture, { once: true, passive: true });
-    return () => {
-      window.removeEventListener('pointerdown', handleFirstGesture);
-      window.removeEventListener('keydown', handleFirstGesture);
+    const handleGesture = (e: Event) => {
+      if (
+        containerRef.current &&
+        e.target instanceof Node &&
+        containerRef.current.contains(e.target)
+      ) {
+        return;
+      }
+      void attemptStart();
     };
-  }, [musicEnabledDefault, hasInteracted]);
+
+    events.forEach((evt) => {
+      window.addEventListener(evt, handleGesture, { passive: true });
+    });
+
+    void attemptStart();
+
+    return () => {
+      cancelled = true;
+      removeListeners();
+    };
+  }, [musicEnabledDefault, customAudioUrl]);
 
   const savePrefs = (patch: { muted?: boolean; volume?: number; musicWanted?: boolean }) => {
     try {
@@ -87,12 +133,13 @@ export function AudioPlayer({
   };
 
   const togglePlay = () => {
-    setHasInteracted(true);
     if (isPlaying) {
+      userPausedRef.current = true;
       audioEngine.stopMusic();
       setIsPlaying(false);
       savePrefs({ musicWanted: false });
     } else {
+      userPausedRef.current = false;
       const ok = audioEngine.startMusic();
       setIsPlaying(ok);
       savePrefs({ musicWanted: true });
@@ -121,6 +168,7 @@ export function AudioPlayer({
 
   return (
     <div
+      ref={containerRef}
       className="sticky bottom-3 z-40 ml-auto mr-3 mt-4 w-fit safe-pb sm:mr-5"
       role="region"
       aria-label="Điều khiển nhạc Giáng sinh và hiệu ứng"

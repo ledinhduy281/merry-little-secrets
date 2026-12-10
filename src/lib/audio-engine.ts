@@ -87,20 +87,9 @@ class ChristmasAudioEngine {
     };
   }
 
-  public startMusic(): boolean {
-    if (this.isPlaying) return true;
-
-    if (this.customAudio) {
-      this.isPlaying = true;
-      this.applyVolume();
-      void this.customAudio.play().catch(() => {
-        this.isPlaying = false;
-      });
-      return true;
-    }
-
-    const ctx = this.ensureContext();
-    if (!ctx) return false;
+  private startSynthLoop(): void {
+    if (this.loopTimer !== null) return;
+    if (!this.ctx || !this.musicGain) return;
 
     this.isPlaying = true;
     this.step = 0;
@@ -118,7 +107,9 @@ class ChristmasAudioEngine {
     ];
 
     const playBar = () => {
-      if (!this.isPlaying || !this.ctx || !this.musicGain) return;
+      if (!this.isPlaying || !this.ctx || !this.musicGain || this.ctx.state !== 'running') {
+        return;
+      }
       const bar = progression[this.step % progression.length];
       const now = this.ctx.currentTime + 0.03;
 
@@ -138,6 +129,63 @@ class ChristmasAudioEngine {
 
     playBar();
     this.loopTimer = window.setInterval(playBar, 1650);
+  }
+
+  public startMusic(): boolean {
+    if (this.isPlaying) return true;
+
+    if (this.customAudio) {
+      this.isPlaying = true;
+      this.applyVolume();
+      void this.customAudio.play().catch(() => {
+        this.isPlaying = false;
+      });
+      return true;
+    }
+
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+
+    this.startSynthLoop();
+    return true;
+  }
+
+  public async tryAutoStartMusic(): Promise<boolean> {
+    if (this.customAudio) {
+      if (!this.customAudio.paused && this.isPlaying) {
+        return true;
+      }
+      this.applyVolume();
+      try {
+        await this.customAudio.play();
+        this.isPlaying = true;
+        return true;
+      } catch {
+        this.isPlaying = false;
+        return false;
+      }
+    }
+
+    if (this.ctx && this.ctx.state === 'running' && this.isPlaying) {
+      return true;
+    }
+
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+
+    if (ctx.state === 'suspended') {
+      try {
+        await ctx.resume();
+      } catch {
+        return false;
+      }
+    }
+
+    if ((ctx.state as string) !== 'running') {
+      return false;
+    }
+
+    this.startSynthLoop();
     return true;
   }
 
