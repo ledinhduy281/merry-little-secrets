@@ -8,6 +8,7 @@ import type {
   IdleMotion,
   OutfitColor,
   OutfitStyle,
+  PantsColor,
   Posture,
   SkinTone,
 } from './types';
@@ -160,4 +161,14 @@ export const FOOTWEAR_OPTIONS: Array<{ value: FootwearStyle; label: string }> = 
   { value: 'maryJanes', label: 'Giày búp bê / Mary Jane' },
   { value: 'gymSlides', label: 'Dép lê thể thao (đủ 2 chiếc)' },
   { value: 'missingOneSlipper', label: 'Mất 1 chiếc dép (tập gym)' },
+];
+
+export const PANTS_COLOR_OPTIONS: Array<{ value: PantsColor; label: string }> = [
+  { value: 'charcoal', label: 'Đen than' },
+  { value: 'beige', label: 'Be kem (Khaki)' },
+  { value: 'denimBlue', label: 'Xanh jean' },
+  { value: 'navy', label: 'Xanh navy' },
+  { value: 'olive', label: 'Xanh rêu (Olive)' },
+  { value: 'warmBrown', label: 'Nâu cacao' },
+  { value: 'cream', label: 'Trắng kem' },
 ];

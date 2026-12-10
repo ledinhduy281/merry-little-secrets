@@ -10,6 +10,7 @@ import type {
   IdleMotion,
   OutfitColor,
   OutfitStyle,
+  PantsColor,
   Posture,
   SkinTone,
 } from './types';
@@ -132,6 +133,15 @@ export const FOOTWEAR_STYLES: FootwearStyle[] = [
   'gymSlides',
   'missingOneSlipper',
 ];
+export const PANTS_COLORS: PantsColor[] = [
+  'charcoal',
+  'beige',
+  'denimBlue',
+  'navy',
+  'olive',
+  'warmBrown',
+  'cream',
+];
 
 export const CharacterConfigSchema = z.object({
   skinTone: z.enum(SKIN_TONES as [SkinTone, ...SkinTone[]]),
@@ -151,7 +161,7 @@ export const CharacterConfigSchema = z.object({
   genderStyle: z.enum(['masculine', 'feminine', 'neutral']).optional(),
   bodyBuild: z.enum(['regular', 'muscular']).optional(),
   expression: z.enum(['smile', 'bigLaugh', 'squintSmile', 'singing']).optional(),
-  pantsColor: z.enum(['charcoal', 'beige']).optional(),
+  pantsColor: z.enum(PANTS_COLORS as [PantsColor, ...PantsColor[]]).optional(),
   footwear: z.enum(FOOTWEAR_STYLES as [FootwearStyle, ...FootwearStyle[]]).optional(),
   hasGlasses: z.boolean().optional(),
   glassesStyle: z.enum(['round', 'tintedSunglasses']).optional(),

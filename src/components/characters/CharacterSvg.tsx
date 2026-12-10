@@ -6,6 +6,7 @@ import type {
   CharacterConfig,
   HairColor,
   OutfitColor,
+  PantsColor,
   SkinTone,
 } from './types';
 
@@ -53,6 +54,16 @@ const BACKDROP_COLORS: Record<BackdropTint, { fill: string; ring: string }> = {
   pine: { fill: '#E1EAE5', ring: '#31644F' },
 };
 
+const PANTS_COLORS: Record<PantsColor, { fill: string; stroke: string }> = {
+  charcoal: { fill: '#3C3430', stroke: 'none' },
+  beige: { fill: '#D6C3A5', stroke: '#B39B79' },
+  denimBlue: { fill: '#3B5F8A', stroke: '#284566' },
+  navy: { fill: '#263449', stroke: 'none' },
+  olive: { fill: '#4C5B44', stroke: 'none' },
+  warmBrown: { fill: '#6B5144', stroke: 'none' },
+  cream: { fill: '#EFE7DA', stroke: '#C9BDA9' },
+};
+
 interface CharacterSvgProps {
   config: CharacterConfig;
   className?: string;
@@ -85,8 +96,7 @@ export function CharacterSvg({
   const isSquintSmile = config.expression === 'squintSmile';
   const isSinging = config.expression === 'singing';
   const isCrispWhite = config.outfitPrimary === 'crispWhite';
-  const pantsFill = config.pantsColor === 'beige' ? '#D6C3A5' : '#3C3430';
-  const pantsStroke = config.pantsColor === 'beige' ? '#B39B79' : 'none';
+  const pants = PANTS_COLORS[config.pantsColor ?? 'charcoal'] ?? PANTS_COLORS.charcoal;
   const armWidth = isMuscular ? 25 : 20;
 
   const styleVars = useMemo(
@@ -218,8 +228,8 @@ export function CharacterSvg({
         )}
 
         {/* Legs / lower winter silhouette */}
-        <path d="M95 216 L90 250 L108 250 L114 216 Z" fill={pantsFill} stroke={pantsStroke} strokeWidth="1.2" />
-        <path d="M126 216 L132 250 L150 250 L145 216 Z" fill={pantsFill} stroke={pantsStroke} strokeWidth="1.2" />
+        <path d="M95 216 L90 250 L108 250 L114 216 Z" fill={pants.fill} stroke={pants.stroke} strokeWidth="1.2" />
+        <path d="M126 216 L132 250 L150 250 L145 216 Z" fill={pants.fill} stroke={pants.stroke} strokeWidth="1.2" />
         {/* Footwear: 7 distinct styles */}
         {config.footwear === 'missingOneSlipper' ? (
           <g>

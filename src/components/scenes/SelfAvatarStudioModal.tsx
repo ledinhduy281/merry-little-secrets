@@ -14,6 +14,7 @@ import {
   HAT_OPTIONS,
   IDLE_MOTION_OPTIONS,
   OUTFIT_STYLE_OPTIONS,
+  PANTS_COLOR_OPTIONS,
   POSTURE_OPTIONS,
   SKIN_OPTIONS,
 } from '@/components/characters/options';
@@ -29,6 +30,7 @@ import type {
   IdleMotion,
   OutfitColor,
   OutfitStyle,
+  PantsColor,
   Posture,
   SkinTone,
 } from '@/components/characters/types';
@@ -267,6 +269,12 @@ export function SelfAvatarStudioModal({
                 value={config.footwear ?? 'boots'}
                 onChange={(v) => update('footwear', v as FootwearStyle)}
                 options={FOOTWEAR_OPTIONS}
+              />
+              <SelectField
+                label="Màu quần"
+                value={config.pantsColor ?? 'charcoal'}
+                onChange={(v) => update('pantsColor', v as PantsColor)}
+                options={PANTS_COLOR_OPTIONS}
               />
               <SelectField
                 label="Mũ / Băng đô"

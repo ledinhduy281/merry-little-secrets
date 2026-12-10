@@ -109,6 +109,15 @@ export type FootwearStyle =
   | 'gymSlides'
   | 'missingOneSlipper';
 
+export type PantsColor =
+  | 'charcoal'
+  | 'beige'
+  | 'denimBlue'
+  | 'navy'
+  | 'olive'
+  | 'warmBrown'
+  | 'cream';
+
 export interface CharacterConfig {
   skinTone: SkinTone;
   hairStyle: HairStyle;
@@ -125,7 +134,7 @@ export interface CharacterConfig {
   genderStyle?: 'masculine' | 'feminine' | 'neutral';
   bodyBuild?: 'regular' | 'muscular';
   expression?: 'smile' | 'bigLaugh' | 'squintSmile' | 'singing';
-  pantsColor?: 'charcoal' | 'beige';
+  pantsColor?: PantsColor;
   footwear?: FootwearStyle;
   hasGlasses?: boolean;
   glassesStyle?: 'round' | 'tintedSunglasses';
