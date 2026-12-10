@@ -103,6 +103,7 @@ export const ACCESSORIES: Accessory[] = [
   'bingsuBowl',
   'gundamModel',
   'gameController',
+  'dumbbell',
 ];
 export const IDLE_MOTIONS: IdleMotion[] = [
   'wave',
@@ -137,7 +138,7 @@ export const CharacterConfigSchema = z.object({
   backdropTint: z.enum(BACKDROP_TINTS as [BackdropTint, ...BackdropTint[]]),
   genderStyle: z.enum(['masculine', 'feminine', 'neutral']).optional(),
   bodyBuild: z.enum(['regular', 'muscular']).optional(),
-  expression: z.enum(['smile', 'bigLaugh']).optional(),
+  expression: z.enum(['smile', 'bigLaugh', 'squintSmile']).optional(),
   hasGlasses: z.boolean().optional(),
   hasEarring: z.boolean().optional(),
   hasFreckles: z.boolean().optional(),

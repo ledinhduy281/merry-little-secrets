@@ -112,6 +112,7 @@ export const ACCESSORY_OPTIONS: Array<{ value: Accessory; label: string }> = [
   { value: 'carryBackpack', label: 'Xách ba lô như vali' },
   { value: 'chageeTea', label: 'Ly trà sữa Chagee' },
   { value: 'gameController', label: 'Tay cầm chơi game' },
+  { value: 'dumbbell', label: 'Cầm cục tạ gym' },
   { value: 'bingsuBowl', label: 'Tô Bingsu dâu kem' },
   { value: 'gundamModel', label: 'Mô hình Gundam dưới chân' },
   { value: 'cocoaMug', label: 'Ly cacao nóng bốc khói' },

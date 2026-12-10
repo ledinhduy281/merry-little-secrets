@@ -189,6 +189,36 @@ export async function initializeDatabase(ctx: DbContext = getDbContext()): Promi
   if (sbCfgRes.rows.length === 0) {
     await resetSandboxFromLive(ctx);
   }
+
+  const presetMigrationMarker = 'migration_char_presets_2026_12_v2';
+  const migRes = await ctx.client.execute({
+    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
+    args: ['live', presetMigrationMarker],
+  });
+  if (migRes.rows.length === 0) {
+    const targets = ['Tiến Duy', 'Thành Đạt', 'Lan Hương', 'Bình Minh', 'Bích Thảo'];
+    const migratedAt = Date.now();
+    for (const fullName of targets) {
+      const idx = SEED_PARTICIPANT_NAMES.indexOf(fullName);
+      if (idx >= 0) {
+        await ctx.client.execute({
+          sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE full_name = ?',
+          args: [getSeedCharacterPreset(idx), migratedAt, fullName],
+        });
+      }
+    }
+    await ctx.client.execute({
+      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      args: [
+        crypto.randomUUID(),
+        'live',
+        'system',
+        presetMigrationMarker,
+        JSON.stringify({ updated: targets }),
+        migratedAt,
+      ],
+    });
+  }
 }
 
 export async function ensureDatabaseInitialized(): Promise<void> {

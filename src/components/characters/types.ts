@@ -89,7 +89,8 @@ export type Accessory =
   | 'chageeTea'
   | 'bingsuBowl'
   | 'gundamModel'
-  | 'gameController';
+  | 'gameController'
+  | 'dumbbell';
 
 export type IdleMotion = 'wave' | 'sip-cocoa' | 'hug-gift' | 'scarf-sway' | 'head-tilt' | 'hat-tip';
 
@@ -112,7 +113,7 @@ export interface CharacterConfig {
   backdropTint: BackdropTint;
   genderStyle?: 'masculine' | 'feminine' | 'neutral';
   bodyBuild?: 'regular' | 'muscular';
-  expression?: 'smile' | 'bigLaugh';
+  expression?: 'smile' | 'bigLaugh' | 'squintSmile';
   hasGlasses?: boolean;
   hasEarring?: boolean;
   hasFreckles?: boolean;

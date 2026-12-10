@@ -36,12 +36,12 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'cream',
   },
   {
-    // 3. Tiến Duy - Nam, tóc ngắn, đeo kính, nuôi 3 con mèo
+    // 3. Tiến Duy - Nam, tóc ngắn, không đeo kính, nuôi 3 con mèo
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
     hairColor: 'jetBlack',
-    hasGlasses: true,
+    hasGlasses: false,
     outfitStyle: 'cardigan',
     outfitPrimary: 'oatmeal',
     outfitAccent: 'forestGreen',
@@ -53,7 +53,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'sage',
   },
   {
-    // 4. Thành Đạt - Nam, tóc ngắn, cơ bắp to
+    // 4. Thành Đạt - Nam, tóc ngắn, cơ bắp to, cầm cục tạ
     skinTone: 'ivory',
     genderStyle: 'masculine',
     bodyBuild: 'muscular',
@@ -64,7 +64,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     outfitAccent: 'champagneGold',
     posture: 'cheerful',
     hat: 'none',
-    accessory: 'none',
+    accessory: 'dumbbell',
     idleMotion: 'wave',
     entranceMotion: 'wave-in',
     backdropTint: 'cream',
@@ -122,12 +122,12 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'pine',
   },
   {
-    // 8. Lan Hương - Nữ, đeo kính, thích vẽ tranh
+    // 8. Lan Hương - Nữ, không đeo kính, thích vẽ tranh
     skinTone: 'ivory',
     genderStyle: 'feminine',
     hairStyle: 'shoulderSweep',
     hairColor: 'espressoBrown',
-    hasGlasses: true,
+    hasGlasses: false,
     outfitStyle: 'shawl',
     outfitPrimary: 'warmIvory',
     outfitAccent: 'dustyRose',
@@ -188,11 +188,12 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'sage',
   },
   {
-    // 12. Bình Minh - Nam, tóc ngắn, thích câu cá
+    // 12. Bình Minh - Nam, tóc ngắn, đeo kính, thích câu cá
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
     hairColor: 'espressoBrown',
+    hasGlasses: true,
     outfitStyle: 'collaredSweater',
     outfitPrimary: 'slatePine',
     outfitAccent: 'warmIvory',
@@ -285,20 +286,22 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'gold',
   },
   {
-    // 18. Bích Thảo - Nữ, hay mặc hoodie màu trung tính
+    // 18. Bích Thảo - Nữ, tóc ngắn ngang vai, đeo kính, cười tít mắt, mặc hoodie nổi bật
     skinTone: 'ivory',
     genderStyle: 'feminine',
-    hairStyle: 'lowPonytail',
+    expression: 'squintSmile',
+    hairStyle: 'shoulderSweep',
     hairColor: 'jetBlack',
+    hasGlasses: true,
     outfitStyle: 'hoodie',
-    outfitPrimary: 'oatmeal',
-    outfitAccent: 'warmBrown',
+    outfitPrimary: 'burgundy',
+    outfitAccent: 'warmIvory',
     posture: 'relaxed',
     hat: 'none',
     accessory: 'none',
     idleMotion: 'head-tilt',
     entranceMotion: 'cozy-peek',
-    backdropTint: 'cream',
+    backdropTint: 'gold',
   },
   {
     // 19. Thu Thủy - Nữ, tóc dài, mặc áo khoác lạnh màu vàng

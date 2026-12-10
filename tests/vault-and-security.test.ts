@@ -67,7 +67,14 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     expect(DEFAULT_CHARACTER_PRESETS[idx('Văn Lâm')].accessory).toBe('gundamModel');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].outfitStyle).toBe('collaredSweater');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Phúc')].hat).toBe('backwardCap');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')].outfitPrimary).toBe('oatmeal');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')].outfitPrimary).toBe('burgundy');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')].hairStyle).toBe('shoulderSweep');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')].expression).toBe('squintSmile');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')].hasGlasses).toBe(true);
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Lan Hương')].hasGlasses).toBeFalsy();
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].hasGlasses).toBe(true);
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Tiến Duy')].hasGlasses).toBeFalsy();
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Thành Đạt')].accessory).toBe('dumbbell');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].accessory).toBe('microphone');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].accessory).toBe('chageeTea');
 

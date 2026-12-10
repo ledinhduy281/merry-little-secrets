@@ -81,6 +81,7 @@ export function CharacterSvg({
   const isFeminine = config.genderStyle === 'feminine';
   const isMasculine = config.genderStyle === 'masculine';
   const isBigLaugh = config.expression === 'bigLaugh';
+  const isSquintSmile = config.expression === 'squintSmile';
   const armWidth = isMuscular ? 25 : 20;
 
   const styleVars = useMemo(
@@ -124,7 +125,8 @@ export function CharacterSvg({
     config.accessory === 'carryBackpack' ||
     config.accessory === 'chageeTea' ||
     config.accessory === 'bingsuBowl' ||
-    config.accessory === 'gameController';
+    config.accessory === 'gameController' ||
+    config.accessory === 'dumbbell';
 
   return (
     <svg
@@ -473,10 +475,16 @@ export function CharacterSvg({
 
           {/* Eyes */}
           <g className="mls-char-blink">
-            {isBigLaugh ? (
+            {isBigLaugh || isSquintSmile ? (
               <g fill="none" stroke="#2B2420" strokeWidth="2.4" strokeLinecap="round">
-                <path d="M103 84 Q108 79 113 84" />
-                <path d="M127 84 Q132 79 137 84" />
+                <path d="M102.5 84.5 Q108 78.5 113.5 84.5" />
+                <path d="M126.5 84.5 Q132 78.5 137.5 84.5" />
+                {isFeminine && isSquintSmile && (
+                  <g strokeWidth="1.5">
+                    <path d="M102.5 83 L99.5 80.5" />
+                    <path d="M137.5 83 L140.5 80.5" />
+                  </g>
+                )}
               </g>
             ) : (
               <>
@@ -524,6 +532,14 @@ export function CharacterSvg({
               />
               <path d="M111 97 Q120 98 129 97 L127 100 L113 100 Z" fill="#FAF6EF" />
             </g>
+          ) : isSquintSmile ? (
+            <path
+              d="M110 96.5 Q120 106.5 130 96.5"
+              fill="none"
+              stroke="#7A493E"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
           ) : (
             <path
               d="M112 98 Q120 105 128 98"
@@ -1049,6 +1065,33 @@ export function CharacterSvg({
               {/* Hands cradling the bowl */}
               <circle cx="94" cy="190" r="8.5" fill={skin.base} />
               <circle cx="146" cy="190" r="8.5" fill={skin.base} />
+            </g>
+          )}
+
+          {config.accessory === 'dumbbell' && (
+            <g>
+              <path
+                d={isMuscular ? 'M170 140 C188 152 188 172 175 178' : 'M160 142 C178 154 178 172 167 178'}
+                fill="none"
+                stroke={primary.main}
+                strokeWidth={armWidth}
+                strokeLinecap="round"
+              />
+              <g transform={isMuscular ? 'translate(175, 178) rotate(-22)' : 'translate(167, 178) rotate(-22)'}>
+                {/* Steel dumbbell handle bar */}
+                <rect x="-21" y="-3" width="42" height="6" rx="2.5" fill="#94A3B8" stroke="#475569" strokeWidth="1.2" />
+                {/* Inner iron weight plates */}
+                <rect x="-18" y="-11" width="6.5" height="22" rx="2" fill="#334155" stroke="#1E293B" strokeWidth="1.2" />
+                <rect x="11.5" y="-11" width="6.5" height="22" rx="2" fill="#334155" stroke="#1E293B" strokeWidth="1.2" />
+                {/* Outer chunky weight plates + metallic highlight */}
+                <rect x="-24" y="-14" width="7" height="28" rx="2.5" fill="#1E293B" stroke="#0F172A" strokeWidth="1.2" />
+                <rect x="17" y="-14" width="7" height="28" rx="2.5" fill="#1E293B" stroke="#0F172A" strokeWidth="1.2" />
+                <rect x="-22.5" y="-10" width="2" height="16" rx="1" fill="#64748B" />
+                <rect x="18.5" y="-10" width="2" height="16" rx="1" fill="#64748B" />
+                {/* Fist gripping bar */}
+                <circle cx="0" cy="0" r="8.5" fill={skin.base} />
+                <path d="M-4 -3 Q0 -5 4 -3" fill="none" stroke={skin.shadow} strokeWidth="1.3" strokeLinecap="round" />
+              </g>
             </g>
           )}
 
