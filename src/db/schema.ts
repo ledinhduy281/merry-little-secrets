@@ -63,6 +63,7 @@ export const assignments = sqliteTable(
       .references(() => participants.id, { onDelete: 'cascade' }),
     unclaimedRecipientEnc: text('unclaimed_recipient_enc'),
     unclaimedRecipientTag: text('unclaimed_recipient_tag'),
+    adminRecipientEnc: text('admin_recipient_enc'),
     sealedRecipientCt: text('sealed_recipient_ct'),
     sealedIv: text('sealed_iv'),
     sealedTag: text('sealed_tag'),

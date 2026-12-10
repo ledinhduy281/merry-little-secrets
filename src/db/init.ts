@@ -56,6 +56,7 @@ const SCHEMA_STATEMENTS = [
     giver_id TEXT NOT NULL REFERENCES participants(id) ON DELETE CASCADE,
     unclaimed_recipient_enc TEXT,
     unclaimed_recipient_tag TEXT,
+    admin_recipient_enc TEXT,
     sealed_recipient_ct TEXT,
     sealed_iv TEXT,
     sealed_tag TEXT,
@@ -112,6 +113,15 @@ export async function initializeDatabase(ctx: DbContext = getDbContext()): Promi
   for (const sql of SCHEMA_STATEMENTS) {
     await ctx.client.execute(sql);
   }
+
+  try {
+    await ctx.client.execute('ALTER TABLE assignments ADD COLUMN admin_recipient_enc TEXT');
+  } catch {
+    // Column already exists
+  }
+  await ctx.client.execute(
+    'UPDATE assignments SET admin_recipient_enc = unclaimed_recipient_enc WHERE admin_recipient_enc IS NULL AND unclaimed_recipient_enc IS NOT NULL'
+  );
 
   const liveCfgRes = await ctx.client.execute({
     sql: 'SELECT mode FROM event_config WHERE mode = ? LIMIT 1',

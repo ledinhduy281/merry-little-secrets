@@ -16,13 +16,19 @@ function listFilesRecursive(dir: string): string[] {
   return files;
 }
 
-describe('Admin Blindness Architectural Enforcement', () => {
-  it('ensures no admin API route ever imports assignment read/recovery functions or queries sealed fields', () => {
+describe('Admin Blindness & Controlled Single-Row Reveal Enforcement', () => {
+  it('ensures no non-reveal admin API route ever imports assignment read/recovery functions or queries assignment fields', () => {
     const adminApiDir = path.resolve(process.cwd(), 'src/app/api/admin');
-    const files = listFilesRecursive(adminApiDir);
+    const revealRouteSuffix = path.join('participants', '[id]', 'reveal', 'route.ts');
+    const files = listFilesRecursive(adminApiDir).filter(
+      (file) => !file.endsWith(revealRouteSuffix)
+    );
     expect(files.length).toBeGreaterThan(0);
 
     const forbiddenIdentifiers = [
+      'revealSingleAssignmentForAdmin',
+      'adminRecipientEnc',
+      'admin_recipient_enc',
       'claimDraw',
       'recoverWithCode',
       'getRevealedRecipientForSession',
@@ -40,6 +46,25 @@ describe('Admin Blindness Architectural Enforcement', () => {
       for (const token of forbiddenIdentifiers) {
         expect(source, `${file} must not reference ${token}`).not.toContain(token);
       }
+    }
+  });
+
+  it('ensures single-row admin reveal route requires admin auth + explicit confirmation and never touches recovery codes', () => {
+    const revealRouteFile = path.resolve(
+      process.cwd(),
+      'src/app/api/admin/participants/[id]/reveal/route.ts'
+    );
+    const source = fs.readFileSync(revealRouteFile, 'utf8');
+    expect(source).toContain('getAuthenticatedAdmin');
+    expect(source).toContain('z.literal(true)');
+    expect(source).toContain('revealSingleAssignmentForAdmin');
+    for (const forbidden of [
+      'recoveryCodeHash',
+      'recovery_code_hash',
+      'sealedRecipientCt',
+      'sealed_recipient_ct',
+    ]) {
+      expect(source).not.toContain(forbidden);
     }
   });
 

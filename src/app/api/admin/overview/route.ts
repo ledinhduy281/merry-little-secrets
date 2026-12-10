@@ -42,6 +42,7 @@ export async function GET(req: NextRequest) {
     participants: liveParticipants,
     sandbox: {
       event: sandboxEvent,
+      participants: sandboxParticipants,
       stats: {
         total: sandboxTotal,
         drawn: sandboxDrawn,

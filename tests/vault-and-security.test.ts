@@ -19,6 +19,7 @@ import {
   openEventAndGenerateDerangement,
   recoverWithCode,
   removeParticipantBlindly,
+  revealSingleAssignmentForAdmin,
   VaultError,
 } from '@/server/vault/assignments-vault';
 
@@ -88,6 +89,11 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     });
     const targetId = String(pRes.rows[0].id);
 
+    // Before claimDraw, confirmed single-row admin reveal resolves the assigned recipient
+    const preClaimAdminView = await revealSingleAssignmentForAdmin('live', targetId, ctx);
+    expect(preClaimAdminView.giver.id).toBe(targetId);
+    expect(preClaimAdminView.recipient.id).not.toBe(targetId);
+
     // Simulate 8 concurrent browsers claiming the same participant simultaneously
     const results = await Promise.allSettled(
       Array.from({ length: 8 }, () =>
@@ -112,17 +118,24 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     const winner = (fulfilled[0] as PromiseFulfilledResult<Awaited<ReturnType<typeof claimDraw>>>)
       .value;
     expect(winner.giver.id).toBe(targetId);
+    expect(winner.recipient.id).toBe(preClaimAdminView.recipient.id);
     expect(winner.recipient.id).not.toBe(targetId);
     expect(winner.recoveryCode).toMatch(/^MERRY-[2-9A-Z]{4}-[2-9A-Z]{4}$/);
 
-    // Verify unclaimed copy was permanently erased from the database row
+    // Verify unclaimed copy was permanently erased from the database row while encrypted admin copy remains
     const assignRow = await ctx.client.execute({
-      sql: 'SELECT unclaimed_recipient_enc, unclaimed_recipient_tag, sealed_recipient_ct, sealed_iv, sealed_tag, seal_salt FROM assignments WHERE mode = ? AND giver_id = ?',
+      sql: 'SELECT unclaimed_recipient_enc, unclaimed_recipient_tag, admin_recipient_enc, sealed_recipient_ct, sealed_iv, sealed_tag, seal_salt FROM assignments WHERE mode = ? AND giver_id = ?',
       args: ['live', targetId],
     });
     expect(assignRow.rows[0].unclaimed_recipient_enc).toBeNull();
     expect(assignRow.rows[0].unclaimed_recipient_tag).toBeNull();
+    expect(assignRow.rows[0].admin_recipient_enc).toBeTruthy();
+    expect(assignRow.rows[0].admin_recipient_enc).not.toBe(winner.recipient.id);
     expect(assignRow.rows[0].sealed_recipient_ct).toBeTruthy();
+
+    // After claimDraw, confirmed single-row admin reveal still returns the same recipient
+    const postClaimAdminView = await revealSingleAssignmentForAdmin('live', targetId, ctx);
+    expect(postClaimAdminView.recipient.id).toBe(winner.recipient.id);
 
     // Verify wrong key cannot decrypt sealed payload
     const wrongKey = await deriveScryptKey('WRONG-CODE-9999', String(assignRow.rows[0].seal_salt));
@@ -343,5 +356,43 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       allRecipients.add(res.recipient.id);
     }
     expect(allRecipients.size).toBe(22);
+  });
+
+  it('handles 22 simultaneous distinct participants claiming at once without SQLITE_BUSY or duplicate recipients', async () => {
+    await openEventAndGenerateDerangement('live', ctx);
+
+    const pRes = await ctx.client.execute({
+      sql: 'SELECT id FROM participants WHERE mode = ? ORDER BY sort_order ASC',
+      args: ['live'],
+    });
+    const ids = pRes.rows.map((r) => String(r.id));
+    expect(ids.length).toBe(22);
+
+    const results = await Promise.all(
+      ids.map((participantId) =>
+        claimDraw(
+          {
+            mode: 'live',
+            participantId,
+            existingSession: null,
+            existingPendingTicket: null,
+          },
+          ctx
+        )
+      )
+    );
+
+    const recipients = new Set<string>();
+    for (const res of results) {
+      expect(res.idempotent).toBe(false);
+      expect(res.recipient.id).not.toBe(res.giver.id);
+      recipients.add(res.recipient.id);
+    }
+    expect(recipients.size).toBe(22);
+
+    for (const idx of [0, 10, 21]) {
+      const revealed = await revealSingleAssignmentForAdmin('live', ids[idx], ctx);
+      expect(revealed.recipient.id).toBe(results[idx].recipient.id);
+    }
   });
 });

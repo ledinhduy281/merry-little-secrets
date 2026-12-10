@@ -5,9 +5,13 @@ import Link from 'next/link';
 import {
   AlertTriangle,
   Archive,
+  ArrowRight,
   Calendar,
   ExternalLink,
+  Eye,
+  EyeOff,
   FlaskConical,
+  Gift,
   History,
   Lock,
   LogOut,
@@ -42,6 +46,7 @@ interface OverviewPayload {
   participants: PublicParticipantDto[];
   sandbox: {
     event: PublicEventConfigDto;
+    participants: PublicParticipantDto[];
     stats: {
       total: number;
       drawn: number;
@@ -58,7 +63,7 @@ interface OverviewPayload {
   }>;
 }
 
-type AdminTab = 'overview' | 'participants' | 'event' | 'audit';
+type AdminTab = 'overview' | 'participants' | 'results' | 'event' | 'audit';
 
 export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated: boolean }) {
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
@@ -91,6 +96,26 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
   const [showResetModal, setShowResetModal] = useState(false);
   const [resetConfirmText, setResetConfirmText] = useState('');
 
+  // Single-row masked results reveal state
+  const [resultsMode, setResultsMode] = useState<'live' | 'sandbox'>('live');
+  const [resultsSearch, setResultsSearch] = useState('');
+  const [pendingReveal, setPendingReveal] = useState<{
+    mode: 'live' | 'sandbox';
+    participant: PublicParticipantDto;
+  } | null>(null);
+  const [revealedRow, setRevealedRow] = useState<{
+    mode: 'live' | 'sandbox';
+    giverId: string;
+    recipient: {
+      id: string;
+      fullName: string;
+      characterConfigJson: string;
+      hasDrawn: boolean;
+    };
+    claimedAt: number | null;
+  } | null>(null);
+  const [revealing, setRevealing] = useState(false);
+
   const loadOverview = useCallback(async () => {
     const res = await fetch('/api/admin/overview', { cache: 'no-store' });
     if (res.status === 401) {
@@ -108,6 +133,18 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
       void loadOverview();
     }
   }, [authenticated, loadOverview]);
+
+  useEffect(() => {
+    if (activeTab !== 'results') {
+      setRevealedRow(null);
+      setPendingReveal(null);
+    }
+  }, [activeTab]);
+
+  useEffect(() => {
+    setRevealedRow(null);
+    setPendingReveal(null);
+  }, [resultsMode]);
 
   const showToast = (type: 'ok' | 'err', text: string) => {
     setBannerMessage({ type, text });
@@ -160,6 +197,8 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
     }
     setShowResetModal(false);
     setResetConfirmText('');
+    setRevealedRow(null);
+    setPendingReveal(null);
     showToast('ok', 'Đã cập nhật trạng thái sự kiện thành công.');
     await loadOverview();
   };
@@ -167,10 +206,51 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
   const handleResetSandbox = async () => {
     const res = await fetch('/api/admin/sandbox/reset', { method: 'POST' });
     if (res.ok) {
+      setRevealedRow(null);
+      setPendingReveal(null);
       showToast('ok', 'Đã đồng bộ và tạo mới vòng bốc thăm thử nghiệm (Sandbox).');
       await loadOverview();
     } else {
       showToast('err', 'Không thể đặt lại dữ liệu thử nghiệm.');
+    }
+  };
+
+  const handleConfirmReveal = async () => {
+    if (!pendingReveal) return;
+    setRevealing(true);
+    try {
+      const res = await fetch(`/api/admin/participants/${pendingReveal.participant.id}/reveal`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirm: true, mode: pendingReveal.mode }),
+      });
+      const json = (await res.json()) as {
+        mode?: 'live' | 'sandbox';
+        giver?: { id: string };
+        recipient?: {
+          id: string;
+          fullName: string;
+          characterConfigJson: string;
+          hasDrawn: boolean;
+        };
+        claimedAt?: number | null;
+        error?: string;
+      };
+      if (!res.ok || !json.mode || !json.giver || !json.recipient) {
+        showToast('err', json.error ?? 'Không thể mở xem kết quả ghép cặp.');
+        setPendingReveal(null);
+        return;
+      }
+      setRevealedRow({
+        mode: json.mode,
+        giverId: json.giver.id,
+        recipient: json.recipient,
+        claimedAt: json.claimedAt ?? null,
+      });
+      setPendingReveal(null);
+      await loadOverview();
+    } finally {
+      setRevealing(false);
     }
   };
 
@@ -287,6 +367,12 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
     });
   }, [overview, searchQuery, statusFilter]);
 
+  const activeResultsList = useMemo(() => {
+    if (!overview) return [];
+    const source = resultsMode === 'sandbox' ? overview.sandbox.participants : overview.participants;
+    return source.filter((p) => matchesVietnameseSearch(p.fullName, resultsSearch));
+  }, [overview, resultsMode, resultsSearch]);
+
   if (!authenticated) {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-[#FAF6EF] p-4 paper-grain-overlay">
@@ -299,7 +385,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
               Khu vực Ban tổ chức
             </h1>
             <p className="mt-1 text-xs text-[#6B5144]">
-              Merry Little Secrets · Đăng nhập để quản lý sự kiện (bảo mật mù tuyệt đối với kết quả ghép cặp)
+              Merry Little Secrets · Đăng nhập để quản lý sự kiện (mã hóa bảo mật, mặc định che kết quả)
             </p>
           </div>
 
@@ -414,6 +500,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
           {[
             { id: 'overview', label: 'Tổng quan & Trạng thái', icon: ShieldCheck },
             { id: 'participants', label: `Thành viên (${stats.total})`, icon: Users },
+            { id: 'results', label: 'Kết quả ghép cặp', icon: EyeOff },
             { id: 'event', label: 'Thông tin sự kiện', icon: Calendar },
             { id: 'audit', label: 'Nhật ký hoạt động', icon: History },
           ].map((tab) => {
@@ -455,11 +542,11 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
         {/* OVERVIEW TAB */}
         {activeTab === 'overview' && (
           <div className="space-y-6">
-            {/* Blindness guarantee banner */}
+            {/* Masked result security guarantee banner */}
             <div className="flex items-start gap-3 rounded-2xl border border-[#234D3C]/20 bg-[#234D3C]/5 p-4 text-xs leading-relaxed text-[#234D3C] sm:text-sm">
               <Lock className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                <strong>Chế độ Quản trị Mù (Admin Blindness):</strong> Bảng điều khiển chỉ hiển thị sĩ số và trạng thái đã bốc thăm hay chưa. Hệ thống tuyệt đối không cung cấp hay ghi nhận người nhận quà hoặc mã bí mật của bất kỳ ai.
+                <strong>Chế độ Bảo mật Kết quả (Ẩn mặc định):</strong> Mọi kết quả ghép cặp được mã hóa trong cơ sở dữ liệu và luôn được che đi ở trang công khai lẫn màn hình chính Ban tổ chức. Khi thực sự cần hỗ trợ, bạn chỉ có thể mở xem ở tab <strong>Kết quả ghép cặp</strong> sau khi xác nhận và hệ thống chỉ hiển thị <strong>tối đa 1 dòng mỗi lần</strong> (đồng thời ghi lại nhật ký).
               </div>
             </div>
 
@@ -720,6 +807,198 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
           </div>
         )}
 
+        {/* RESULTS TAB (MASKED BY DEFAULT, CONFIRMED SINGLE-ROW REVEAL) */}
+        {activeTab === 'results' && (
+          <div className="space-y-5">
+            <div className="flex items-start gap-3 rounded-2xl border border-[#9E3545]/25 bg-[#9E3545]/5 p-4 text-xs leading-relaxed text-[#6B5144] sm:text-sm">
+              <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-[#9E3545]" />
+              <div>
+                <strong className="text-[#9E3545]">Bảo vệ bí mật ghép cặp:</strong> Toàn bộ danh sách người nhận được che mặc định để tránh vô tình nhìn thấy. Khi bấm <strong>Xem kết quả</strong> và xác nhận, hệ thống chỉ mở khóa <strong>duy nhất 1 dòng tại một thời điểm</strong> (dòng trước đó sẽ tự động bị che lại) và không bao giờ hiển thị mã bí mật cá nhân.
+              </div>
+            </div>
+
+            <div className="card-paper rounded-3xl p-5">
+              <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+                <div className="inline-flex rounded-full border border-[#C7A66B]/50 bg-[#FAF6EF] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setResultsMode('live')}
+                    className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                      resultsMode === 'live'
+                        ? 'bg-[#234D3C] text-[#FAF6EF]'
+                        : 'text-[#6B5144] hover:text-[#234D3C]'
+                    }`}
+                  >
+                    Sự kiện chính ({event.status === 'draft' ? 'Nháp' : `${stats.drawn}/${stats.total}`})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setResultsMode('sandbox')}
+                    className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                      resultsMode === 'sandbox'
+                        ? 'bg-[#234D3C] text-[#FAF6EF]'
+                        : 'text-[#6B5144] hover:text-[#234D3C]'
+                    }`}
+                  >
+                    Thử nghiệm Sandbox ({sandbox.stats.drawn}/{sandbox.stats.total})
+                  </button>
+                </div>
+
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#6B5144]" />
+                  <input
+                    type="text"
+                    value={resultsSearch}
+                    onChange={(e) => setResultsSearch(e.target.value)}
+                    placeholder="Tìm tên người tặng…"
+                    className="w-full rounded-xl border border-[#C7A66B]/55 bg-white py-2 pl-9 pr-3 text-xs focus:border-[#234D3C] focus:outline-none sm:w-64"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {resultsMode === 'live' && event.status === 'draft' ? (
+              <div className="card-paper rounded-3xl p-8 text-center">
+                <Gift className="mx-auto h-8 w-8 text-[#C7A66B]" />
+                <h3 className="font-editorial mt-3 text-xl font-semibold text-[#234D3C]">
+                  Sự kiện chính đang ở trạng thái Nháp
+                </h3>
+                <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#6B5144] sm:text-sm">
+                  Kết quả ghép cặp chỉ được tạo khi bạn bấm <strong>“Mở sự kiện &amp; Tạo ghép cặp bí mật”</strong> ở tab Tổng quan. Bạn có thể chuyển sang xem thử trên dữ liệu Sandbox bên dưới.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setResultsMode('sandbox')}
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#234D3C] px-5 py-2 text-xs font-semibold text-[#FAF6EF] hover:bg-[#31644F]"
+                >
+                  <FlaskConical className="h-3.5 w-3.5 text-[#E2C78E]" />
+                  <span>Xem thử ở chế độ Sandbox</span>
+                </button>
+              </div>
+            ) : (
+              <div className="card-paper overflow-hidden rounded-3xl">
+                <div className="divide-y divide-[#C7A66B]/20">
+                  {activeResultsList.length === 0 ? (
+                    <p className="py-8 text-center text-sm text-[#6B5144]">
+                      Không tìm thấy thành viên nào khớp từ khóa.
+                    </p>
+                  ) : (
+                    activeResultsList.map((p) => {
+                      const sourceList =
+                        resultsMode === 'sandbox' ? sandbox.participants : overview.participants;
+                      const origIdx = Math.max(
+                        0,
+                        sourceList.findIndex((x) => x.id === p.id)
+                      );
+                      const isRowRevealed =
+                        revealedRow !== null &&
+                        revealedRow.mode === resultsMode &&
+                        revealedRow.giverId === p.id;
+                      const recipientIdx = isRowRevealed
+                        ? Math.max(
+                            0,
+                            sourceList.findIndex((x) => x.id === revealedRow.recipient.id)
+                          )
+                        : 0;
+
+                      return (
+                        <div
+                          key={p.id}
+                          data-testid={`result-row-${p.id}`}
+                          className={`flex flex-col justify-between gap-3 px-4 py-3.5 transition sm:flex-row sm:items-center sm:px-6 ${
+                            isRowRevealed ? 'bg-[#234D3C]/[0.04]' : 'hover:bg-[#FAF6EF]/70'
+                          }`}
+                        >
+                          {/* Giver */}
+                          <div className="flex min-w-0 items-center gap-3 sm:w-56">
+                            <CharacterSvg
+                              config={parseCharacterConfig(p.characterConfigJson, origIdx)}
+                              size={44}
+                              seedOffset={origIdx}
+                            />
+                            <div className="min-w-0">
+                              <p className="font-handwritten truncate text-xl font-bold text-[#234D3C]">
+                                {p.fullName}
+                              </p>
+                              <span
+                                className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                                  p.hasDrawn
+                                    ? 'bg-[#234D3C]/10 text-[#234D3C]'
+                                    : 'bg-[#6B5144]/10 text-[#6B5144]'
+                                }`}
+                              >
+                                {p.hasDrawn ? 'Đã bốc thăm' : 'Chưa bốc thăm'}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Recipient (masked or single-row revealed) */}
+                          <div className="flex flex-1 items-center gap-2.5 sm:justify-center">
+                            <ArrowRight className="hidden h-4 w-4 shrink-0 text-[#C7A66B] sm:block" />
+                            {isRowRevealed ? (
+                              <div className="inline-flex items-center gap-2.5 rounded-2xl border border-[#234D3C]/30 bg-white px-3.5 py-1.5 shadow-xs">
+                                <CharacterSvg
+                                  config={parseCharacterConfig(
+                                    revealedRow.recipient.characterConfigJson,
+                                    recipientIdx
+                                  )}
+                                  size={36}
+                                  seedOffset={recipientIdx}
+                                />
+                                <div>
+                                  <p className="text-[10px] font-medium uppercase tracking-wider text-[#6B5144]">
+                                    Tặng quà cho
+                                  </p>
+                                  <p className="font-handwritten text-xl font-bold leading-tight text-[#9E3545]">
+                                    {revealedRow.recipient.fullName}
+                                  </p>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="inline-flex items-center gap-2 rounded-full border border-[#C7A66B]/35 bg-[#FAF6EF] px-4 py-1.5 text-xs font-medium text-[#6B5144]">
+                                <EyeOff className="h-3.5 w-3.5 text-[#6B5144]/70" />
+                                <span className="font-mono tracking-widest select-none">
+                                  ••••••••
+                                </span>
+                                <span className="text-[11px] text-[#6B5144]/80">(Đang che)</span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Action */}
+                          <div className="flex shrink-0 justify-end sm:w-36">
+                            {isRowRevealed ? (
+                              <button
+                                type="button"
+                                onClick={() => setRevealedRow(null)}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#6B5144]/35 bg-white px-4 py-2 text-xs font-semibold text-[#6B5144] hover:border-[#234D3C] hover:text-[#234D3C]"
+                              >
+                                <EyeOff className="h-3.5 w-3.5" />
+                                <span>Ẩn lại</span>
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPendingReveal({ mode: resultsMode, participant: p })
+                                }
+                                className="inline-flex items-center gap-1.5 rounded-full border border-[#C7A66B]/60 bg-white px-4 py-2 text-xs font-semibold text-[#234D3C] hover:border-[#234D3C] hover:bg-[#234D3C] hover:text-[#FAF6EF]"
+                              >
+                                <Eye className="h-3.5 w-3.5" />
+                                <span>Xem kết quả</span>
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* EVENT CONFIG TAB */}
         {activeTab === 'event' && (
           <form onSubmit={handleSaveEvent} className="card-paper space-y-5 rounded-3xl p-6">
@@ -909,6 +1188,56 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
           onClose={() => setEditingParticipant(null)}
           onSave={handleSaveParticipant}
         />
+      )}
+
+      {/* Single-Row Reveal Confirmation Modal */}
+      {pendingReveal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+        >
+          <div className="card-paper w-full max-w-md rounded-3xl p-6">
+            <div className="flex items-center gap-2 text-[#234D3C]">
+              <Eye className="h-5 w-5 text-[#9E3545]" />
+              <h3 className="font-editorial text-xl font-semibold">
+                Xác nhận xem kết quả ghép cặp
+              </h3>
+            </div>
+            <p className="mt-2.5 text-sm leading-relaxed text-[#6B5144]">
+              Bạn chắc chắn muốn mở xem người mà{' '}
+              <strong className="text-[#234D3C]">{pendingReveal.participant.fullName}</strong> sẽ
+              tặng quà trong{' '}
+              <strong>
+                {pendingReveal.mode === 'sandbox' ? 'Chế độ thử nghiệm (Sandbox)' : 'Sự kiện chính'}
+              </strong>
+              ?
+            </p>
+            <p className="mt-2 rounded-2xl bg-[#FAF6EF] p-3 text-xs leading-relaxed text-[#6B5144]">
+              Hệ thống chỉ hiện <strong>duy nhất 1 dòng này</strong> (nếu trước đó đang mở dòng
+              khác thì sẽ tự động che lại) và ghi nhận lượt tra cứu vào Nhật ký hoạt động.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={revealing}
+                onClick={() => setPendingReveal(null)}
+                className="rounded-full border border-[#6B5144]/30 px-4 py-2 text-xs font-semibold text-[#6B5144]"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={revealing}
+                onClick={handleConfirmReveal}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#234D3C] px-5 py-2 text-xs font-semibold text-[#FAF6EF] hover:bg-[#31644F] disabled:opacity-50"
+              >
+                <Eye className="h-3.5 w-3.5" />
+                <span>{revealing ? 'Đang mở…' : 'Xác nhận xem 1 dòng này'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {/* Danger Confirmation Modal for Reset */}

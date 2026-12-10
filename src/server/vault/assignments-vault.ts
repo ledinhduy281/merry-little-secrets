@@ -65,6 +65,13 @@ export interface PublicParticipantView {
   hasDrawn: boolean;
 }
 
+export interface AdminRevealedAssignment {
+  mode: AppMode;
+  giver: PublicParticipantView;
+  recipient: PublicParticipantView;
+  claimedAt: number | null;
+}
+
 export interface ClaimDrawResult {
   idempotent: boolean;
   giver: PublicParticipantView;
@@ -166,9 +173,9 @@ export async function openEventAndGenerateDerangement(
       const enc = encryptCompact(appKey, recipientId);
       const tag = makeUnclaimedTag(mode, eventRound, recipientId);
       await tx.execute({
-        sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag)
-              VALUES (?, ?, ?, ?, ?)`,
-        args: [crypto.randomUUID(), mode, giverId, enc, tag],
+        sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag, admin_recipient_enc)
+              VALUES (?, ?, ?, ?, ?, ?)`,
+        args: [crypto.randomUUID(), mode, giverId, enc, tag, enc],
       });
     }
 
@@ -235,9 +242,9 @@ export async function regenerateDerangementWhileZeroDraws(
       const enc = encryptCompact(appKey, recipientId);
       const tag = makeUnclaimedTag(mode, eventRound, recipientId);
       await tx.execute({
-        sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag)
-              VALUES (?, ?, ?, ?, ?)`,
-        args: [crypto.randomUUID(), mode, giverId, enc, tag],
+        sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag, admin_recipient_enc)
+              VALUES (?, ?, ?, ?, ?, ?)`,
+        args: [crypto.randomUUID(), mode, giverId, enc, tag, enc],
       });
     }
   });
@@ -319,9 +326,9 @@ export async function addLatecomerWithZeroLeak(
         const enc = encryptCompact(appKey, recipientId);
         const tag = makeUnclaimedTag(mode, eventRound, recipientId);
         await tx.execute({
-          sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag)
-                VALUES (?, ?, ?, ?, ?)`,
-          args: [crypto.randomUUID(), mode, giverId, enc, tag],
+          sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag, admin_recipient_enc)
+                VALUES (?, ?, ?, ?, ?, ?)`,
+          args: [crypto.randomUUID(), mode, giverId, enc, tag, enc],
         });
       }
       return;
@@ -356,15 +363,15 @@ export async function addLatecomerWithZeroLeak(
     // Clear U's tag briefly or update directly since newTagForU is fresh and oldTag moves to N
     await tx.execute({
       sql: `UPDATE assignments
-            SET unclaimed_recipient_enc = ?, unclaimed_recipient_tag = ?
+            SET unclaimed_recipient_enc = ?, unclaimed_recipient_tag = ?, admin_recipient_enc = ?
             WHERE id = ?`,
-      args: [newEncForU, newTagForU, String(picked.id)],
+      args: [newEncForU, newTagForU, newEncForU, String(picked.id)],
     });
 
     await tx.execute({
-      sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag)
-            VALUES (?, ?, ?, ?, ?)`,
-      args: [crypto.randomUUID(), mode, newParticipant.id, newEncForN, newTagForN],
+      sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag, admin_recipient_enc)
+            VALUES (?, ?, ?, ?, ?, ?)`,
+      args: [crypto.randomUUID(), mode, newParticipant.id, newEncForN, newTagForN, newEncForN],
     });
   });
 }
@@ -445,13 +452,36 @@ export async function removeParticipantBlindly(
         const enc = encryptCompact(appKey, recipientId);
         const tag = makeUnclaimedTag(mode, eventRound, recipientId);
         await tx.execute({
-          sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag)
-                VALUES (?, ?, ?, ?, ?)`,
-          args: [crypto.randomUUID(), mode, giverId, enc, tag],
+          sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag, admin_recipient_enc)
+                VALUES (?, ?, ?, ?, ?, ?)`,
+          args: [crypto.randomUUID(), mode, giverId, enc, tag, enc],
         });
       }
     }
   });
+}
+
+async function createClaimCryptoBundle() {
+  const recoveryCode = generateRecoveryCode();
+  const authSalt = randomBytesHex(16);
+  const sealSalt = randomBytesHex(16);
+  const [recoveryCodeHash, wrappingKey] = await Promise.all([
+    deriveScryptHex(recoveryCode, authSalt),
+    deriveScryptKey(recoveryCode, sealSalt),
+  ]);
+  const sid = crypto.randomUUID();
+  const rawToken = randomBytesHex(32);
+  const tokenHash = sha256Hex(rawToken);
+  return {
+    recoveryCode,
+    authSalt,
+    sealSalt,
+    recoveryCodeHash,
+    wrappingKey,
+    sid,
+    rawToken,
+    tokenHash,
+  };
 }
 
 /**
@@ -469,6 +499,15 @@ export async function claimDraw(
   ctx: DbContext = getDbContext()
 ): Promise<ClaimDrawResult> {
   const { mode, participantId, existingSession, existingPendingTicket } = params;
+  const mightBeIdempotentReplay = Boolean(
+    existingSession &&
+      existingSession.mode === mode &&
+      existingSession.participantId === participantId
+  );
+
+  // Precompute CPU-heavy scrypt key/hash derivations outside the SQLite write transaction
+  // so 22 simultaneous draws hold the write lock for only a few milliseconds each.
+  const precomputed = !mightBeIdempotentReplay ? await createClaimCryptoBundle() : null;
 
   return runWriteTx(ctx, async (tx) => {
     const cfgRes = await tx.execute({
@@ -595,16 +634,22 @@ export async function claimDraw(
       throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thông tin người nhận quà.');
     }
 
-    const recoveryCode = generateRecoveryCode();
-    const authSalt = randomBytesHex(16);
-    const sealSalt = randomBytesHex(16);
-    const recoveryCodeHash = await deriveScryptHex(recoveryCode, authSalt);
-    const wrappingKey = await deriveScryptKey(recoveryCode, sealSalt);
+    const {
+      recoveryCode,
+      authSalt,
+      sealSalt,
+      recoveryCodeHash,
+      wrappingKey,
+      sid,
+      rawToken,
+      tokenHash,
+    } = precomputed ?? (await createClaimCryptoBundle());
 
     const sealed = encryptAesGcm(wrappingKey, JSON.stringify({ recipientId }));
     const now = Date.now();
 
     // Erase unclaimed server-readable copy permanently and store sealed ciphertext
+    // (keep admin_recipient_enc intact for confirmed single-row admin review)
     await tx.execute({
       sql: `UPDATE assignments
             SET unclaimed_recipient_enc = NULL,
@@ -629,21 +674,26 @@ export async function claimDraw(
       ],
     });
 
-    await tx.execute({
+    const updateRes = await tx.execute({
       sql: `UPDATE participants
             SET has_drawn = 1, drawn_at = ?, ticket_confirmed = 0, updated_at = ?
-            WHERE id = ? AND mode = ?`,
+            WHERE id = ? AND mode = ? AND has_drawn = 0`,
       args: [now, now, participantId, mode],
     });
+    if (updateRes.rowsAffected !== 1) {
+      throw new VaultError(
+        'ALREADY_DRAWN',
+        409,
+        'Thành viên này đã bốc thăm rồi. Nếu bạn là người đó, hãy chọn “Xem lại bí mật của tôi” và nhập mã bí mật nhé!'
+      );
+    }
 
-    const sid = crypto.randomUUID();
-    const rawToken = randomBytesHex(32);
     const expiresAt = now + 1000 * 60 * 60 * 24 * 60; // 60 days
 
     await tx.execute({
       sql: `INSERT INTO participant_sessions (id, mode, event_round, participant_id, token_hash, created_at, expires_at)
             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      args: [sid, mode, eventRound, participantId, sha256Hex(rawToken), now, expiresAt],
+      args: [sid, mode, eventRound, participantId, tokenHash, now, expiresAt],
     });
 
     const sessionCookiePayload: ParticipantSessionCookiePayload = {
@@ -1196,13 +1246,79 @@ export async function resetSandboxFromLive(ctx: DbContext = getDbContext()): Pro
         const enc = encryptCompact(appKey, recipientId);
         const tag = makeUnclaimedTag('sandbox', nextRound, recipientId);
         await tx.execute({
-          sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag)
-                VALUES (?, 'sandbox', ?, ?, ?)`,
-          args: [crypto.randomUUID(), giverId, enc, tag],
+          sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag, admin_recipient_enc)
+                VALUES (?, 'sandbox', ?, ?, ?, ?)`,
+          args: [crypto.randomUUID(), giverId, enc, tag, enc],
         });
       }
     }
 
     return { eventRound: nextRound };
   });
+}
+
+/**
+ * Reveals a single Secret Santa assignment for an authenticated organizer
+ * after explicit confirmation. Never returns recovery codes or bulk data.
+ */
+export async function revealSingleAssignmentForAdmin(
+  mode: AppMode,
+  giverId: string,
+  ctx: DbContext = getDbContext()
+): Promise<AdminRevealedAssignment> {
+  const cfgRes = await ctx.client.execute({
+    sql: 'SELECT status FROM event_config WHERE mode = ? LIMIT 1',
+    args: [mode],
+  });
+  const cfg = cfgRes.rows[0];
+  if (!cfg || String(cfg.status) === 'draft') {
+    throw new VaultError(
+      'EVENT_NOT_OPEN',
+      409,
+      'Sự kiện đang ở trạng thái Nháp nên chưa có kết quả ghép cặp.'
+    );
+  }
+
+  const giverRes = await ctx.client.execute({
+    sql: `SELECT id, full_name, character_config_json, has_drawn
+          FROM participants WHERE id = ? AND mode = ? LIMIT 1`,
+    args: [giverId, mode],
+  });
+  const giverRow = giverRes.rows[0];
+  if (!giverRow) {
+    throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thành viên này trong danh sách.');
+  }
+
+  const assignRes = await ctx.client.execute({
+    sql: `SELECT admin_recipient_enc, unclaimed_recipient_enc, claimed_at
+          FROM assignments WHERE mode = ? AND giver_id = ? LIMIT 1`,
+    args: [mode, giverId],
+  });
+  const assignRow = assignRes.rows[0];
+  const enc = assignRow?.admin_recipient_enc ?? assignRow?.unclaimed_recipient_enc;
+  if (!assignRow || !enc) {
+    throw new VaultError(
+      'INVALID_STATE',
+      409,
+      'Lượt bốc thăm cũ này chưa có bản lưu cho Ban tổ chức (hãy đồng bộ lại Sandbox hoặc mở vòng mới).'
+    );
+  }
+
+  const recipientId = decryptCompact(getAppEncryptionKey(), String(enc));
+  const recRes = await ctx.client.execute({
+    sql: `SELECT id, full_name, character_config_json, has_drawn
+          FROM participants WHERE id = ? AND mode = ? LIMIT 1`,
+    args: [recipientId, mode],
+  });
+  const recRow = recRes.rows[0];
+  if (!recRow) {
+    throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thông tin người nhận quà.');
+  }
+
+  return {
+    mode,
+    giver: rowToParticipant(giverRow),
+    recipient: rowToParticipant(recRow),
+    claimedAt: assignRow.claimed_at ? Number(assignRow.claimed_at) : null,
+  };
 }

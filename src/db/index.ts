@@ -66,22 +66,24 @@ export function getDbContext(): DbContext {
   return globalForDb.__mlsDbContext;
 }
 
-export async function runWithBusyRetry<T>(fn: () => Promise<T>, maxRetries = 6): Promise<T> {
+export async function runWithBusyRetry<T>(fn: () => Promise<T>, maxRetries = 12): Promise<T> {
   let lastErr: unknown;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       return await fn();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : String(err);
+      const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
       const isBusy =
-        msg.includes('SQLITE_BUSY') ||
+        msg.includes('sqlite_busy') ||
         msg.includes('database is locked') ||
-        msg.includes('SQLITE_LOCKED');
+        msg.includes('sqlite_locked') ||
+        msg.includes('busy') ||
+        msg.includes('locked');
       if (!isBusy || attempt === maxRetries) {
         throw err;
       }
       lastErr = err;
-      const delayMs = 15 + Math.floor(Math.random() * 35) * (attempt + 1);
+      const delayMs = Math.min(350, 20 * (attempt + 1) + Math.floor(Math.random() * 45));
       await new Promise((r) => setTimeout(r, delayMs));
     }
   }
