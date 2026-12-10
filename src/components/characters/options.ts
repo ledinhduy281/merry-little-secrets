@@ -1,5 +1,6 @@
 import type {
   Accessory,
+  BackdropPattern,
   BackdropTint,
   CharacterConfig,
   EyeStyle,
@@ -159,6 +160,15 @@ export const BACKDROP_OPTIONS: Array<{ value: BackdropTint; label: string }> = [
   { value: 'gold', label: 'Vàng nhạt' },
   { value: 'cocoa', label: 'Nâu cacao' },
   { value: 'pine', label: 'Xanh thông nhạt' },
+];
+
+export const BACKDROP_PATTERN_OPTIONS: Array<{ value: BackdropPattern; label: string }> = [
+  { value: 'sparkles', label: 'Lấp lánh mặc định' },
+  { value: 'snowflakes', label: 'Bông tuyết mùa đông' },
+  { value: 'hearts', label: 'Trái tim ấm áp' },
+  { value: 'holly', label: 'Lá tầm gửi Noel' },
+  { value: 'stars', label: 'Đêm sao vàng' },
+  { value: 'clean', label: 'Tối giản trơn' },
 ];
 
 export const FOOTWEAR_OPTIONS: Array<{ value: FootwearStyle; label: string }> = [

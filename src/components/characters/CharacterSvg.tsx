@@ -95,6 +95,7 @@ export function CharacterSvg({
   const isMasculine = config.genderStyle === 'masculine';
   const eyeStyle = resolveEyeStyle(config);
   const mouthStyle = resolveMouthStyle(config);
+  const backdropPattern = config.backdropPattern ?? 'sparkles';
   const isCrispWhite = config.outfitPrimary === 'crispWhite';
   const pants = PANTS_COLORS[config.pantsColor ?? 'charcoal'] ?? PANTS_COLORS.charcoal;
   const armWidth = isMuscular ? 25 : 20;
@@ -162,13 +163,79 @@ export function CharacterSvg({
         strokeWidth="1.5"
         strokeDasharray="4 6"
       />
-      <path
-        d="M42 74 L45 81 L52 84 L45 87 L42 94 L39 87 L32 84 L39 81 Z"
-        fill="#C7A66B"
-        fillOpacity="0.55"
-      />
-      <circle cx="196" cy="86" r="3" fill="#9E3545" fillOpacity="0.35" />
-      <circle cx="52" cy="196" r="2.5" fill="#234D3C" fillOpacity="0.28" />
+      {/* Backdrop accents */}
+      {backdropPattern === 'sparkles' && (
+        <g>
+          <path
+            d="M42 74 L45 81 L52 84 L45 87 L42 94 L39 87 L32 84 L39 81 Z"
+            fill="#C7A66B"
+            fillOpacity="0.55"
+          />
+          <circle cx="196" cy="86" r="3" fill="#9E3545" fillOpacity="0.35" />
+          <circle cx="52" cy="196" r="2.5" fill="#234D3C" fillOpacity="0.28" />
+        </g>
+      )}
+      {backdropPattern === 'snowflakes' && (
+        <g stroke="#6D97AE" strokeOpacity="0.72" strokeWidth="1.6" strokeLinecap="round">
+          {[
+            { x: 44, y: 86, s: 1 },
+            { x: 194, y: 92, s: 0.88 },
+            { x: 48, y: 192, s: 0.82 },
+            { x: 190, y: 186, s: 0.94 },
+          ].map((fl, i) => (
+            <g key={i} transform={`translate(${fl.x}, ${fl.y}) scale(${fl.s})`}>
+              <line x1="0" y1="-7" x2="0" y2="7" />
+              <line x1="-6" y1="-3.5" x2="6" y2="3.5" />
+              <line x1="-6" y1="3.5" x2="6" y2="-3.5" />
+              <circle cx="0" cy="0" r="1.8" fill="#FAF6EF" stroke="none" />
+            </g>
+          ))}
+        </g>
+      )}
+      {backdropPattern === 'hearts' && (
+        <g>
+          {[
+            { x: 44, y: 86, s: 0.9, c: '#9E3545', o: 0.65 },
+            { x: 194, y: 92, s: 0.78, c: '#DFB0B2', o: 0.85 },
+            { x: 50, y: 194, s: 0.74, c: '#DFB0B2', o: 0.85 },
+            { x: 190, y: 186, s: 0.85, c: '#9E3545', o: 0.58 },
+          ].map((ht, i) => (
+            <path
+              key={i}
+              d="M0 4.5 C-5.5 0 -8 -4.5 -4.2 -7.2 C-1.8 -8.8 0 -6.4 0 -5 C0 -6.4 1.8 -8.8 4.2 -7.2 C8 -4.5 5.5 0 0 4.5 Z"
+              transform={`translate(${ht.x}, ${ht.y}) scale(${ht.s})`}
+              fill={ht.c}
+              fillOpacity={ht.o}
+            />
+          ))}
+        </g>
+      )}
+      {backdropPattern === 'holly' && (
+        <g>
+          {[
+            { x: 46, y: 84, r: -16 },
+            { x: 190, y: 190, r: 22 },
+          ].map((hl, i) => (
+            <g key={i} transform={`translate(${hl.x}, ${hl.y}) rotate(${hl.r})`}>
+              <path d="M0 0 C-7 -9 -14 -4 -9 4 Z" fill="#234D3C" fillOpacity="0.82" />
+              <path d="M0 0 C8 -8 14 -2 8 5 Z" fill="#31644F" fillOpacity="0.82" />
+              <circle cx="-1.5" cy="1.5" r="2.2" fill="#9E3545" />
+              <circle cx="2" cy="2" r="2" fill="#9E3545" />
+              <circle cx="0" cy="-1.5" r="2" fill="#B5495A" />
+            </g>
+          ))}
+        </g>
+      )}
+      {backdropPattern === 'stars' && (
+        <g fill="#C7A66B">
+          <path d="M44 74 L46.5 80.5 L53 83 L46.5 85.5 L44 92 L41.5 85.5 L35 83 L41.5 80.5 Z" fillOpacity="0.72" />
+          <path d="M194 82 L196 87 L201 89 L196 91 L194 96 L192 91 L187 89 L192 87 Z" fillOpacity="0.65" />
+          <path d="M49 184 L51 189 L56 191 L51 193 L49 198 L47 193 L42 191 L47 189 Z" fillOpacity="0.58" />
+          <circle cx="192" cy="184" r="2.8" fillOpacity="0.6" />
+          <circle cx="56" cy="108" r="2" fillOpacity="0.5" />
+          <circle cx="182" cy="112" r="1.8" fillOpacity="0.5" />
+        </g>
+      )}
 
       {/* Ground shadow */}
       <ellipse cx="120" cy="252" rx="60" ry="9" fill="#6B5144" fillOpacity="0.12" />
@@ -612,6 +679,22 @@ export function CharacterSvg({
           </g>
         )}
 
+        {/* Optional Festive Christmas Lapel Pin */}
+        {config.hasFestivePin && (
+          <g transform="translate(97, 148)">
+            <ellipse cx="-4.5" cy="1.5" rx="3.8" ry="2.2" transform="rotate(-28 -4.5 1.5)" fill="#234D3C" />
+            <ellipse cx="4.5" cy="1.5" rx="3.8" ry="2.2" transform="rotate(28 4.5 1.5)" fill="#31644F" />
+            <path
+              d="M0 -6.5 L1.8 -2 L6.5 -2 L2.8 1 L4.2 5.6 L0 2.8 L-4.2 5.6 L-2.8 1 L-6.5 -2 L-1.8 -2 Z"
+              fill="#C7A66B"
+              stroke="#8A6B35"
+              strokeWidth="0.7"
+              strokeLinejoin="round"
+            />
+            <circle cx="0" cy="0.4" r="1.4" fill="#9E3545" />
+          </g>
+        )}
+
         {/* Neck */}
         <rect x="110" y="106" width="20" height="22" rx="8" fill={skin.shadow} />
 
@@ -631,23 +714,31 @@ export function CharacterSvg({
           {/* Face oval */}
           <rect x="92" y="52" width="56" height="62" rx="28" fill={skin.base} />
 
-          {/* Warm cheek blush (subtle on masculine characters) */}
+          {/* Warm cheek blush (enhanced when rosyCheeks is enabled) */}
           <ellipse
             cx="104"
             cy="92"
-            rx="6"
-            ry="3.5"
-            fill={skin.blush}
-            fillOpacity={isMasculine ? '0.18' : '0.45'}
+            rx={config.rosyCheeks ? '7.5' : '6'}
+            ry={config.rosyCheeks ? '4.4' : '3.5'}
+            fill={config.rosyCheeks ? '#F08A95' : skin.blush}
+            fillOpacity={config.rosyCheeks ? '0.68' : isMasculine ? '0.18' : '0.45'}
           />
           <ellipse
             cx="136"
             cy="92"
-            rx="6"
-            ry="3.5"
-            fill={skin.blush}
-            fillOpacity={isMasculine ? '0.18' : '0.45'}
+            rx={config.rosyCheeks ? '7.5' : '6'}
+            ry={config.rosyCheeks ? '4.4' : '3.5'}
+            fill={config.rosyCheeks ? '#F08A95' : skin.blush}
+            fillOpacity={config.rosyCheeks ? '0.68' : isMasculine ? '0.18' : '0.45'}
           />
+          {config.rosyCheeks && (
+            <g stroke="#FAF6EF" strokeWidth="1.2" strokeLinecap="round" strokeOpacity="0.85">
+              <line x1="101" y1="90.5" x2="103" y2="92.8" />
+              <line x1="104.8" y1="90.5" x2="106.8" y2="92.8" />
+              <line x1="133.2" y1="90.5" x2="135.2" y2="92.8" />
+              <line x1="137" y1="90.5" x2="139" y2="92.8" />
+            </g>
+          )}
 
           {/* Optional freckles */}
           {config.hasFreckles && (

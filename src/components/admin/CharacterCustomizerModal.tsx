@@ -6,6 +6,7 @@ import { CharacterSvg } from '@/components/characters/CharacterSvg';
 import {
   ACCESSORY_OPTIONS,
   BACKDROP_OPTIONS,
+  BACKDROP_PATTERN_OPTIONS,
   COLOR_OPTIONS,
   EYE_STYLE_OPTIONS,
   FOOTWEAR_OPTIONS,
@@ -25,6 +26,7 @@ import {
 import { parseCharacterConfig } from '@/components/characters/presets';
 import type {
   Accessory,
+  BackdropPattern,
   BackdropTint,
   CharacterConfig,
   EyeStyle,
@@ -232,10 +234,16 @@ export function CharacterCustomizerModal({
                 onChange={(v) => update('backdropTint', v as BackdropTint)}
                 options={BACKDROP_OPTIONS}
               />
+              <SelectField
+                label="Họa tiết nền"
+                value={config.backdropPattern ?? 'sparkles'}
+                onChange={(v) => update('backdropPattern', v as BackdropPattern)}
+                options={BACKDROP_PATTERN_OPTIONS}
+              />
             </div>
 
-            <div className="flex flex-wrap gap-4 pt-1">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#2B2420]">
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-1 sm:grid-cols-4">
+              <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
                 <input
                   type="checkbox"
                   checked={Boolean(config.scarfVisible)}
@@ -245,17 +253,45 @@ export function CharacterCustomizerModal({
                 <span>Quàng khăn ấm</span>
               </label>
 
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#2B2420]">
+              <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
                 <input
                   type="checkbox"
-                  checked={Boolean(config.hasGlasses)}
-                  onChange={(e) => update('hasGlasses', e.target.checked)}
+                  checked={
+                    Boolean(config.hasGlasses) &&
+                    config.glassesStyle !== 'tintedSunglasses'
+                  }
+                  onChange={(e) =>
+                    setConfig((prev) => ({
+                      ...prev,
+                      hasGlasses: e.target.checked,
+                      glassesStyle: e.target.checked ? 'round' : prev.glassesStyle,
+                    }))
+                  }
                   className="h-4 w-4 accent-[#234D3C]"
                 />
                 <span>Đeo kính tròn</span>
               </label>
 
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#2B2420]">
+              <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
+                <input
+                  type="checkbox"
+                  checked={
+                    Boolean(config.hasGlasses) &&
+                    config.glassesStyle === 'tintedSunglasses'
+                  }
+                  onChange={(e) =>
+                    setConfig((prev) => ({
+                      ...prev,
+                      hasGlasses: e.target.checked,
+                      glassesStyle: e.target.checked ? 'tintedSunglasses' : 'round',
+                    }))
+                  }
+                  className="h-4 w-4 accent-[#234D3C]"
+                />
+                <span>Kính râm mờ</span>
+              </label>
+
+              <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
                 <input
                   type="checkbox"
                   checked={Boolean(config.hasEarring)}
@@ -265,7 +301,7 @@ export function CharacterCustomizerModal({
                 <span>Đeo khuyên tai</span>
               </label>
 
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#2B2420]">
+              <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
                 <input
                   type="checkbox"
                   checked={config.bodyBuild === 'muscular'}
@@ -277,7 +313,7 @@ export function CharacterCustomizerModal({
                 <span>Dáng cơ bắp</span>
               </label>
 
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#2B2420]">
+              <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
                 <input
                   type="checkbox"
                   checked={Boolean(config.hasFreckles)}
@@ -285,6 +321,26 @@ export function CharacterCustomizerModal({
                   className="h-4 w-4 accent-[#234D3C]"
                 />
                 <span>Tàn nhang nhẹ</span>
+              </label>
+
+              <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
+                <input
+                  type="checkbox"
+                  checked={Boolean(config.rosyCheeks)}
+                  onChange={(e) => update('rosyCheeks', e.target.checked)}
+                  className="h-4 w-4 accent-[#234D3C]"
+                />
+                <span>Má hồng rạng rỡ</span>
+              </label>
+
+              <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
+                <input
+                  type="checkbox"
+                  checked={Boolean(config.hasFestivePin)}
+                  onChange={(e) => update('hasFestivePin', e.target.checked)}
+                  className="h-4 w-4 accent-[#234D3C]"
+                />
+                <span>Ghim cài Noel</span>
               </label>
             </div>
 

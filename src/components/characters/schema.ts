@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type {
   Accessory,
+  BackdropPattern,
   BackdropTint,
   CharacterConfig,
   EyeStyle,
@@ -126,6 +127,14 @@ export const ENTRANCE_MOTIONS: CharacterConfig['entranceMotion'][] = [
   'gift-flourish',
 ];
 export const BACKDROP_TINTS: BackdropTint[] = ['cream', 'sage', 'rose', 'gold', 'cocoa', 'pine'];
+export const BACKDROP_PATTERNS: BackdropPattern[] = [
+  'sparkles',
+  'snowflakes',
+  'hearts',
+  'holly',
+  'stars',
+  'clean',
+];
 export const FOOTWEAR_STYLES: FootwearStyle[] = [
   'boots',
   'whiteSneakers',
@@ -162,6 +171,7 @@ export const CharacterConfigSchema = z.object({
     ENTRANCE_MOTIONS as [CharacterConfig['entranceMotion'], ...CharacterConfig['entranceMotion'][]]
   ),
   backdropTint: z.enum(BACKDROP_TINTS as [BackdropTint, ...BackdropTint[]]),
+  backdropPattern: z.enum(BACKDROP_PATTERNS as [BackdropPattern, ...BackdropPattern[]]).optional(),
   genderStyle: z.enum(['masculine', 'feminine', 'neutral']).optional(),
   bodyBuild: z.enum(['regular', 'muscular']).optional(),
   expression: z.enum(['smile', 'bigLaugh', 'squintSmile', 'singing']).optional(),
@@ -173,5 +183,7 @@ export const CharacterConfigSchema = z.object({
   glassesStyle: z.enum(['round', 'tintedSunglasses']).optional(),
   hasEarring: z.boolean().optional(),
   hasFreckles: z.boolean().optional(),
+  rosyCheeks: z.boolean().optional(),
+  hasFestivePin: z.boolean().optional(),
   scarfVisible: z.boolean().optional(),
 });

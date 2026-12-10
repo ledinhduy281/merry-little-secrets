@@ -7,7 +7,7 @@ import { createDbContext, type DbContext } from '@/db';
 import { initializeDatabase } from '@/db/init';
 import { normalizeVietnamese } from '@/lib/vietnamese';
 import { DEFAULT_CHARACTER_PRESETS } from '@/components/characters/presets';
-import { CharacterConfigSchema, EYE_STYLES, FOOTWEAR_STYLES, MOUTH_STYLES, PANTS_COLORS } from '@/components/characters/schema';
+import { BACKDROP_PATTERNS, CharacterConfigSchema, EYE_STYLES, FOOTWEAR_STYLES, MOUTH_STYLES, PANTS_COLORS } from '@/components/characters/schema';
 import { resolveEyeStyle, resolveMouthStyle } from '@/components/characters/options';
 import { SEED_PARTICIPANT_NAMES, getSeedCharacterPreset } from '@/db/seed-data';
 import { decryptAesGcm, deriveScryptKey } from '@/server/crypto';
@@ -156,6 +156,17 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
         CharacterConfigSchema.safeParse({
           ...DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')],
           mouthStyle: ms,
+        }).success
+      ).toBe(true);
+    }
+    expect(BACKDROP_PATTERNS.length).toBe(6);
+    for (const bp of BACKDROP_PATTERNS) {
+      expect(
+        CharacterConfigSchema.safeParse({
+          ...DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')],
+          backdropPattern: bp,
+          rosyCheeks: true,
+          hasFestivePin: true,
         }).success
       ).toBe(true);
     }

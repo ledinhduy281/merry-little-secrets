@@ -100,6 +100,8 @@ export type EntranceMotion = 'wave-in' | 'gentle-hop' | 'cozy-peek' | 'gift-flou
 
 export type BackdropTint = 'cream' | 'sage' | 'rose' | 'gold' | 'cocoa' | 'pine';
 
+export type BackdropPattern = 'sparkles' | 'snowflakes' | 'hearts' | 'holly' | 'stars' | 'clean';
+
 export type FootwearStyle =
   | 'boots'
   | 'whiteSneakers'
@@ -135,6 +137,7 @@ export interface CharacterConfig {
   idleMotion: IdleMotion;
   entranceMotion: EntranceMotion;
   backdropTint: BackdropTint;
+  backdropPattern?: BackdropPattern;
   genderStyle?: 'masculine' | 'feminine' | 'neutral';
   bodyBuild?: 'regular' | 'muscular';
   expression?: 'smile' | 'bigLaugh' | 'squintSmile' | 'singing';
@@ -146,5 +149,7 @@ export interface CharacterConfig {
   glassesStyle?: 'round' | 'tintedSunglasses';
   hasEarring?: boolean;
   hasFreckles?: boolean;
+  rosyCheeks?: boolean;
+  hasFestivePin?: boolean;
   scarfVisible?: boolean;
 }
