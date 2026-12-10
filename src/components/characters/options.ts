@@ -76,6 +76,7 @@ export const COLOR_OPTIONS: Array<{ value: OutfitColor; label: string }> = [
   { value: 'forestGreen', label: 'Xanh thông (#234D3C)' },
   { value: 'burgundy', label: 'Đỏ rượu (#9E3545)' },
   { value: 'warmIvory', label: 'Kem ngà (#EFE7DA)' },
+  { value: 'crispWhite', label: 'Trắng tinh (#FFFFFF)' },
   { value: 'champagneGold', label: 'Vàng champagne (#C7A66B)' },
   { value: 'dustyRose', label: 'Hồng phấn (#DFB0B2)' },
   { value: 'softPink', label: 'Hồng ngọt (#EEA7B8)' },

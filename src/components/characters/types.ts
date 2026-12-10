@@ -45,6 +45,7 @@ export type OutfitColor =
   | 'forestGreen'
   | 'burgundy'
   | 'warmIvory'
+  | 'crispWhite'
   | 'champagneGold'
   | 'dustyRose'
   | 'softPink'
@@ -113,7 +114,8 @@ export interface CharacterConfig {
   backdropTint: BackdropTint;
   genderStyle?: 'masculine' | 'feminine' | 'neutral';
   bodyBuild?: 'regular' | 'muscular';
-  expression?: 'smile' | 'bigLaugh' | 'squintSmile';
+  expression?: 'smile' | 'bigLaugh' | 'squintSmile' | 'singing';
+  pantsColor?: 'charcoal' | 'beige';
   hasGlasses?: boolean;
   hasEarring?: boolean;
   hasFreckles?: boolean;

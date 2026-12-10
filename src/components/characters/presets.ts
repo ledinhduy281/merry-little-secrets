@@ -321,21 +321,23 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'gold',
   },
   {
-    // 20. Cát Tường - Nam, đeo kính, cầm micro
+    // 20. Cát Tường - Nam, đeo kính, áo trắng, quần be, cầm micro đang hát
     skinTone: 'ivory',
     genderStyle: 'masculine',
+    expression: 'singing',
     hairStyle: 'sidePart',
     hairColor: 'jetBlack',
     hasGlasses: true,
     outfitStyle: 'collaredSweater',
-    outfitPrimary: 'warmBrown',
-    outfitAccent: 'champagneGold',
+    outfitPrimary: 'crispWhite',
+    outfitAccent: 'oatmeal',
+    pantsColor: 'beige',
     posture: 'presenting',
     hat: 'none',
     accessory: 'microphone',
     idleMotion: 'head-tilt',
     entranceMotion: 'wave-in',
-    backdropTint: 'cream',
+    backdropTint: 'pine',
   },
   {
     // 21. Hoàng Việt - Nam, đeo kính, mặc áo khoác jean, xách ba lô như vali

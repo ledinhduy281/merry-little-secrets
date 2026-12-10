@@ -32,6 +32,7 @@ const OUTFIT_COLORS: Record<OutfitColor, { main: string; dark: string; light: st
   forestGreen: { main: '#234D3C', dark: '#18362A', light: '#356B55' },
   burgundy: { main: '#9E3545', dark: '#772431', light: '#BC4D5E' },
   warmIvory: { main: '#EFE7DA', dark: '#D6CAB8', light: '#FAF6EF' },
+  crispWhite: { main: '#FFFFFF', dark: '#CBD5E1', light: '#FFFFFF' },
   champagneGold: { main: '#C7A66B', dark: '#A5854D', light: '#DEC28E' },
   dustyRose: { main: '#DFB0B2', dark: '#C48E91', light: '#EED0D2' },
   softPink: { main: '#EEA7B8', dark: '#D28196', light: '#F6C6D2' },
@@ -82,6 +83,10 @@ export function CharacterSvg({
   const isMasculine = config.genderStyle === 'masculine';
   const isBigLaugh = config.expression === 'bigLaugh';
   const isSquintSmile = config.expression === 'squintSmile';
+  const isSinging = config.expression === 'singing';
+  const isCrispWhite = config.outfitPrimary === 'crispWhite';
+  const pantsFill = config.pantsColor === 'beige' ? '#D6C3A5' : '#3C3430';
+  const pantsStroke = config.pantsColor === 'beige' ? '#B39B79' : 'none';
   const armWidth = isMuscular ? 25 : 20;
 
   const styleVars = useMemo(
@@ -213,8 +218,8 @@ export function CharacterSvg({
         )}
 
         {/* Legs / lower winter silhouette */}
-        <path d="M95 216 L90 250 L108 250 L114 216 Z" fill="#3C3430" />
-        <path d="M126 216 L132 250 L150 250 L145 216 Z" fill="#3C3430" />
+        <path d="M95 216 L90 250 L108 250 L114 216 Z" fill={pantsFill} stroke={pantsStroke} strokeWidth="1.2" />
+        <path d="M126 216 L132 250 L150 250 L145 216 Z" fill={pantsFill} stroke={pantsStroke} strokeWidth="1.2" />
         {/* Cozy winter boots */}
         <path d="M84 246 C84 241 96 240 109 243 L110 252 L83 252 Z" fill="#5A3E32" />
         <path d="M131 243 C144 240 156 241 156 246 L157 252 L130 252 Z" fill="#5A3E32" />
@@ -243,6 +248,15 @@ export function CharacterSvg({
             </>
           ) : (
             <>
+              {isCrispWhite && (
+                <path
+                  d={isMuscular ? 'M70 140 C54 160 56 184 72 196' : 'M80 142 C65 162 66 184 78 196'}
+                  fill="none"
+                  stroke="#CBD5E1"
+                  strokeWidth={armWidth + 2}
+                  strokeLinecap="round"
+                />
+              )}
               <path
                 d={isMuscular ? 'M70 140 C54 160 56 184 72 196' : 'M80 142 C65 162 66 184 78 196'}
                 fill="none"
@@ -265,6 +279,8 @@ export function CharacterSvg({
           <path
             d="M76 136 C78 124 94 120 120 120 C146 120 162 124 164 136 L168 220 C146 226 94 226 72 220 Z"
             fill={primary.main}
+            stroke={isCrispWhite ? '#CBD5E1' : 'none'}
+            strokeWidth={isCrispWhite ? '1.5' : undefined}
           />
         )}
 
@@ -475,7 +491,7 @@ export function CharacterSvg({
 
           {/* Eyes */}
           <g className="mls-char-blink">
-            {isBigLaugh || isSquintSmile ? (
+            {isBigLaugh || isSquintSmile || isSinging ? (
               <g fill="none" stroke="#2B2420" strokeWidth="2.4" strokeLinecap="round">
                 <path d="M102.5 84.5 Q108 78.5 113.5 84.5" />
                 <path d="M126.5 84.5 Q132 78.5 137.5 84.5" />
@@ -531,6 +547,11 @@ export function CharacterSvg({
                 fill="#8C363E"
               />
               <path d="M111 97 Q120 98 129 97 L127 100 L113 100 Z" fill="#FAF6EF" />
+            </g>
+          ) : isSinging ? (
+            <g>
+              <ellipse cx="120" cy="100.5" rx="5.5" ry="6.5" fill="#8C363E" />
+              <ellipse cx="120" cy="104" rx="3.2" ry="2.2" fill="#E07A84" />
             </g>
           ) : isSquintSmile ? (
             <path
@@ -928,30 +949,41 @@ export function CharacterSvg({
 
           {config.accessory === 'microphone' && (
             <g>
+              {isCrispWhite && (
+                <path
+                  d="M160 142 C178 144 174 126 150 120"
+                  fill="none"
+                  stroke="#CBD5E1"
+                  strokeWidth={armWidth + 2.5}
+                  strokeLinecap="round"
+                />
+              )}
               <path
-                d="M160 142 C175 154 174 170 160 176"
+                d="M160 142 C178 144 174 126 150 120"
                 fill="none"
                 stroke={primary.main}
                 strokeWidth={armWidth}
                 strokeLinecap="round"
               />
-              {/* Sleek handheld microphone tilted slightly toward mouth */}
-              <g transform="rotate(-24 160 176)">
-                <rect x="155" y="150" width="9" height="32" rx="3.5" fill="#2B2420" />
-                <rect x="155" y="152" width="9" height="3.5" fill="#C7A66B" />
-                <circle cx="159.5" cy="142" r="9.5" fill="#CBD5E1" stroke="#64748B" strokeWidth="1.6" />
-                <line x1="151" y1="142" x2="168" y2="142" stroke="#475569" strokeWidth="1.4" />
-                <path d="M154 137 Q159.5 135 165 137" fill="none" stroke="#64748B" strokeWidth="1" />
+              {/* Sleek handheld microphone raised toward singing mouth */}
+              <g transform="translate(150, 120) rotate(-42)">
+                <rect x="-4.5" y="-12" width="9" height="28" rx="3.5" fill="#2B2420" />
+                <rect x="-4.5" y="-10" width="9" height="3.2" fill="#C7A66B" />
+                <circle cx="0" cy="-18" r="8.5" fill="#CBD5E1" stroke="#475569" strokeWidth="1.6" />
+                <line x1="-8" y1="-18" x2="8" y2="-18" stroke="#475569" strokeWidth="1.4" />
+                <path d="M-5 -22.5 Q0 -24.5 5 -22.5" fill="none" stroke="#64748B" strokeWidth="1" />
               </g>
-              {/* Subtle sound waves */}
+              {/* Musical notes floating as he sings */}
+              <text x="166" y="88" fontSize="14" fontWeight="bold" fill="#9E3545">♪</text>
+              <text x="182" y="72" fontSize="16" fontWeight="bold" fill="#C7A66B">♫</text>
               <path
-                d="M144 130 Q140 136 144 142 M139 127 Q134 136 139 145"
+                d="M158 95 Q163 101 159 108"
                 fill="none"
                 stroke="#C7A66B"
-                strokeWidth="1.8"
+                strokeWidth="1.6"
                 strokeLinecap="round"
               />
-              <circle cx="160" cy="176" r="8.5" fill={skin.base} />
+              <circle cx="150" cy="120" r="8.5" fill={skin.base} />
             </g>
           )}
 

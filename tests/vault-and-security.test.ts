@@ -75,7 +75,11 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].hasGlasses).toBe(true);
     expect(DEFAULT_CHARACTER_PRESETS[idx('Tiến Duy')].hasGlasses).toBeFalsy();
     expect(DEFAULT_CHARACTER_PRESETS[idx('Thành Đạt')].accessory).toBe('dumbbell');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].outfitPrimary).toBe('crispWhite');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].pantsColor).toBe('beige');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].expression).toBe('singing');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].accessory).toBe('microphone');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].hasGlasses).toBe(true);
     expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].accessory).toBe('chageeTea');
 
     const cfg = await ctx.client.execute({
