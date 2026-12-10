@@ -5,7 +5,11 @@ import {
   buildIcsContent,
   buildOutlookCalendarUrl,
 } from '@/lib/calendar';
-import { matchesVietnameseSearch, normalizeVietnamese } from '@/lib/vietnamese';
+import {
+  compareVietnameseNames,
+  matchesVietnameseSearch,
+  normalizeVietnamese,
+} from '@/lib/vietnamese';
 
 describe('Vietnamese search normalization', () => {
   it('handles đ/Đ and full Vietnamese diacritics accurately', () => {
@@ -21,9 +25,19 @@ describe('Vietnamese search normalization', () => {
     expect(matches('Đình Duy')).toEqual(['Đình Duy']);
     expect(matches('Dinh Duy')).toEqual(['Đình Duy']);
     expect(matches('dinh duy')).toEqual(['Đình Duy']);
-    expect(matches('Duy')).toEqual(['Tiến Duy', 'Đình Duy']);
-    expect(matches('Huong')).toEqual(['Minh Hường', 'Lan Hương']);
+    expect(matches('Duy')).toEqual(['Đình Duy', 'Tiến Duy']);
+    expect(matches('Huong')).toEqual(['Lan Hương', 'Minh Hường']);
     expect(matches('KhongCoAi')).toEqual([]);
+  });
+
+  it('sorts Vietnamese names alphabetically by given name (tên)', () => {
+    const sorted = [...SEED_PARTICIPANT_NAMES].sort(compareVietnameseNames);
+    expect(sorted[0]).toBe('Thiên An');
+    expect(sorted[1]).toBe('Đình Duy');
+    expect(sorted[2]).toBe('Tiến Duy');
+    expect(sorted[3]).toBe('Thành Đạt');
+    expect(sorted[21]).toBe('Trường Vũ');
+    expect(sorted).toEqual([...SEED_PARTICIPANT_NAMES]);
   });
 });
 

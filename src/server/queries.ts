@@ -1,6 +1,7 @@
 import { asc, desc, eq } from 'drizzle-orm';
 import { getDbContext, type DbContext } from '@/db';
 import { auditLogs, eventConfig, participants, type AppMode, type EventStatus } from '@/db/schema';
+import { compareVietnameseNames } from '@/lib/vietnamese';
 
 export interface PublicEventConfigDto {
   mode: AppMode;
@@ -91,7 +92,7 @@ export async function getPublicParticipants(
     .where(eq(participants.mode, mode))
     .orderBy(asc(participants.sortOrder), asc(participants.createdAt));
 
-  return rows;
+  return rows.sort((a, b) => compareVietnameseNames(a.fullName, b.fullName));
 }
 
 export async function getRecentAuditLogs(

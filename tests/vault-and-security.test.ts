@@ -46,9 +46,9 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     });
     const names = liveParts.rows.map((r) => String(r.full_name));
     expect(names.length).toBe(22);
-    expect(names[0]).toBe('Thành Đạt');
-    expect(names[9]).toBe('Đình Duy');
-    expect(names[10]).toBe('Bình Minh');
+    expect(names[0]).toBe('Thiên An');
+    expect(names[1]).toBe('Đình Duy');
+    expect(names[11]).toBe('Bình Minh');
     expect(names[21]).toBe('Trường Vũ');
     expect(names).not.toContain('Minh Hải');
     expect(names).not.toContain('Văn Minh');
@@ -58,16 +58,17 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       expect(preset.skinTone).toBe('ivory');
       expect(CharacterConfigSchema.safeParse(preset).success).toBe(true);
     }
-    expect(DEFAULT_CHARACTER_PRESETS[1].genderStyle).toBe('masculine');
-    expect(DEFAULT_CHARACTER_PRESETS[1].hairStyle).toBe('manBun');
-    expect(DEFAULT_CHARACTER_PRESETS[4].accessory).toBe('gameController');
-    expect(DEFAULT_CHARACTER_PRESETS[5].accessory).toBe('bingsuBowl');
-    expect(DEFAULT_CHARACTER_PRESETS[7].accessory).toBe('gundamModel');
-    expect(DEFAULT_CHARACTER_PRESETS[10].outfitStyle).toBe('collaredSweater');
-    expect(DEFAULT_CHARACTER_PRESETS[14].hat).toBe('backwardCap');
-    expect(DEFAULT_CHARACTER_PRESETS[17].outfitPrimary).toBe('oatmeal');
-    expect(DEFAULT_CHARACTER_PRESETS[19].accessory).toBe('microphone');
-    expect(DEFAULT_CHARACTER_PRESETS[21].accessory).toBe('chageeTea');
+    const idx = (name: string) => SEED_PARTICIPANT_NAMES.indexOf(name);
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Đức')].genderStyle).toBe('masculine');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Đức')].hairStyle).toBe('manBun');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Hiển')].accessory).toBe('gameController');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Hường')].accessory).toBe('bingsuBowl');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Văn Lâm')].accessory).toBe('gundamModel');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].outfitStyle).toBe('collaredSweater');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Phúc')].hat).toBe('backwardCap');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')].outfitPrimary).toBe('oatmeal');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].accessory).toBe('microphone');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].accessory).toBe('chageeTea');
 
     const cfg = await ctx.client.execute({
       sql: 'SELECT status, event_name, gift_budget_vnd FROM event_config WHERE mode = ?',
@@ -194,13 +195,13 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     );
     expect(recovered.recipient.id).toBe(claim.recipient.id);
 
-    // Change recovery code: reject weak code containing participant's own name
+    // Change recovery code: reject weak code containing participant's own name (index 0 = Thiên An)
     await expect(
       changeRecoveryCode(
         {
           mode: 'live',
           sessionPayload: claim.sessionCookiePayload,
-          newCode: 'ThanhDat2026!',
+          newCode: 'ThienAn2026!',
         },
         ctx
       )

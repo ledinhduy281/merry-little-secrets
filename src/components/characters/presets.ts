@@ -2,38 +2,38 @@ import type { CharacterConfig } from './types';
 
 export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
   {
-    // 1. Thành Đạt - Nam, tóc ngắn, cơ bắp to
+    // 1. Thiên An - Nữ, tóc dài, đội mũ tốt nghiệp màu xanh dương
     skinTone: 'ivory',
-    genderStyle: 'masculine',
-    bodyBuild: 'muscular',
-    hairStyle: 'shortCrop',
+    genderStyle: 'feminine',
+    hairStyle: 'longStraight',
     hairColor: 'jetBlack',
-    outfitStyle: 'cableKnit',
-    outfitPrimary: 'forestGreen',
+    outfitStyle: 'peacoat',
+    outfitPrimary: 'skyBlue',
     outfitAccent: 'champagneGold',
     posture: 'cheerful',
-    hat: 'none',
+    hat: 'gradCapBlue',
     accessory: 'none',
-    idleMotion: 'wave',
-    entranceMotion: 'wave-in',
+    idleMotion: 'hat-tip',
+    entranceMotion: 'gentle-hop',
     backdropTint: 'cream',
   },
   {
-    // 2. Minh Đức - Nam, 1 búi tóc (man-bun)
+    // 2. Đình Duy - Nam, tóc ngắn, đeo kính
     skinTone: 'ivory',
     genderStyle: 'masculine',
-    hairStyle: 'manBun',
+    hairStyle: 'shortCrop',
     hairColor: 'jetBlack',
-    outfitStyle: 'peacoat',
-    outfitPrimary: 'slatePine',
+    hasGlasses: true,
+    outfitStyle: 'fairIsle',
+    outfitPrimary: 'burgundy',
     outfitAccent: 'champagneGold',
-    posture: 'relaxed',
+    posture: 'presenting',
     hat: 'none',
-    accessory: 'none',
-    scarfVisible: false,
-    idleMotion: 'head-tilt',
-    entranceMotion: 'cozy-peek',
-    backdropTint: 'pine',
+    accessory: 'giftBox',
+    scarfVisible: true,
+    idleMotion: 'hug-gift',
+    entranceMotion: 'gift-flourish',
+    backdropTint: 'cream',
   },
   {
     // 3. Tiến Duy - Nam, tóc ngắn, đeo kính, nuôi 3 con mèo
@@ -53,7 +53,41 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'sage',
   },
   {
-    // 4. Phương Giang - Nữ, tóc dài, đeo kính, đeo tai nghe màu cam
+    // 4. Thành Đạt - Nam, tóc ngắn, cơ bắp to
+    skinTone: 'ivory',
+    genderStyle: 'masculine',
+    bodyBuild: 'muscular',
+    hairStyle: 'shortCrop',
+    hairColor: 'jetBlack',
+    outfitStyle: 'cableKnit',
+    outfitPrimary: 'forestGreen',
+    outfitAccent: 'champagneGold',
+    posture: 'cheerful',
+    hat: 'none',
+    accessory: 'none',
+    idleMotion: 'wave',
+    entranceMotion: 'wave-in',
+    backdropTint: 'cream',
+  },
+  {
+    // 5. Minh Đức - Nam, 1 búi tóc (man-bun)
+    skinTone: 'ivory',
+    genderStyle: 'masculine',
+    hairStyle: 'manBun',
+    hairColor: 'jetBlack',
+    outfitStyle: 'peacoat',
+    outfitPrimary: 'slatePine',
+    outfitAccent: 'champagneGold',
+    posture: 'relaxed',
+    hat: 'none',
+    accessory: 'none',
+    scarfVisible: false,
+    idleMotion: 'head-tilt',
+    entranceMotion: 'cozy-peek',
+    backdropTint: 'pine',
+  },
+  {
+    // 6. Phương Giang - Nữ, tóc dài, đeo kính, đeo tai nghe màu cam
     skinTone: 'ivory',
     genderStyle: 'feminine',
     hairStyle: 'longStraight',
@@ -70,7 +104,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'gold',
   },
   {
-    // 5. Thanh Hiển - Nam, tóc ngắn, đeo kính, cầm tay cầm chơi game
+    // 7. Thanh Hiển - Nam, tóc ngắn, đeo kính, cầm tay cầm chơi game
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'sidePart',
@@ -88,7 +122,24 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'pine',
   },
   {
-    // 6. Minh Hường - Nữ, tóc dài, thích màu hồng, cầm tô Bingsu
+    // 8. Lan Hương - Nữ, đeo kính, thích vẽ tranh
+    skinTone: 'ivory',
+    genderStyle: 'feminine',
+    hairStyle: 'shoulderSweep',
+    hairColor: 'espressoBrown',
+    hasGlasses: true,
+    outfitStyle: 'shawl',
+    outfitPrimary: 'warmIvory',
+    outfitAccent: 'dustyRose',
+    posture: 'cozyLean',
+    hat: 'none',
+    accessory: 'paintPalette',
+    idleMotion: 'head-tilt',
+    entranceMotion: 'cozy-peek',
+    backdropTint: 'rose',
+  },
+  {
+    // 9. Minh Hường - Nữ, tóc dài, thích màu hồng, cầm tô Bingsu
     skinTone: 'ivory',
     genderStyle: 'feminine',
     hairStyle: 'longStraight',
@@ -104,7 +155,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'rose',
   },
   {
-    // 7. Đăng Khoa - Nam, đầu nhuộm vàng, đeo khuyên tai
+    // 10. Đăng Khoa - Nam, đầu nhuộm vàng, đeo khuyên tai
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'texturedQuiff',
@@ -121,7 +172,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'gold',
   },
   {
-    // 8. Văn Lâm - Nam, đầu đinh, mô hình Gundam dưới chân
+    // 11. Văn Lâm - Nam, đầu đinh, mô hình Gundam dưới chân
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'buzzFade',
@@ -137,41 +188,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'sage',
   },
   {
-    // 9. Thiên An - Nữ, tóc dài, đội mũ tốt nghiệp màu xanh dương
-    skinTone: 'ivory',
-    genderStyle: 'feminine',
-    hairStyle: 'longStraight',
-    hairColor: 'jetBlack',
-    outfitStyle: 'peacoat',
-    outfitPrimary: 'skyBlue',
-    outfitAccent: 'champagneGold',
-    posture: 'cheerful',
-    hat: 'gradCapBlue',
-    accessory: 'none',
-    idleMotion: 'hat-tip',
-    entranceMotion: 'gentle-hop',
-    backdropTint: 'cream',
-  },
-  {
-    // 10. Đình Duy - Nam, tóc ngắn, đeo kính
-    skinTone: 'ivory',
-    genderStyle: 'masculine',
-    hairStyle: 'shortCrop',
-    hairColor: 'jetBlack',
-    hasGlasses: true,
-    outfitStyle: 'fairIsle',
-    outfitPrimary: 'burgundy',
-    outfitAccent: 'champagneGold',
-    posture: 'presenting',
-    hat: 'none',
-    accessory: 'giftBox',
-    scarfVisible: true,
-    idleMotion: 'hug-gift',
-    entranceMotion: 'gift-flourish',
-    backdropTint: 'cream',
-  },
-  {
-    // 11. Bình Minh - Nam, tóc ngắn, thích câu cá
+    // 12. Bình Minh - Nam, tóc ngắn, thích câu cá
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
@@ -187,7 +204,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'pine',
   },
   {
-    // 12. Hoàng Nam - Nam, tóc xoăn, cầm cờ Đức
+    // 13. Hoàng Nam - Nam, tóc xoăn, cầm cờ Đức
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'curlyCloud',
@@ -203,7 +220,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'gold',
   },
   {
-    // 13. Trọng Nhân - Nam, tóc ngắn, cầm vợt cầu lông
+    // 14. Trọng Nhân - Nam, tóc ngắn, cầm vợt cầu lông
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
@@ -219,7 +236,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'sage',
   },
   {
-    // 14. Quỳnh Như - Nữ, tóc ngắn màu nâu, cầm ly matcha latte
+    // 15. Quỳnh Như - Nữ, tóc ngắn màu nâu, cầm ly matcha latte
     skinTone: 'ivory',
     genderStyle: 'feminine',
     hairStyle: 'wavyBob',
@@ -235,7 +252,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'sage',
   },
   {
-    // 15. Thanh Phúc - Nam, tóc ngắn, mặc áo hoodie, đội nón ngược
+    // 16. Thanh Phúc - Nam, tóc ngắn, mặc áo hoodie, đội nón ngược
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
@@ -251,7 +268,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'cocoa',
   },
   {
-    // 16. Xuân Quang - Nam, tóc ngắn, cười hết miệng
+    // 17. Xuân Quang - Nam, tóc ngắn, cười hết miệng
     skinTone: 'ivory',
     genderStyle: 'masculine',
     expression: 'bigLaugh',
@@ -266,23 +283,6 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     idleMotion: 'wave',
     entranceMotion: 'gentle-hop',
     backdropTint: 'gold',
-  },
-  {
-    // 17. Lan Hương - Nữ, đeo kính, thích vẽ tranh
-    skinTone: 'ivory',
-    genderStyle: 'feminine',
-    hairStyle: 'shoulderSweep',
-    hairColor: 'espressoBrown',
-    hasGlasses: true,
-    outfitStyle: 'shawl',
-    outfitPrimary: 'warmIvory',
-    outfitAccent: 'dustyRose',
-    posture: 'cozyLean',
-    hat: 'none',
-    accessory: 'paintPalette',
-    idleMotion: 'head-tilt',
-    entranceMotion: 'cozy-peek',
-    backdropTint: 'rose',
   },
   {
     // 18. Bích Thảo - Nữ, hay mặc hoodie màu trung tính
