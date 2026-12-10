@@ -220,7 +220,7 @@ export function CharacterSvg({
         {/* Legs / lower winter silhouette */}
         <path d="M95 216 L90 250 L108 250 L114 216 Z" fill={pantsFill} stroke={pantsStroke} strokeWidth="1.2" />
         <path d="M126 216 L132 250 L150 250 L145 216 Z" fill={pantsFill} stroke={pantsStroke} strokeWidth="1.2" />
-        {/* Footwear: either 1 gym slide + 1 barefoot (missing slipper) or cozy winter boots */}
+        {/* Footwear: 7 distinct styles */}
         {config.footwear === 'missingOneSlipper' ? (
           <g>
             {/* Left foot: sporty gym slide sandal */}
@@ -257,11 +257,89 @@ export function CharacterSvg({
               ?
             </text>
           </g>
+        ) : config.footwear === 'gymSlides' ? (
+          <g>
+            {/* Matching pair of sporty blue-striped gym slide sandals */}
+            <path
+              d="M85 246 C86 240 97 239 109 243 L109 247 L85 247 Z"
+              fill={skin.base}
+              stroke={skin.shadow}
+              strokeWidth="1"
+            />
+            <rect x="82" y="246" width="29" height="6" rx="2.8" fill="#1E293B" />
+            <rect x="91" y="240" width="12" height="6.5" rx="2.5" fill="#2563EB" stroke="#1E293B" strokeWidth="1" />
+            <line x1="94" y1="240.5" x2="94" y2="246" stroke="#FAF6EF" strokeWidth="1.2" />
+            <line x1="99" y1="240.5" x2="99" y2="246" stroke="#FAF6EF" strokeWidth="1.2" />
+
+            <path
+              d="M131 243 C143 239 154 240 155 246 L155 247 L131 247 Z"
+              fill={skin.base}
+              stroke={skin.shadow}
+              strokeWidth="1"
+            />
+            <rect x="129" y="246" width="29" height="6" rx="2.8" fill="#1E293B" />
+            <rect x="137" y="240" width="12" height="6.5" rx="2.5" fill="#2563EB" stroke="#1E293B" strokeWidth="1" />
+            <line x1="141" y1="240.5" x2="141" y2="246" stroke="#FAF6EF" strokeWidth="1.2" />
+            <line x1="146" y1="240.5" x2="146" y2="246" stroke="#FAF6EF" strokeWidth="1.2" />
+          </g>
+        ) : config.footwear === 'whiteSneakers' ? (
+          <g>
+            {/* Crisp white minimalist sneakers with green heel tab & thick sole */}
+            <path d="M84 247 C84 240 96 239 109 242 L110 249 L83 249 Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+            <path d="M103 241 L110 242 L110 248 L104 248 Z" fill="#234D3C" />
+            <rect x="82" y="248" width="29" height="4.5" rx="2" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="0.8" />
+            <line x1="92" y1="242" x2="95" y2="245" stroke="#94A3B8" strokeWidth="1.2" strokeLinecap="round" />
+            <line x1="96" y1="241.5" x2="99" y2="244.5" stroke="#94A3B8" strokeWidth="1.2" strokeLinecap="round" />
+
+            <path d="M131 242 C144 239 156 240 156 247 L157 249 L130 249 Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+            <path d="M130 242 L137 241 L136 248 L130 248 Z" fill="#234D3C" />
+            <rect x="129" y="248" width="29" height="4.5" rx="2" fill="#E2E8F0" stroke="#94A3B8" strokeWidth="0.8" />
+            <line x1="145" y1="245" x2="148" y2="242" stroke="#94A3B8" strokeWidth="1.2" strokeLinecap="round" />
+            <line x1="141" y1="244.5" x2="144" y2="241.5" stroke="#94A3B8" strokeWidth="1.2" strokeLinecap="round" />
+          </g>
+        ) : config.footwear === 'sportSneakers' ? (
+          <g>
+            {/* Navy & champagne-gold sport sneakers with crisp chunky white sole */}
+            <path d="M84 247 C84 239 97 238 110 241 L110 248 L83 248 Z" fill="#1E3A5F" stroke="#0F172A" strokeWidth="1.1" />
+            <path d="M89 246 L104 242" stroke="#C7A66B" strokeWidth="2.2" strokeLinecap="round" />
+            <rect x="82" y="247.5" width="29" height="4.8" rx="2.2" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="0.9" />
+            <line x1="92" y1="241.5" x2="95" y2="244" stroke="#FAF6EF" strokeWidth="1.2" strokeLinecap="round" />
+
+            <path d="M130 241 C143 238 156 239 156 247 L157 248 L130 248 Z" fill="#1E3A5F" stroke="#0F172A" strokeWidth="1.1" />
+            <path d="M136 242 L151 246" stroke="#C7A66B" strokeWidth="2.2" strokeLinecap="round" />
+            <rect x="129" y="247.5" width="29" height="4.8" rx="2.2" fill="#FFFFFF" stroke="#94A3B8" strokeWidth="0.9" />
+            <line x1="145" y1="244" x2="148" y2="241.5" stroke="#FAF6EF" strokeWidth="1.2" strokeLinecap="round" />
+          </g>
+        ) : config.footwear === 'loafers' ? (
+          <g>
+            {/* Sleek dark espresso dress loafers with gold penny bar */}
+            <path d="M83 247 C84 241 96 241 110 244 L110 252 L82 252 Z" fill="#292320" />
+            <rect x="93" y="242.5" width="9" height="2.4" rx="1" fill="#C7A66B" />
+            <line x1="82" y1="250.5" x2="110" y2="250.5" stroke="#141110" strokeWidth="1.8" />
+
+            <path d="M130 244 C144 241 156 241 157 247 L158 252 L130 252 Z" fill="#292320" />
+            <rect x="138" y="242.5" width="9" height="2.4" rx="1" fill="#C7A66B" />
+            <line x1="130" y1="250.5" x2="158" y2="250.5" stroke="#141110" strokeWidth="1.8" />
+          </g>
+        ) : config.footwear === 'maryJanes' ? (
+          <g>
+            {/* Cute cream socks peeking + burgundy Mary Jane flats with instep strap */}
+            <rect x="92" y="238" width="16" height="6" rx="2" fill="#FAF6EF" stroke="#E2D9CB" strokeWidth="0.9" />
+            <path d="M84 247 C84 242 96 242 109 244 L110 252 L83 252 Z" fill="#6B2D38" />
+            <line x1="94" y1="242.5" x2="96" y2="247" stroke="#4E1F28" strokeWidth="2.2" strokeLinecap="round" />
+
+            <rect x="132" y="238" width="16" height="6" rx="2" fill="#FAF6EF" stroke="#E2D9CB" strokeWidth="0.9" />
+            <path d="M131 244 C144 242 156 242 156 247 L157 252 L130 252 Z" fill="#6B2D38" />
+            <line x1="146" y1="242.5" x2="144" y2="247" stroke="#4E1F28" strokeWidth="2.2" strokeLinecap="round" />
+          </g>
         ) : (
-          <>
+          <g>
+            {/* Cozy winter boots with subtle darker sole */}
             <path d="M84 246 C84 241 96 240 109 243 L110 252 L83 252 Z" fill="#5A3E32" />
+            <line x1="83" y1="250.5" x2="110" y2="250.5" stroke="#3D2920" strokeWidth="1.8" />
             <path d="M131 243 C144 240 156 241 156 246 L157 252 L130 252 Z" fill="#5A3E32" />
-          </>
+            <line x1="130" y1="250.5" x2="157" y2="250.5" stroke="#3D2920" strokeWidth="1.8" />
+          </g>
         )}
 
         {/* Left Arm */}

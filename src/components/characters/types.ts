@@ -100,6 +100,15 @@ export type EntranceMotion = 'wave-in' | 'gentle-hop' | 'cozy-peek' | 'gift-flou
 
 export type BackdropTint = 'cream' | 'sage' | 'rose' | 'gold' | 'cocoa' | 'pine';
 
+export type FootwearStyle =
+  | 'boots'
+  | 'whiteSneakers'
+  | 'sportSneakers'
+  | 'loafers'
+  | 'maryJanes'
+  | 'gymSlides'
+  | 'missingOneSlipper';
+
 export interface CharacterConfig {
   skinTone: SkinTone;
   hairStyle: HairStyle;
@@ -117,7 +126,7 @@ export interface CharacterConfig {
   bodyBuild?: 'regular' | 'muscular';
   expression?: 'smile' | 'bigLaugh' | 'squintSmile' | 'singing';
   pantsColor?: 'charcoal' | 'beige';
-  footwear?: 'boots' | 'missingOneSlipper';
+  footwear?: FootwearStyle;
   hasGlasses?: boolean;
   glassesStyle?: 'round' | 'tintedSunglasses';
   hasEarring?: boolean;

@@ -1,6 +1,7 @@
 import type {
   Accessory,
   BackdropTint,
+  FootwearStyle,
   HairColor,
   HairStyle,
   HatStyle,
@@ -149,4 +150,14 @@ export const BACKDROP_OPTIONS: Array<{ value: BackdropTint; label: string }> = [
   { value: 'gold', label: 'Vàng nhạt' },
   { value: 'cocoa', label: 'Nâu cacao' },
   { value: 'pine', label: 'Xanh thông nhạt' },
+];
+
+export const FOOTWEAR_OPTIONS: Array<{ value: FootwearStyle; label: string }> = [
+  { value: 'whiteSneakers', label: 'Giày sneaker trắng' },
+  { value: 'sportSneakers', label: 'Giày sneaker thể thao' },
+  { value: 'boots', label: 'Bốt mùa đông nâu' },
+  { value: 'loafers', label: 'Giày tây / Loafer' },
+  { value: 'maryJanes', label: 'Giày búp bê / Mary Jane' },
+  { value: 'gymSlides', label: 'Dép lê thể thao (đủ 2 chiếc)' },
+  { value: 'missingOneSlipper', label: 'Mất 1 chiếc dép (tập gym)' },
 ];

@@ -7,6 +7,7 @@ import {
   ACCESSORY_OPTIONS,
   BACKDROP_OPTIONS,
   COLOR_OPTIONS,
+  FOOTWEAR_OPTIONS,
   GENDER_STYLE_OPTIONS,
   HAIR_COLOR_OPTIONS,
   HAIR_STYLE_OPTIONS,
@@ -21,6 +22,7 @@ import type {
   Accessory,
   BackdropTint,
   CharacterConfig,
+  FootwearStyle,
   HairColor,
   HairStyle,
   HatStyle,
@@ -259,6 +261,12 @@ export function SelfAvatarStudioModal({
                 value={config.outfitAccent}
                 onChange={(v) => update('outfitAccent', v as OutfitColor)}
                 options={COLOR_OPTIONS}
+              />
+              <SelectField
+                label="Giày / Dép"
+                value={config.footwear ?? 'boots'}
+                onChange={(v) => update('footwear', v as FootwearStyle)}
+                options={FOOTWEAR_OPTIONS}
               />
               <SelectField
                 label="Mũ / Băng đô"

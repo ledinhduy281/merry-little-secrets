@@ -7,7 +7,7 @@ import { createDbContext, type DbContext } from '@/db';
 import { initializeDatabase } from '@/db/init';
 import { normalizeVietnamese } from '@/lib/vietnamese';
 import { DEFAULT_CHARACTER_PRESETS } from '@/components/characters/presets';
-import { CharacterConfigSchema } from '@/components/characters/schema';
+import { CharacterConfigSchema, FOOTWEAR_STYLES } from '@/components/characters/schema';
 import { SEED_PARTICIPANT_NAMES, getSeedCharacterPreset } from '@/db/seed-data';
 import { decryptAesGcm, deriveScryptKey } from '@/server/crypto';
 import {
@@ -74,6 +74,20 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].outfitStyle).toBe('winterCoat');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].outfitPrimary).toBe('denimBlue');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].accessory).toBe('chageeTea');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Hiển')].footwear).toBe('whiteSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Phương Giang')].footwear).toBe('whiteSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Trọng Nhân')].footwear).toBe('sportSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Nam')].footwear).toBe('sportSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].footwear).toBe('sportSneakers');
+    expect(FOOTWEAR_STYLES.length).toBe(7);
+    for (const fw of FOOTWEAR_STYLES) {
+      expect(
+        CharacterConfigSchema.safeParse({
+          ...DEFAULT_CHARACTER_PRESETS[idx('Thành Đạt')],
+          footwear: fw,
+        }).success
+      ).toBe(true);
+    }
     expect(DEFAULT_CHARACTER_PRESETS[idx('Văn Lâm')].accessory).toBe('gundamModel');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].outfitStyle).toBe('collaredSweater');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Phúc')].hat).toBe('backwardCap');
@@ -94,6 +108,20 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].accessory).toBe('microphone');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].hasGlasses).toBe(true);
     expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].accessory).toBe('chageeTea');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Hiển')].footwear).toBe('whiteSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Phương Giang')].footwear).toBe('whiteSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Trọng Nhân')].footwear).toBe('sportSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Nam')].footwear).toBe('sportSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].footwear).toBe('sportSneakers');
+    expect(FOOTWEAR_STYLES.length).toBe(7);
+    for (const fw of FOOTWEAR_STYLES) {
+      expect(
+        CharacterConfigSchema.safeParse({
+          ...DEFAULT_CHARACTER_PRESETS[idx('Thành Đạt')],
+          footwear: fw,
+        }).success
+      ).toBe(true);
+    }
 
     const cfg = await ctx.client.execute({
       sql: 'SELECT status, event_name, gift_budget_vnd FROM event_config WHERE mode = ?',

@@ -3,6 +3,7 @@ import type {
   Accessory,
   BackdropTint,
   CharacterConfig,
+  FootwearStyle,
   HairColor,
   HairStyle,
   HatStyle,
@@ -122,6 +123,15 @@ export const ENTRANCE_MOTIONS: CharacterConfig['entranceMotion'][] = [
   'gift-flourish',
 ];
 export const BACKDROP_TINTS: BackdropTint[] = ['cream', 'sage', 'rose', 'gold', 'cocoa', 'pine'];
+export const FOOTWEAR_STYLES: FootwearStyle[] = [
+  'boots',
+  'whiteSneakers',
+  'sportSneakers',
+  'loafers',
+  'maryJanes',
+  'gymSlides',
+  'missingOneSlipper',
+];
 
 export const CharacterConfigSchema = z.object({
   skinTone: z.enum(SKIN_TONES as [SkinTone, ...SkinTone[]]),
@@ -142,7 +152,7 @@ export const CharacterConfigSchema = z.object({
   bodyBuild: z.enum(['regular', 'muscular']).optional(),
   expression: z.enum(['smile', 'bigLaugh', 'squintSmile', 'singing']).optional(),
   pantsColor: z.enum(['charcoal', 'beige']).optional(),
-  footwear: z.enum(['boots', 'missingOneSlipper']).optional(),
+  footwear: z.enum(FOOTWEAR_STYLES as [FootwearStyle, ...FootwearStyle[]]).optional(),
   hasGlasses: z.boolean().optional(),
   glassesStyle: z.enum(['round', 'tintedSunglasses']).optional(),
   hasEarring: z.boolean().optional(),

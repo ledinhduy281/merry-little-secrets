@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { DEFAULT_CHARACTER_PRESETS } from '@/components/characters/presets';
 import { getDbContext, type DbContext } from '@/db';
 import {
   DEFAULT_REAL_EVENT_CONFIG,
@@ -326,6 +327,50 @@ export async function initializeDatabase(ctx: DbContext = getDbContext()): Promi
         'system',
         presetMigrationMarkerV6,
         JSON.stringify({ updated: ['Hoàng Việt'] }),
+        migratedAt,
+      ],
+    });
+  }
+
+  const presetMigrationMarkerV7 = 'migration_char_presets_2026_12_v7';
+  const migResV7 = await ctx.client.execute({
+    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
+    args: ['live', presetMigrationMarkerV7],
+  });
+  if (migResV7.rows.length === 0) {
+    const rowsRes = await ctx.client.execute({
+      sql: 'SELECT id, full_name, character_config_json FROM participants',
+      args: [],
+    });
+    const migratedAt = Date.now();
+    for (const row of rowsRes.rows) {
+      const fullName = String(row.full_name);
+      const idx = SEED_PARTICIPANT_NAMES.indexOf(fullName);
+      if (idx < 0) continue;
+      const targetFootwear = DEFAULT_CHARACTER_PRESETS[idx]?.footwear;
+      if (!targetFootwear) continue;
+      try {
+        const parsed = JSON.parse(String(row.character_config_json)) as Record<string, unknown>;
+        parsed.footwear = targetFootwear;
+        await ctx.client.execute({
+          sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE id = ?',
+          args: [JSON.stringify(parsed), migratedAt, String(row.id)],
+        });
+      } catch {
+        await ctx.client.execute({
+          sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE id = ?',
+          args: [getSeedCharacterPreset(idx), migratedAt, String(row.id)],
+        });
+      }
+    }
+    await ctx.client.execute({
+      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      args: [
+        crypto.randomUUID(),
+        'live',
+        'system',
+        presetMigrationMarkerV7,
+        JSON.stringify({ updated: 'footwear_presets' }),
         migratedAt,
       ],
     });
