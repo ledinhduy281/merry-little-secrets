@@ -342,21 +342,21 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'pine',
   },
   {
-    // 21. Hoàng Việt - Nam, đeo kính, mặc áo sơ mi trắng, xách ba lô như vali
+    // 21. Hoàng Việt - Nam, đeo kính, mặc áo sơ mi màu be, xách ba lô như vali
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
     hairColor: 'jetBlack',
     hasGlasses: true,
     outfitStyle: 'dressShirt',
-    outfitPrimary: 'crispWhite',
-    outfitAccent: 'slatePine',
+    outfitPrimary: 'oatmeal',
+    outfitAccent: 'warmBrown',
     posture: 'relaxed',
     hat: 'none',
     accessory: 'carryBackpack',
     idleMotion: 'head-tilt',
     entranceMotion: 'gentle-hop',
-    backdropTint: 'cocoa',
+    backdropTint: 'pine',
   },
   {
     // 22. Trường Vũ - Nam, đeo kính, tóc ngắn, mặc áo khoác xanh dương, uống trà sữa Chagee

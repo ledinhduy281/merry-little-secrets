@@ -69,7 +69,7 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Hường')].outfitPrimary).toBe('softPink');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Hường')].accessory).toBe('bingsuBowl');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Việt')].outfitStyle).toBe('dressShirt');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Việt')].outfitPrimary).toBe('crispWhite');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Việt')].outfitPrimary).toBe('oatmeal');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Việt')].accessory).toBe('carryBackpack');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].outfitStyle).toBe('winterCoat');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].outfitPrimary).toBe('denimBlue');

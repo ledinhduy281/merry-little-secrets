@@ -303,6 +303,33 @@ export async function initializeDatabase(ctx: DbContext = getDbContext()): Promi
       ],
     });
   }
+
+  const presetMigrationMarkerV6 = 'migration_char_presets_2026_12_v6';
+  const migResV6 = await ctx.client.execute({
+    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
+    args: ['live', presetMigrationMarkerV6],
+  });
+  if (migResV6.rows.length === 0) {
+    const idx = SEED_PARTICIPANT_NAMES.indexOf('Hoàng Việt');
+    const migratedAt = Date.now();
+    if (idx >= 0) {
+      await ctx.client.execute({
+        sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE full_name = ?',
+        args: [getSeedCharacterPreset(idx), migratedAt, 'Hoàng Việt'],
+      });
+    }
+    await ctx.client.execute({
+      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      args: [
+        crypto.randomUUID(),
+        'live',
+        'system',
+        presetMigrationMarkerV6,
+        JSON.stringify({ updated: ['Hoàng Việt'] }),
+        migratedAt,
+      ],
+    });
+  }
 }
 
 export async function ensureDatabaseInitialized(): Promise<void> {
