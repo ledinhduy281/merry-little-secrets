@@ -7,7 +7,8 @@ import { createDbContext, type DbContext } from '@/db';
 import { initializeDatabase } from '@/db/init';
 import { normalizeVietnamese } from '@/lib/vietnamese';
 import { DEFAULT_CHARACTER_PRESETS } from '@/components/characters/presets';
-import { CharacterConfigSchema, FOOTWEAR_STYLES, PANTS_COLORS } from '@/components/characters/schema';
+import { CharacterConfigSchema, EYE_STYLES, FOOTWEAR_STYLES, MOUTH_STYLES, PANTS_COLORS } from '@/components/characters/schema';
+import { resolveEyeStyle, resolveMouthStyle } from '@/components/characters/options';
 import { SEED_PARTICIPANT_NAMES, getSeedCharacterPreset } from '@/db/seed-data';
 import { decryptAesGcm, deriveScryptKey } from '@/server/crypto';
 import {
@@ -140,6 +141,47 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
         }).success
       ).toBe(true);
     }
+    expect(EYE_STYLES.length).toBe(3);
+    for (const es of EYE_STYLES) {
+      expect(
+        CharacterConfigSchema.safeParse({
+          ...DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')],
+          eyeStyle: es,
+        }).success
+      ).toBe(true);
+    }
+    expect(MOUTH_STYLES.length).toBe(4);
+    for (const ms of MOUTH_STYLES) {
+      expect(
+        CharacterConfigSchema.safeParse({
+          ...DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')],
+          mouthStyle: ms,
+        }).success
+      ).toBe(true);
+    }
+
+    // Legacy expression backward compatibility + independent eye/mouth switching for Cát Tường
+    const catTuongBase = DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')];
+    expect(resolveEyeStyle(catTuongBase)).toBe('happyClosed');
+    expect(resolveMouthStyle(catTuongBase)).toBe('singing');
+    expect(resolveEyeStyle(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')])).toBe('happyClosed');
+    expect(resolveMouthStyle(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')])).toBe('wideSmile');
+    expect(resolveEyeStyle(DEFAULT_CHARACTER_PRESETS[idx('Xuân Quang')])).toBe('happyClosed');
+    expect(resolveMouthStyle(DEFAULT_CHARACTER_PRESETS[idx('Xuân Quang')])).toBe('bigLaugh');
+
+    const catTuongEditedSmile = {
+      ...catTuongBase,
+      eyeStyle: 'wink' as const,
+      mouthStyle: 'smile' as const,
+    };
+    expect(resolveEyeStyle(catTuongEditedSmile)).toBe('wink');
+    expect(resolveMouthStyle(catTuongEditedSmile)).toBe('smile');
+    const catTuongBackToSinging = {
+      ...catTuongEditedSmile,
+      mouthStyle: 'singing' as const,
+    };
+    expect(resolveEyeStyle(catTuongBackToSinging)).toBe('wink');
+    expect(resolveMouthStyle(catTuongBackToSinging)).toBe('singing');
 
     const cfg = await ctx.client.execute({
       sql: 'SELECT status, event_name, gift_budget_vnd FROM event_config WHERE mode = ?',

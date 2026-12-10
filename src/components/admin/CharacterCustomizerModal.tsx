@@ -7,27 +7,33 @@ import {
   ACCESSORY_OPTIONS,
   BACKDROP_OPTIONS,
   COLOR_OPTIONS,
+  EYE_STYLE_OPTIONS,
   FOOTWEAR_OPTIONS,
   GENDER_STYLE_OPTIONS,
   HAIR_COLOR_OPTIONS,
   HAIR_STYLE_OPTIONS,
   HAT_OPTIONS,
   IDLE_MOTION_OPTIONS,
+  MOUTH_STYLE_OPTIONS,
   OUTFIT_STYLE_OPTIONS,
   PANTS_COLOR_OPTIONS,
   POSTURE_OPTIONS,
   SKIN_OPTIONS,
+  resolveEyeStyle,
+  resolveMouthStyle,
 } from '@/components/characters/options';
 import { parseCharacterConfig } from '@/components/characters/presets';
 import type {
   Accessory,
   BackdropTint,
   CharacterConfig,
+  EyeStyle,
   FootwearStyle,
   HairColor,
   HairStyle,
   HatStyle,
   IdleMotion,
+  MouthStyle,
   OutfitColor,
   OutfitStyle,
   PantsColor,
@@ -150,6 +156,30 @@ export function CharacterCustomizerModal({
                 options={HAIR_COLOR_OPTIONS}
               />
               <SelectField
+                label="Kiểu mắt"
+                value={resolveEyeStyle(config)}
+                onChange={(v) =>
+                  setConfig((prev) => ({
+                    ...prev,
+                    eyeStyle: v as EyeStyle,
+                    mouthStyle: resolveMouthStyle(prev),
+                  }))
+                }
+                options={EYE_STYLE_OPTIONS}
+              />
+              <SelectField
+                label="Khuôn miệng"
+                value={resolveMouthStyle(config)}
+                onChange={(v) =>
+                  setConfig((prev) => ({
+                    ...prev,
+                    eyeStyle: resolveEyeStyle(prev),
+                    mouthStyle: v as MouthStyle,
+                  }))
+                }
+                options={MOUTH_STYLE_OPTIONS}
+              />
+              <SelectField
                 label="Trang phục"
                 value={config.outfitStyle}
                 onChange={(v) => update('outfitStyle', v as OutfitStyle)}
@@ -252,18 +282,6 @@ export function CharacterCustomizerModal({
                   className="h-4 w-4 accent-[#234D3C]"
                 />
                 <span>Dáng cơ bắp</span>
-              </label>
-
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#2B2420]">
-                <input
-                  type="checkbox"
-                  checked={config.expression === 'bigLaugh'}
-                  onChange={(e) =>
-                    update('expression', e.target.checked ? 'bigLaugh' : 'smile')
-                  }
-                  className="h-4 w-4 accent-[#234D3C]"
-                />
-                <span>Cười hết miệng</span>
               </label>
 
               <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[#2B2420]">

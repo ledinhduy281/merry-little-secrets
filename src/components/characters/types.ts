@@ -118,6 +118,10 @@ export type PantsColor =
   | 'warmBrown'
   | 'cream';
 
+export type EyeStyle = 'open' | 'happyClosed' | 'wink';
+
+export type MouthStyle = 'smile' | 'wideSmile' | 'bigLaugh' | 'singing';
+
 export interface CharacterConfig {
   skinTone: SkinTone;
   hairStyle: HairStyle;
@@ -134,6 +138,8 @@ export interface CharacterConfig {
   genderStyle?: 'masculine' | 'feminine' | 'neutral';
   bodyBuild?: 'regular' | 'muscular';
   expression?: 'smile' | 'bigLaugh' | 'squintSmile' | 'singing';
+  eyeStyle?: EyeStyle;
+  mouthStyle?: MouthStyle;
   pantsColor?: PantsColor;
   footwear?: FootwearStyle;
   hasGlasses?: boolean;

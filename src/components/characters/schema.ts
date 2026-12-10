@@ -3,11 +3,13 @@ import type {
   Accessory,
   BackdropTint,
   CharacterConfig,
+  EyeStyle,
   FootwearStyle,
   HairColor,
   HairStyle,
   HatStyle,
   IdleMotion,
+  MouthStyle,
   OutfitColor,
   OutfitStyle,
   PantsColor,
@@ -142,6 +144,8 @@ export const PANTS_COLORS: PantsColor[] = [
   'warmBrown',
   'cream',
 ];
+export const EYE_STYLES: EyeStyle[] = ['open', 'happyClosed', 'wink'];
+export const MOUTH_STYLES: MouthStyle[] = ['smile', 'wideSmile', 'bigLaugh', 'singing'];
 
 export const CharacterConfigSchema = z.object({
   skinTone: z.enum(SKIN_TONES as [SkinTone, ...SkinTone[]]),
@@ -161,6 +165,8 @@ export const CharacterConfigSchema = z.object({
   genderStyle: z.enum(['masculine', 'feminine', 'neutral']).optional(),
   bodyBuild: z.enum(['regular', 'muscular']).optional(),
   expression: z.enum(['smile', 'bigLaugh', 'squintSmile', 'singing']).optional(),
+  eyeStyle: z.enum(EYE_STYLES as [EyeStyle, ...EyeStyle[]]).optional(),
+  mouthStyle: z.enum(MOUTH_STYLES as [MouthStyle, ...MouthStyle[]]).optional(),
   pantsColor: z.enum(PANTS_COLORS as [PantsColor, ...PantsColor[]]).optional(),
   footwear: z.enum(FOOTWEAR_STYLES as [FootwearStyle, ...FootwearStyle[]]).optional(),
   hasGlasses: z.boolean().optional(),

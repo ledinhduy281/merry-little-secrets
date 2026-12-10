@@ -1,11 +1,14 @@
 import type {
   Accessory,
   BackdropTint,
+  CharacterConfig,
+  EyeStyle,
   FootwearStyle,
   HairColor,
   HairStyle,
   HatStyle,
   IdleMotion,
+  MouthStyle,
   OutfitColor,
   OutfitStyle,
   PantsColor,
@@ -172,3 +175,50 @@ export const PANTS_COLOR_OPTIONS: Array<{ value: PantsColor; label: string }> = 
   { value: 'warmBrown', label: 'Nâu cacao' },
   { value: 'cream', label: 'Trắng kem' },
 ];
+
+export const EYE_STYLE_OPTIONS: Array<{ value: EyeStyle; label: string }> = [
+  { value: 'open', label: 'Mở mắt' },
+  { value: 'happyClosed', label: 'Nhắm cả hai khi cười' },
+  { value: 'wink', label: 'Nháy 1 mắt' },
+];
+
+export const MOUTH_STYLE_OPTIONS: Array<{ value: MouthStyle; label: string }> = [
+  { value: 'smile', label: 'Mỉm cười nhẹ' },
+  { value: 'wideSmile', label: 'Cười tươi' },
+  { value: 'bigLaugh', label: 'Cười hết miệng' },
+  { value: 'singing', label: 'Đang hát' },
+];
+
+export function resolveEyeStyle(
+  config: Pick<CharacterConfig, 'eyeStyle' | 'expression'>
+): EyeStyle {
+  if (config.eyeStyle) {
+    return config.eyeStyle;
+  }
+  if (
+    config.expression === 'bigLaugh' ||
+    config.expression === 'squintSmile' ||
+    config.expression === 'singing'
+  ) {
+    return 'happyClosed';
+  }
+  return 'open';
+}
+
+export function resolveMouthStyle(
+  config: Pick<CharacterConfig, 'mouthStyle' | 'expression'>
+): MouthStyle {
+  if (config.mouthStyle) {
+    return config.mouthStyle;
+  }
+  if (config.expression === 'bigLaugh') {
+    return 'bigLaugh';
+  }
+  if (config.expression === 'singing') {
+    return 'singing';
+  }
+  if (config.expression === 'squintSmile') {
+    return 'wideSmile';
+  }
+  return 'smile';
+}

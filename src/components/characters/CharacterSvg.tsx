@@ -9,6 +9,7 @@ import type {
   PantsColor,
   SkinTone,
 } from './types';
+import { resolveEyeStyle, resolveMouthStyle } from './options';
 
 const SKIN_COLORS: Record<SkinTone, { base: string; shadow: string; blush: string }> = {
   ivory: { base: '#FCE5D8', shadow: '#EBC6B4', blush: '#F4B0AA' },
@@ -92,9 +93,8 @@ export function CharacterSvg({
   const isMuscular = config.bodyBuild === 'muscular';
   const isFeminine = config.genderStyle === 'feminine';
   const isMasculine = config.genderStyle === 'masculine';
-  const isBigLaugh = config.expression === 'bigLaugh';
-  const isSquintSmile = config.expression === 'squintSmile';
-  const isSinging = config.expression === 'singing';
+  const eyeStyle = resolveEyeStyle(config);
+  const mouthStyle = resolveMouthStyle(config);
   const isCrispWhite = config.outfitPrimary === 'crispWhite';
   const pants = PANTS_COLORS[config.pantsColor ?? 'charcoal'] ?? PANTS_COLORS.charcoal;
   const armWidth = isMuscular ? 25 : 20;
@@ -662,31 +662,47 @@ export function CharacterSvg({
           )}
 
           {/* Eyes */}
-          <g className="mls-char-blink">
-            {isBigLaugh || isSquintSmile || isSinging ? (
-              <g fill="none" stroke="#2B2420" strokeWidth="2.4" strokeLinecap="round">
-                <path d="M102.5 84.5 Q108 78.5 113.5 84.5" />
-                <path d="M126.5 84.5 Q132 78.5 137.5 84.5" />
-                {isFeminine && isSquintSmile && (
-                  <g strokeWidth="1.5">
-                    <path d="M102.5 83 L99.5 80.5" />
-                    <path d="M137.5 83 L140.5 80.5" />
-                  </g>
+          {eyeStyle === 'happyClosed' ? (
+            <g fill="none" stroke="#2B2420" strokeWidth="2.4" strokeLinecap="round">
+              <path d="M102.5 84.5 Q108 78.5 113.5 84.5" />
+              <path d="M126.5 84.5 Q132 78.5 137.5 84.5" />
+              {isFeminine && (
+                <g strokeWidth="1.5">
+                  <path d="M102.5 83 L99.5 80.5" />
+                  <path d="M137.5 83 L140.5 80.5" />
+                </g>
+              )}
+            </g>
+          ) : eyeStyle === 'wink' ? (
+            <>
+              <g className="mls-char-blink">
+                <ellipse cx="108" cy="83" rx="2.7" ry="3.2" fill="#2B2420" />
+                {isFeminine && (
+                  <path
+                    d="M105 80 L102 78"
+                    stroke="#2B2420"
+                    strokeWidth="1.4"
+                    strokeLinecap="round"
+                  />
                 )}
               </g>
-            ) : (
-              <>
-                <ellipse cx="108" cy="83" rx="2.7" ry="3.2" fill="#2B2420" />
-                <ellipse cx="132" cy="83" rx="2.7" ry="3.2" fill="#2B2420" />
-                {isFeminine && (
-                  <g stroke="#2B2420" strokeWidth="1.4" strokeLinecap="round">
-                    <path d="M105 80 L102 78" />
-                    <path d="M135 80 L138 78" />
-                  </g>
-                )}
-              </>
-            )}
-          </g>
+              <g fill="none" stroke="#2B2420" strokeWidth="2.4" strokeLinecap="round">
+                <path d="M126.5 84 Q132 78.5 137.5 84" />
+                {isFeminine && <path d="M137.5 82.8 L140.5 80.3" strokeWidth="1.5" />}
+              </g>
+            </>
+          ) : (
+            <g className="mls-char-blink">
+              <ellipse cx="108" cy="83" rx="2.7" ry="3.2" fill="#2B2420" />
+              <ellipse cx="132" cy="83" rx="2.7" ry="3.2" fill="#2B2420" />
+              {isFeminine && (
+                <g stroke="#2B2420" strokeWidth="1.4" strokeLinecap="round">
+                  <path d="M105 80 L102 78" />
+                  <path d="M135 80 L138 78" />
+                </g>
+              )}
+            </g>
+          )}
 
           {/* Eyebrows */}
           <path
@@ -712,7 +728,7 @@ export function CharacterSvg({
             strokeWidth="2"
             strokeLinecap="round"
           />
-          {isBigLaugh ? (
+          {mouthStyle === 'bigLaugh' ? (
             <g>
               <path
                 d="M109 96 Q120 97 131 96 C131 108 109 108 109 96 Z"
@@ -720,12 +736,12 @@ export function CharacterSvg({
               />
               <path d="M111 97 Q120 98 129 97 L127 100 L113 100 Z" fill="#FAF6EF" />
             </g>
-          ) : isSinging ? (
+          ) : mouthStyle === 'singing' ? (
             <g>
               <ellipse cx="120" cy="100.5" rx="5.5" ry="6.5" fill="#8C363E" />
               <ellipse cx="120" cy="104" rx="3.2" ry="2.2" fill="#E07A84" />
             </g>
-          ) : isSquintSmile ? (
+          ) : mouthStyle === 'wideSmile' ? (
             <path
               d="M110 96.5 Q120 106.5 130 96.5"
               fill="none"
