@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, Download, FileCode2, Save, Sparkles, X } from 'lucide-react';
 import { CharacterSvg } from '@/components/characters/CharacterSvg';
 import {
@@ -118,12 +119,12 @@ export function SelfAvatarStudioModal({
     setStatusMsg({ type: 'ok', text: 'Đã tải file SVG hình đại diện về máy!' });
   };
 
-  return (
+  const modalContent = (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="self-avatar-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs sm:p-6"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs sm:p-6"
     >
       <div className="card-paper relative flex max-h-[92dvh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl">
         <div className="flex items-center justify-between border-b border-[#C7A66B]/30 px-6 py-4">
@@ -449,6 +450,10 @@ export function SelfAvatarStudioModal({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined'
+    ? createPortal(modalContent, document.body)
+    : modalContent;
 }
 
 function SelectField({

@@ -163,28 +163,32 @@ export async function openEventAndGenerateDerangement(
     const appKey = getAppEncryptionKey();
     const now = Date.now();
 
-    await tx.execute({ sql: 'DELETE FROM assignments WHERE mode = ?', args: [mode] });
-    await tx.execute({
-      sql: 'UPDATE participants SET has_drawn = 0, drawn_at = NULL, ticket_confirmed = 0 WHERE mode = ?',
-      args: [mode],
-    });
+    const batchWrites: Array<{ sql: string; args: Array<string | number | null> }> = [
+      { sql: 'DELETE FROM assignments WHERE mode = ?', args: [mode] },
+      {
+        sql: 'UPDATE participants SET has_drawn = 0, drawn_at = NULL, ticket_confirmed = 0 WHERE mode = ?',
+        args: [mode],
+      },
+    ];
 
     for (const [giverId, recipientId] of derangement.entries()) {
       const enc = encryptCompact(appKey, recipientId);
       const tag = makeUnclaimedTag(mode, eventRound, recipientId);
-      await tx.execute({
+      batchWrites.push({
         sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag, admin_recipient_enc)
               VALUES (?, ?, ?, ?, ?, ?)`,
         args: [crypto.randomUUID(), mode, giverId, enc, tag, enc],
       });
     }
 
-    await tx.execute({
+    batchWrites.push({
       sql: `UPDATE event_config
             SET status = 'open', opened_at = ?, updated_at = ?
             WHERE mode = ?`,
       args: [now, now, mode],
     });
+
+    await tx.batch(batchWrites);
 
     return { participantCount: ids.length, eventRound };
   });
@@ -499,229 +503,252 @@ export async function claimDraw(
   ctx: DbContext = getDbContext()
 ): Promise<ClaimDrawResult> {
   const { mode, participantId, existingSession, existingPendingTicket } = params;
-  const mightBeIdempotentReplay = Boolean(
-    existingSession &&
+
+  const lookupRes = await ctx.client.execute({
+    sql: `SELECT
+            e.status AS event_status,
+            e.event_round AS event_round,
+            g.id AS g_id,
+            g.full_name AS g_full_name,
+            g.character_config_json AS g_character_config_json,
+            g.has_drawn AS g_has_drawn,
+            g.ticket_confirmed AS g_ticket_confirmed,
+            a.id AS assign_id,
+            a.unclaimed_recipient_enc AS unclaimed_recipient_enc,
+            a.sealed_recipient_ct AS sealed_recipient_ct,
+            a.sealed_iv AS sealed_iv,
+            a.sealed_tag AS sealed_tag
+          FROM event_config e
+          LEFT JOIN participants g ON g.mode = e.mode AND g.id = ?
+          LEFT JOIN assignments a ON a.mode = e.mode AND a.giver_id = g.id
+          WHERE e.mode = ?
+          LIMIT 1`,
+    args: [participantId, mode],
+  });
+
+  const row = lookupRes.rows[0];
+  if (!row || String(row.event_status) !== 'open') {
+    throw new VaultError(
+      'EVENT_NOT_OPEN',
+      409,
+      'Vòng bốc thăm Giáng sinh hiện chưa mở hoặc đã kết thúc.'
+    );
+  }
+  const eventRound = Number(row.event_round);
+
+  if (!row.g_id) {
+    throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy tên thành viên trong danh sách.');
+  }
+  if (!row.assign_id) {
+    throw new VaultError(
+      'INVALID_STATE',
+      500,
+      'Không tìm thấy lượt ghép cặp cho thành viên này.'
+    );
+  }
+
+  const giverRow = {
+    id: row.g_id,
+    full_name: row.g_full_name,
+    character_config_json: row.g_character_config_json,
+    has_drawn: row.g_has_drawn,
+  };
+  const hasDrawn = Boolean(Number(row.g_has_drawn));
+  const ticketConfirmed = Boolean(Number(row.g_ticket_confirmed));
+
+  if (hasDrawn) {
+    if (
+      existingSession &&
       existingSession.mode === mode &&
+      existingSession.eventRound === eventRound &&
       existingSession.participantId === participantId
-  );
-
-  // Precompute CPU-heavy scrypt key/hash derivations outside the SQLite write transaction
-  // so 22 simultaneous draws hold the write lock for only a few milliseconds each.
-  const precomputed = !mightBeIdempotentReplay ? await createClaimCryptoBundle() : null;
-
-  return runWriteTx(ctx, async (tx) => {
-    const cfgRes = await tx.execute({
-      sql: 'SELECT status, event_round FROM event_config WHERE mode = ? LIMIT 1',
-      args: [mode],
-    });
-    const cfg = cfgRes.rows[0];
-    if (!cfg || String(cfg.status) !== 'open') {
-      throw new VaultError(
-        'EVENT_NOT_OPEN',
-        409,
-        'Vòng bốc thăm Giáng sinh hiện chưa mở hoặc đã kết thúc.'
-      );
-    }
-    const eventRound = Number(cfg.event_round);
-
-    const giverRes = await tx.execute({
-      sql: `SELECT id, full_name, character_config_json, has_drawn, ticket_confirmed
-            FROM participants WHERE id = ? AND mode = ? LIMIT 1`,
-      args: [participantId, mode],
-    });
-    const giverRow = giverRes.rows[0];
-    if (!giverRow) {
-      throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy tên thành viên trong danh sách.');
-    }
-
-    const hasDrawn = Boolean(Number(giverRow.has_drawn));
-    const ticketConfirmed = Boolean(Number(giverRow.ticket_confirmed));
-
-    const assignRes = await tx.execute({
-      sql: `SELECT id, unclaimed_recipient_enc, sealed_recipient_ct, sealed_iv, sealed_tag
-            FROM assignments WHERE mode = ? AND giver_id = ? LIMIT 1`,
-      args: [mode, participantId],
-    });
-    const assignRow = assignRes.rows[0];
-    if (!assignRow) {
-      throw new VaultError(
-        'INVALID_STATE',
-        500,
-        'Không tìm thấy lượt ghép cặp cho thành viên này.'
-      );
-    }
-
-    if (hasDrawn) {
-      // Idempotent replay ONLY if caller holds the valid session cookie for this participant & round
-      if (
-        existingSession &&
-        existingSession.mode === mode &&
-        existingSession.eventRound === eventRound &&
-        existingSession.participantId === participantId
-      ) {
-        const sessRes = await tx.execute({
-          sql: `SELECT id, expires_at FROM participant_sessions
-                WHERE id = ? AND mode = ? AND event_round = ? AND participant_id = ? AND token_hash = ? LIMIT 1`,
-          args: [
-            existingSession.sid,
-            mode,
-            eventRound,
-            participantId,
-            sha256Hex(existingSession.token),
-          ],
+    ) {
+      const sessRes = await ctx.client.execute({
+        sql: `SELECT id, expires_at FROM participant_sessions
+              WHERE id = ? AND mode = ? AND event_round = ? AND participant_id = ? AND token_hash = ? LIMIT 1`,
+        args: [
+          existingSession.sid,
+          mode,
+          eventRound,
+          participantId,
+          sha256Hex(existingSession.token),
+        ],
+      });
+      const sessRow = sessRes.rows[0];
+      if (sessRow && Number(sessRow.expires_at) > Date.now() && row.sealed_recipient_ct) {
+        const wrappingKey = Buffer.from(existingSession.wrappingKeyBase64, 'base64url');
+        const decryptedJson = decryptAesGcm(wrappingKey, {
+          ct: String(row.sealed_recipient_ct),
+          iv: String(row.sealed_iv),
+          tag: String(row.sealed_tag),
         });
-        const sessRow = sessRes.rows[0];
-        if (sessRow && Number(sessRow.expires_at) > Date.now()) {
-          const wrappingKey = Buffer.from(existingSession.wrappingKeyBase64, 'base64url');
-          const decryptedJson = decryptAesGcm(wrappingKey, {
-            ct: String(assignRow.sealed_recipient_ct),
-            iv: String(assignRow.sealed_iv),
-            tag: String(assignRow.sealed_tag),
-          });
-          const { recipientId } = JSON.parse(decryptedJson) as { recipientId: string };
+        const { recipientId } = JSON.parse(decryptedJson) as { recipientId: string };
 
-          const recRes = await tx.execute({
-            sql: `SELECT id, full_name, character_config_json, has_drawn
-                  FROM participants WHERE id = ? AND mode = ? LIMIT 1`,
-            args: [recipientId, mode],
-          });
-          const recRow = recRes.rows[0];
-          if (!recRow) {
-            throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thông tin người nhận quà.');
-          }
-
-          const hasPendingTicket =
-            !ticketConfirmed &&
-            existingPendingTicket !== null &&
-            existingPendingTicket.mode === mode &&
-            existingPendingTicket.eventRound === eventRound &&
-            existingPendingTicket.participantId === participantId;
-
-          return {
-            idempotent: true,
-            giver: rowToParticipant(giverRow),
-            recipient: rowToParticipant(recRow),
-            ticketPending: hasPendingTicket,
-            recoveryCode: hasPendingTicket ? existingPendingTicket.code : undefined,
-            sessionCookiePayload: existingSession,
-            pendingTicketCookiePayload: hasPendingTicket ? existingPendingTicket : undefined,
-          };
+        const recRes = await ctx.client.execute({
+          sql: `SELECT id, full_name, character_config_json, has_drawn
+                FROM participants WHERE id = ? AND mode = ? LIMIT 1`,
+          args: [recipientId, mode],
+        });
+        const recRow = recRes.rows[0];
+        if (!recRow) {
+          throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thông tin người nhận quà.');
         }
+
+        const hasPendingTicket =
+          !ticketConfirmed &&
+          existingPendingTicket !== null &&
+          existingPendingTicket.mode === mode &&
+          existingPendingTicket.eventRound === eventRound &&
+          existingPendingTicket.participantId === participantId;
+
+        return {
+          idempotent: true,
+          giver: rowToParticipant(giverRow),
+          recipient: rowToParticipant(recRow),
+          ticketPending: hasPendingTicket,
+          recoveryCode: hasPendingTicket ? existingPendingTicket.code : undefined,
+          sessionCookiePayload: existingSession,
+          pendingTicketCookiePayload: hasPendingTicket ? existingPendingTicket : undefined,
+        };
       }
-
-      throw new VaultError(
-        'ALREADY_DRAWN',
-        409,
-        'Thành viên này đã bốc thăm rồi. Nếu bạn là người đó, hãy chọn “Xem lại bí mật của tôi” và nhập mã bí mật nhé!'
-      );
     }
 
-    // First-time atomic claim
-    if (!assignRow.unclaimed_recipient_enc) {
-      throw new VaultError('INVALID_STATE', 409, 'Lượt bốc thăm này đã được mở trước đó.');
-    }
+    throw new VaultError(
+      'ALREADY_DRAWN',
+      409,
+      'Thành viên này đã bốc thăm rồi. Nếu bạn là người đó, hãy chọn “Xem lại bí mật của tôi” và nhập mã bí mật nhé!'
+    );
+  }
 
-    const appKey = getAppEncryptionKey();
-    const recipientId = decryptCompact(appKey, String(assignRow.unclaimed_recipient_enc));
+  if (!row.unclaimed_recipient_enc) {
+    throw new VaultError('INVALID_STATE', 409, 'Lượt bốc thăm này đã được mở trước đó.');
+  }
 
-    const recRes = await tx.execute({
+  const appKey = getAppEncryptionKey();
+  const recipientId = decryptCompact(appKey, String(row.unclaimed_recipient_enc));
+
+  const [recRes, cryptoBundle] = await Promise.all([
+    ctx.client.execute({
       sql: `SELECT id, full_name, character_config_json, has_drawn
             FROM participants WHERE id = ? AND mode = ? LIMIT 1`,
       args: [recipientId, mode],
-    });
-    const recRow = recRes.rows[0];
-    if (!recRow) {
-      throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thông tin người nhận quà.');
-    }
+    }),
+    createClaimCryptoBundle(),
+  ]);
 
-    const {
-      recoveryCode,
-      authSalt,
-      sealSalt,
-      recoveryCodeHash,
-      wrappingKey,
-      sid,
-      rawToken,
-      tokenHash,
-    } = precomputed ?? (await createClaimCryptoBundle());
+  const recRow = recRes.rows[0];
+  if (!recRow) {
+    throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thông tin người nhận quà.');
+  }
 
-    const sealed = encryptAesGcm(wrappingKey, JSON.stringify({ recipientId }));
-    const now = Date.now();
+  const {
+    recoveryCode,
+    authSalt,
+    sealSalt,
+    recoveryCodeHash,
+    wrappingKey,
+    sid,
+    rawToken,
+    tokenHash,
+  } = cryptoBundle;
 
-    // Erase unclaimed server-readable copy permanently and store sealed ciphertext
-    // (keep admin_recipient_enc intact for confirmed single-row admin review)
-    await tx.execute({
-      sql: `UPDATE assignments
-            SET unclaimed_recipient_enc = NULL,
-                unclaimed_recipient_tag = NULL,
-                sealed_recipient_ct = ?,
-                sealed_iv = ?,
-                sealed_tag = ?,
-                seal_salt = ?,
-                auth_salt = ?,
-                recovery_code_hash = ?,
-                claimed_at = ?
-            WHERE id = ?`,
-      args: [
-        sealed.ct,
-        sealed.iv,
-        sealed.tag,
-        sealSalt,
-        authSalt,
-        recoveryCodeHash,
-        now,
-        String(assignRow.id),
-      ],
-    });
+  const sealed = encryptAesGcm(wrappingKey, JSON.stringify({ recipientId }));
+  const now = Date.now();
+  const expiresAt = now + 1000 * 60 * 60 * 24 * 60; // 60 days
+  const assignId = String(row.assign_id);
 
-    const updateRes = await tx.execute({
-      sql: `UPDATE participants
-            SET has_drawn = 1, drawn_at = ?, ticket_confirmed = 0, updated_at = ?
-            WHERE id = ? AND mode = ? AND has_drawn = 0`,
-      args: [now, now, participantId, mode],
-    });
-    if (updateRes.rowsAffected !== 1) {
-      throw new VaultError(
-        'ALREADY_DRAWN',
-        409,
-        'Thành viên này đã bốc thăm rồi. Nếu bạn là người đó, hãy chọn “Xem lại bí mật của tôi” và nhập mã bí mật nhé!'
-      );
-    }
+  // Commit atomically in ONE single round-trip (zero interactive write lock held across network)
+  const batchRes = await withDbWriteLock(ctx, () =>
+    runWithBusyRetry(() =>
+      ctx.client.batch(
+        [
+          {
+            sql: `UPDATE assignments
+                  SET unclaimed_recipient_enc = NULL,
+                      unclaimed_recipient_tag = NULL,
+                      sealed_recipient_ct = ?,
+                      sealed_iv = ?,
+                      sealed_tag = ?,
+                      seal_salt = ?,
+                      auth_salt = ?,
+                      recovery_code_hash = ?,
+                      claimed_at = ?
+                  WHERE id = ?
+                    AND claimed_at IS NULL
+                    AND unclaimed_recipient_enc IS NOT NULL
+                    AND EXISTS (
+                      SELECT 1 FROM event_config
+                      WHERE mode = ? AND status = 'open' AND event_round = ?
+                    )`,
+            args: [
+              sealed.ct,
+              sealed.iv,
+              sealed.tag,
+              sealSalt,
+              authSalt,
+              recoveryCodeHash,
+              now,
+              assignId,
+              mode,
+              eventRound,
+            ],
+          },
+          {
+            sql: `UPDATE participants
+                  SET has_drawn = 1, drawn_at = ?, ticket_confirmed = 0, updated_at = ?
+                  WHERE id = ? AND mode = ? AND has_drawn = 0
+                    AND EXISTS (
+                      SELECT 1 FROM assignments WHERE id = ? AND auth_salt = ?
+                    )`,
+            args: [now, now, participantId, mode, assignId, authSalt],
+          },
+          {
+            sql: `INSERT INTO participant_sessions (id, mode, event_round, participant_id, token_hash, created_at, expires_at)
+                  SELECT ?, ?, ?, ?, ?, ?, ?
+                  WHERE EXISTS (
+                    SELECT 1 FROM assignments WHERE id = ? AND auth_salt = ?
+                  )`,
+            args: [sid, mode, eventRound, participantId, tokenHash, now, expiresAt, assignId, authSalt],
+          },
+        ],
+        'write'
+      )
+    )
+  );
 
-    const expiresAt = now + 1000 * 60 * 60 * 24 * 60; // 60 days
+  if (batchRes[0]?.rowsAffected !== 1 || batchRes[1]?.rowsAffected !== 1) {
+    throw new VaultError(
+      'ALREADY_DRAWN',
+      409,
+      'Thành viên này đã bốc thăm rồi. Nếu bạn là người đó, hãy chọn “Xem lại bí mật của tôi” và nhập mã bí mật nhé!'
+    );
+  }
 
-    await tx.execute({
-      sql: `INSERT INTO participant_sessions (id, mode, event_round, participant_id, token_hash, created_at, expires_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      args: [sid, mode, eventRound, participantId, tokenHash, now, expiresAt],
-    });
+  const sessionCookiePayload: ParticipantSessionCookiePayload = {
+    sid,
+    mode,
+    eventRound,
+    participantId,
+    token: rawToken,
+    wrappingKeyBase64: wrappingKey.toString('base64url'),
+  };
 
-    const sessionCookiePayload: ParticipantSessionCookiePayload = {
-      sid,
-      mode,
-      eventRound,
-      participantId,
-      token: rawToken,
-      wrappingKeyBase64: wrappingKey.toString('base64url'),
-    };
+  const pendingTicketCookiePayload: PendingTicketCookiePayload = {
+    mode,
+    eventRound,
+    participantId,
+    code: recoveryCode,
+  };
 
-    const pendingTicketCookiePayload: PendingTicketCookiePayload = {
-      mode,
-      eventRound,
-      participantId,
-      code: recoveryCode,
-    };
-
-    return {
-      idempotent: false,
-      giver: { ...rowToParticipant(giverRow), hasDrawn: true },
-      recipient: rowToParticipant(recRow),
-      ticketPending: true,
-      recoveryCode,
-      sessionCookiePayload,
-      pendingTicketCookiePayload,
-    };
-  });
+  return {
+    idempotent: false,
+    giver: { ...rowToParticipant(giverRow), hasDrawn: true },
+    recipient: rowToParticipant(recRow),
+    ticketPending: true,
+    recoveryCode,
+    sessionCookiePayload,
+    pendingTicketCookiePayload,
+  };
 }
 
 export async function getRevealedRecipientForSession(
@@ -1134,28 +1161,31 @@ export async function resetEvent(
  * and opens the sandbox with a fresh random derangement.
  */
 export async function resetSandboxFromLive(ctx: DbContext = getDbContext()): Promise<{ eventRound: number }> {
-  return runWriteTx(ctx, async (tx) => {
-    const liveCfgRes = await tx.execute({
-      sql: 'SELECT * FROM event_config WHERE mode = ? LIMIT 1',
-      args: ['live'],
-    });
-    const liveCfg = liveCfgRes.rows[0];
-    if (!liveCfg) {
-      throw new VaultError('INVALID_STATE', 400, 'Chưa có dữ liệu sự kiện chính.');
-    }
+  const [liveCfgRes, sbCfgRes, livePartsRes] = await ctx.client.batch(
+    [
+      { sql: 'SELECT * FROM event_config WHERE mode = ? LIMIT 1', args: ['live'] },
+      { sql: 'SELECT event_round FROM event_config WHERE mode = ? LIMIT 1', args: ['sandbox'] },
+      {
+        sql: 'SELECT full_name, normalized_name, sort_order, character_config_json FROM participants WHERE mode = ? ORDER BY sort_order ASC, created_at ASC',
+        args: ['live'],
+      },
+    ],
+    'read'
+  );
 
-    const sbCfgRes = await tx.execute({
-      sql: 'SELECT event_round FROM event_config WHERE mode = ? LIMIT 1',
-      args: ['sandbox'],
-    });
-    const nextRound = Number(sbCfgRes.rows[0]?.event_round ?? 0) + 1;
-    const now = Date.now();
+  const liveCfg = liveCfgRes.rows[0];
+  if (!liveCfg) {
+    throw new VaultError('INVALID_STATE', 400, 'Chưa có dữ liệu sự kiện chính.');
+  }
 
-    await tx.execute({ sql: 'DELETE FROM assignments WHERE mode = ?', args: ['sandbox'] });
-    await tx.execute({ sql: 'DELETE FROM participant_sessions WHERE mode = ?', args: ['sandbox'] });
-    await tx.execute({ sql: 'DELETE FROM participants WHERE mode = ?', args: ['sandbox'] });
+  const nextRound = Number(sbCfgRes.rows[0]?.event_round ?? 0) + 1;
+  const now = Date.now();
 
-    await tx.execute({
+  const writeStmts: Array<{ sql: string; args: Array<string | number | null> }> = [
+    { sql: 'DELETE FROM assignments WHERE mode = ?', args: ['sandbox'] },
+    { sql: 'DELETE FROM participant_sessions WHERE mode = ?', args: ['sandbox'] },
+    { sql: 'DELETE FROM participants WHERE mode = ?', args: ['sandbox'] },
+    {
       sql: `INSERT INTO event_config (
               mode, status, event_round, site_title, welcome_headline, welcome_subtext,
               event_name, event_date, start_time, end_time, timezone,
@@ -1191,70 +1221,69 @@ export async function resetSandboxFromLive(ctx: DbContext = getDbContext()): Pro
       args: [
         'sandbox',
         nextRound,
-        liveCfg.site_title,
-        liveCfg.welcome_headline,
-        liveCfg.welcome_subtext,
-        liveCfg.event_name,
-        liveCfg.event_date,
-        liveCfg.start_time,
-        liveCfg.end_time,
-        liveCfg.timezone,
-        liveCfg.venue_name,
-        liveCfg.venue_address,
-        liveCfg.maps_url,
-        liveCfg.maps_embed_query,
-        liveCfg.gift_budget_vnd,
-        liveCfg.dress_code,
-        liveCfg.description,
-        liveCfg.notes,
-        liveCfg.music_enabled_default,
-        liveCfg.custom_audio_url,
-        liveCfg.animations_enabled_default,
+        liveCfg.site_title as string,
+        liveCfg.welcome_headline as string,
+        liveCfg.welcome_subtext as string,
+        liveCfg.event_name as string,
+        liveCfg.event_date as string,
+        liveCfg.start_time as string,
+        liveCfg.end_time as string,
+        liveCfg.timezone as string,
+        liveCfg.venue_name as string,
+        liveCfg.venue_address as string,
+        liveCfg.maps_url as string,
+        liveCfg.maps_embed_query as string,
+        Number(liveCfg.gift_budget_vnd),
+        liveCfg.dress_code as string,
+        liveCfg.description as string,
+        liveCfg.notes as string,
+        Number(liveCfg.music_enabled_default),
+        (liveCfg.custom_audio_url as string | null) ?? null,
+        Number(liveCfg.animations_enabled_default),
+        now,
+        now,
+      ],
+    },
+  ];
+
+  const sandboxIds: string[] = [];
+  for (const p of livePartsRes.rows) {
+    const id = crypto.randomUUID();
+    sandboxIds.push(id);
+    writeStmts.push({
+      sql: `INSERT INTO participants (id, mode, full_name, normalized_name, sort_order, character_config_json, has_drawn, ticket_confirmed, created_at, updated_at)
+            VALUES (?, 'sandbox', ?, ?, ?, ?, 0, 0, ?, ?)`,
+      args: [
+        id,
+        String(p.full_name),
+        String(p.normalized_name),
+        Number(p.sort_order),
+        String(p.character_config_json),
         now,
         now,
       ],
     });
+  }
 
-    const livePartsRes = await tx.execute({
-      sql: 'SELECT full_name, normalized_name, sort_order, character_config_json FROM participants WHERE mode = ? ORDER BY sort_order ASC, created_at ASC',
-      args: ['live'],
-    });
-
-    const sandboxIds: string[] = [];
-    for (const p of livePartsRes.rows) {
-      const id = crypto.randomUUID();
-      sandboxIds.push(id);
-      await tx.execute({
-        sql: `INSERT INTO participants (id, mode, full_name, normalized_name, sort_order, character_config_json, has_drawn, ticket_confirmed, created_at, updated_at)
-              VALUES (?, 'sandbox', ?, ?, ?, ?, 0, 0, ?, ?)`,
-        args: [
-          id,
-          p.full_name,
-          p.normalized_name,
-          p.sort_order,
-          p.character_config_json,
-          now,
-          now,
-        ],
+  if (sandboxIds.length >= 2) {
+    const derangement = generateDerangement(sandboxIds);
+    const appKey = getAppEncryptionKey();
+    for (const [giverId, recipientId] of derangement.entries()) {
+      const enc = encryptCompact(appKey, recipientId);
+      const tag = makeUnclaimedTag('sandbox', nextRound, recipientId);
+      writeStmts.push({
+        sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag, admin_recipient_enc)
+              VALUES (?, 'sandbox', ?, ?, ?, ?)`,
+        args: [crypto.randomUUID(), giverId, enc, tag, enc],
       });
     }
+  }
 
-    if (sandboxIds.length >= 2) {
-      const derangement = generateDerangement(sandboxIds);
-      const appKey = getAppEncryptionKey();
-      for (const [giverId, recipientId] of derangement.entries()) {
-        const enc = encryptCompact(appKey, recipientId);
-        const tag = makeUnclaimedTag('sandbox', nextRound, recipientId);
-        await tx.execute({
-          sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag, admin_recipient_enc)
-                VALUES (?, 'sandbox', ?, ?, ?, ?)`,
-          args: [crypto.randomUUID(), giverId, enc, tag, enc],
-        });
-      }
-    }
+  await withDbWriteLock(ctx, () =>
+    runWithBusyRetry(() => ctx.client.batch(writeStmts, 'write'))
+  );
 
-    return { eventRound: nextRound };
-  });
+  return { eventRound: nextRound };
 }
 
 /**

@@ -104,6 +104,22 @@ const globalForInit = globalThis as unknown as {
 };
 
 export async function initializeDatabase(ctx: DbContext = getDbContext()): Promise<void> {
+  const LATEST_MIGRATION_MARKER = 'migration_char_presets_2026_12_v7';
+  try {
+    const fastCheck = await ctx.client.execute({
+      sql: `SELECT
+              (SELECT COUNT(*) FROM event_config WHERE mode IN ('live', 'sandbox')) AS cfg_count,
+              (SELECT COUNT(*) FROM audit_logs WHERE mode = 'live' AND action = ?) AS mig_count`,
+      args: [LATEST_MIGRATION_MARKER],
+    });
+    const row = fastCheck.rows[0];
+    if (row && Number(row.cfg_count) >= 2 && Number(row.mig_count) >= 1) {
+      return;
+    }
+  } catch {
+    // Tables not yet initialized — fall through to full setup
+  }
+
   try {
     await ctx.client.execute('PRAGMA foreign_keys = ON');
     await ctx.client.execute('PRAGMA journal_mode = WAL');
