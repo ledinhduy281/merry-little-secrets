@@ -1,0 +1,145 @@
+import { z } from 'zod';
+import type {
+  Accessory,
+  BackdropTint,
+  CharacterConfig,
+  HairColor,
+  HairStyle,
+  HatStyle,
+  IdleMotion,
+  OutfitColor,
+  OutfitStyle,
+  Posture,
+  SkinTone,
+} from './types';
+
+export const SKIN_TONES: SkinTone[] = ['ivory', 'warmBeige', 'honey', 'caramel', 'espresso'];
+export const HAIR_STYLES: HairStyle[] = [
+  'shortCrop',
+  'manBun',
+  'longMale',
+  'wavyBob',
+  'highBun',
+  'sidePart',
+  'curlyCloud',
+  'longStraight',
+  'pixie',
+  'texturedQuiff',
+  'lowPonytail',
+  'braidedTwin',
+  'shoulderSweep',
+  'buzzFade',
+];
+export const HAIR_COLORS: HairColor[] = [
+  'jetBlack',
+  'espressoBrown',
+  'chestnut',
+  'caramelBlonde',
+  'bleachedBlonde',
+  'auburn',
+  'ashBrown',
+  'silverMist',
+];
+export const OUTFIT_STYLES: OutfitStyle[] = [
+  'cableKnit',
+  'peacoat',
+  'turtleneckVest',
+  'cardigan',
+  'scarfWrap',
+  'pufferVest',
+  'hoodieCoat',
+  'hoodie',
+  'denimJacket',
+  'winterCoat',
+  'shawl',
+  'fairIsle',
+  'collaredSweater',
+];
+export const OUTFIT_COLORS: OutfitColor[] = [
+  'forestGreen',
+  'burgundy',
+  'warmIvory',
+  'champagneGold',
+  'dustyRose',
+  'softPink',
+  'sunnyYellow',
+  'denimBlue',
+  'skyBlue',
+  'warmBrown',
+  'slatePine',
+  'oatmeal',
+];
+export const POSTURES: Posture[] = ['relaxed', 'cheerful', 'cozyLean', 'presenting'];
+export const HAT_STYLES: HatStyle[] = [
+  'none',
+  'santaHat',
+  'ribbedBeanie',
+  'beret',
+  'antlerBand',
+  'earmuffs',
+  'gradCapBlue',
+  'backwardCap',
+];
+export const ACCESSORIES: Accessory[] = [
+  'none',
+  'cocoaMug',
+  'giftBox',
+  'openBook',
+  'headphones',
+  'orangeHeadphones',
+  'candyCane',
+  'pineBranch',
+  'lantern',
+  'threeCats',
+  'fishingRod',
+  'germanFlag',
+  'badmintonRacket',
+  'matchaLatte',
+  'paintPalette',
+  'chineseCalligraphy',
+  'microphone',
+  'carryBackpack',
+  'chageeTea',
+  'bingsuBowl',
+  'gundamModel',
+  'gameController',
+];
+export const IDLE_MOTIONS: IdleMotion[] = [
+  'wave',
+  'sip-cocoa',
+  'hug-gift',
+  'scarf-sway',
+  'head-tilt',
+  'hat-tip',
+];
+export const ENTRANCE_MOTIONS: CharacterConfig['entranceMotion'][] = [
+  'wave-in',
+  'gentle-hop',
+  'cozy-peek',
+  'gift-flourish',
+];
+export const BACKDROP_TINTS: BackdropTint[] = ['cream', 'sage', 'rose', 'gold', 'cocoa', 'pine'];
+
+export const CharacterConfigSchema = z.object({
+  skinTone: z.enum(SKIN_TONES as [SkinTone, ...SkinTone[]]),
+  hairStyle: z.enum(HAIR_STYLES as [HairStyle, ...HairStyle[]]),
+  hairColor: z.enum(HAIR_COLORS as [HairColor, ...HairColor[]]),
+  outfitStyle: z.enum(OUTFIT_STYLES as [OutfitStyle, ...OutfitStyle[]]),
+  outfitPrimary: z.enum(OUTFIT_COLORS as [OutfitColor, ...OutfitColor[]]),
+  outfitAccent: z.enum(OUTFIT_COLORS as [OutfitColor, ...OutfitColor[]]),
+  posture: z.enum(POSTURES as [Posture, ...Posture[]]),
+  hat: z.enum(HAT_STYLES as [HatStyle, ...HatStyle[]]),
+  accessory: z.enum(ACCESSORIES as [Accessory, ...Accessory[]]),
+  idleMotion: z.enum(IDLE_MOTIONS as [IdleMotion, ...IdleMotion[]]),
+  entranceMotion: z.enum(
+    ENTRANCE_MOTIONS as [CharacterConfig['entranceMotion'], ...CharacterConfig['entranceMotion'][]]
+  ),
+  backdropTint: z.enum(BACKDROP_TINTS as [BackdropTint, ...BackdropTint[]]),
+  genderStyle: z.enum(['masculine', 'feminine', 'neutral']).optional(),
+  bodyBuild: z.enum(['regular', 'muscular']).optional(),
+  expression: z.enum(['smile', 'bigLaugh']).optional(),
+  hasGlasses: z.boolean().optional(),
+  hasEarring: z.boolean().optional(),
+  hasFreckles: z.boolean().optional(),
+  scarfVisible: z.boolean().optional(),
+});

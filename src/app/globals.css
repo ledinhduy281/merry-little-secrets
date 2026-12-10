@@ -1,0 +1,332 @@
+@import "tailwindcss";
+
+:root {
+  --mls-ivory: #FAF6EF;
+  --mls-ivory-deep: #F3ECE0;
+  --mls-green: #234D3C;
+  --mls-green-soft: #31644F;
+  --mls-burgundy: #9E3545;
+  --mls-burgundy-soft: #B5495A;
+  --mls-gold: #C7A66B;
+  --mls-gold-bright: #E2C78E;
+  --mls-rose: #E8C7C8;
+  --mls-brown: #6B5144;
+  --mls-ink: #2B2420;
+  --mls-paper-shadow: 0 22px 60px -24px rgba(107, 81, 68, 0.24), 0 4px 16px -4px rgba(107, 81, 68, 0.08);
+}
+
+@theme inline {
+  --font-sans: var(--font-sans), "Be Vietnam Pro", system-ui, sans-serif;
+  --font-serif: var(--font-serif), "Playfair Display", Georgia, serif;
+  --font-cursive: var(--font-cursive), "Dancing Script", cursive;
+}
+
+body {
+  font-family: var(--font-sans), "Be Vietnam Pro", system-ui, sans-serif;
+  background-color: var(--mls-ivory);
+  color: var(--mls-ink);
+  overflow-x: hidden;
+}
+
+.font-editorial {
+  font-family: var(--font-serif), "Playfair Display", Georgia, serif;
+}
+
+.font-handwritten {
+  font-family: var(--font-cursive), "Dancing Script", cursive;
+}
+
+/* Subtle organic paper grain texture */
+.paper-grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+.card-paper {
+  background: linear-gradient(180deg, rgba(255, 253, 249, 0.96) 0%, rgba(250, 246, 239, 0.96) 100%);
+  border: 1px solid rgba(199, 166, 107, 0.34);
+  box-shadow: var(--mls-paper-shadow);
+}
+
+.safe-pb {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+
+.safe-pt {
+  padding-top: max(1rem, env(safe-area-inset-top));
+}
+
+/* ==============================
+   Ambient & Character Keyframes
+   ============================== */
+@keyframes mls-snow-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 24px), 110vh, 0) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+@keyframes mls-twinkle {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes mls-pine-sway {
+  0%, 100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+@keyframes mls-float-mote {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(8px, -16px, 0) scale(1.25);
+    opacity: 0.85;
+  }
+}
+
+/* Character Part-Level Animations */
+@keyframes mls-char-breathe {
+  0%, 100% {
+    transform: translateY(0px) scaleY(1);
+  }
+  50% {
+    transform: translateY(-2.2px) scaleY(1.012);
+  }
+}
+
+@keyframes mls-char-blink {
+  0%, 44%, 48%, 92%, 96%, 100% {
+    transform: scaleY(1);
+  }
+  46%, 94% {
+    transform: scaleY(0.12);
+  }
+}
+
+@keyframes mls-char-wave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-14deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+  75% {
+    transform: rotate(-11deg);
+  }
+}
+
+@keyframes mls-char-head-tilt {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-3.5deg);
+  }
+}
+
+@keyframes mls-char-hat-tip {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  45% {
+    transform: rotate(5deg) translateY(-2px);
+  }
+  70% {
+    transform: rotate(-2deg) translateY(0px);
+  }
+}
+
+@keyframes mls-char-scarf-sway {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes mls-char-cocoa-steam {
+  0% {
+    transform: translateY(2px) scaleX(0.95);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translateY(-13px) scaleX(1.12);
+    opacity: 0;
+  }
+}
+
+@keyframes mls-char-sip {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-6deg);
+  }
+}
+
+@keyframes mls-char-hug {
+  0%, 100% {
+    transform: scale(1) translateY(0px);
+  }
+  50% {
+    transform: scale(1.03) translateY(-2.5px);
+  }
+}
+
+/* Entrance animations */
+@keyframes mls-enter-hop {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.92);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-5px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mls-enter-peek {
+  0% {
+    opacity: 0;
+    transform: translateX(-14px) rotate(-3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+/* Gift box idle wiggle */
+@keyframes mls-gift-idle {
+  0%, 82%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  86% {
+    transform: rotate(-2.5deg) scale(1.02);
+  }
+  91% {
+    transform: rotate(2.5deg) scale(1.02);
+  }
+  96% {
+    transform: rotate(-1.2deg) scale(1.01);
+  }
+}
+
+/* Opt-in motion only when animations are enabled and reduced-motion is NOT requested */
+@media (prefers-reduced-motion: no-preference) {
+  .mls-animate .mls-snow {
+    animation: mls-snow-fall var(--snow-dur, 12s) linear infinite;
+    animation-delay: var(--snow-delay, 0s);
+  }
+  .mls-animate .mls-twinkle {
+    animation: mls-twinkle var(--twinkle-dur, 3.2s) ease-in-out infinite;
+    animation-delay: var(--twinkle-delay, 0s);
+  }
+  .mls-animate .mls-pine-sway {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: mls-pine-sway 5.5s ease-in-out infinite;
+  }
+  .mls-animate .mls-float-mote {
+    animation: mls-float-mote var(--mote-dur, 6s) ease-in-out infinite;
+    animation-delay: var(--mote-delay, 0s);
+  }
+  .mls-animate .mls-char-breathe {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: mls-char-breathe 3.8s ease-in-out infinite;
+    animation-delay: var(--char-delay, 0s);
+  }
+  .mls-animate .mls-char-blink {
+    transform-box: fill-box;
+    transform-origin: center center;
+    animation: mls-char-blink 5.2s ease-in-out infinite;
+    animation-delay: var(--char-delay, 0s);
+  }
+  .mls-animate .mls-char-wave {
+    transform-box: fill-box;
+    transform-origin: 18% 82%;
+    animation: mls-char-wave 2.6s ease-in-out infinite;
+    animation-delay: var(--char-delay, 0s);
+  }
+  .mls-animate .mls-char-head-tilt {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: mls-char-head-tilt 4.4s ease-in-out infinite;
+    animation-delay: var(--char-delay, 0s);
+  }
+  .mls-animate .mls-char-hat-tip {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: mls-char-hat-tip 3.8s ease-in-out infinite;
+    animation-delay: var(--char-delay, 0s);
+  }
+  .mls-animate .mls-char-scarf-sway {
+    transform-box: fill-box;
+    transform-origin: top center;
+    animation: mls-char-scarf-sway 3.6s ease-in-out infinite;
+    animation-delay: var(--char-delay, 0s);
+  }
+  .mls-animate .mls-char-steam {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: mls-char-cocoa-steam 2.8s ease-out infinite;
+    animation-delay: var(--char-delay, 0s);
+  }
+  .mls-animate .mls-char-sip {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: mls-char-sip 3.8s ease-in-out infinite;
+    animation-delay: var(--char-delay, 0s);
+  }
+  .mls-animate .mls-char-hug {
+    transform-box: fill-box;
+    transform-origin: center center;
+    animation: mls-char-hug 3.2s ease-in-out infinite;
+    animation-delay: var(--char-delay, 0s);
+  }
+  .mls-animate .mls-enter-hop {
+    animation: mls-enter-hop 0.62s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .mls-animate .mls-enter-peek {
+    animation: mls-enter-peek 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .mls-animate .mls-gift-idle {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: mls-gift-idle 4.2s ease-in-out infinite;
+  }
+}

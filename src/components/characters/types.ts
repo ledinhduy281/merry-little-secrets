@@ -1,0 +1,120 @@
+export type SkinTone = 'ivory' | 'warmBeige' | 'honey' | 'caramel' | 'espresso';
+
+export type HairStyle =
+  | 'shortCrop'
+  | 'manBun'
+  | 'longMale'
+  | 'wavyBob'
+  | 'highBun'
+  | 'sidePart'
+  | 'curlyCloud'
+  | 'longStraight'
+  | 'pixie'
+  | 'texturedQuiff'
+  | 'lowPonytail'
+  | 'braidedTwin'
+  | 'shoulderSweep'
+  | 'buzzFade';
+
+export type HairColor =
+  | 'jetBlack'
+  | 'espressoBrown'
+  | 'chestnut'
+  | 'caramelBlonde'
+  | 'bleachedBlonde'
+  | 'auburn'
+  | 'ashBrown'
+  | 'silverMist';
+
+export type OutfitStyle =
+  | 'cableKnit'
+  | 'peacoat'
+  | 'turtleneckVest'
+  | 'cardigan'
+  | 'scarfWrap'
+  | 'pufferVest'
+  | 'hoodieCoat'
+  | 'hoodie'
+  | 'denimJacket'
+  | 'winterCoat'
+  | 'shawl'
+  | 'fairIsle'
+  | 'collaredSweater';
+
+export type OutfitColor =
+  | 'forestGreen'
+  | 'burgundy'
+  | 'warmIvory'
+  | 'champagneGold'
+  | 'dustyRose'
+  | 'softPink'
+  | 'sunnyYellow'
+  | 'denimBlue'
+  | 'skyBlue'
+  | 'warmBrown'
+  | 'slatePine'
+  | 'oatmeal';
+
+export type Posture = 'relaxed' | 'cheerful' | 'cozyLean' | 'presenting';
+
+export type HatStyle =
+  | 'none'
+  | 'santaHat'
+  | 'ribbedBeanie'
+  | 'beret'
+  | 'antlerBand'
+  | 'earmuffs'
+  | 'gradCapBlue'
+  | 'backwardCap';
+
+export type Accessory =
+  | 'none'
+  | 'cocoaMug'
+  | 'giftBox'
+  | 'openBook'
+  | 'headphones'
+  | 'orangeHeadphones'
+  | 'candyCane'
+  | 'pineBranch'
+  | 'lantern'
+  | 'threeCats'
+  | 'fishingRod'
+  | 'germanFlag'
+  | 'badmintonRacket'
+  | 'matchaLatte'
+  | 'paintPalette'
+  | 'chineseCalligraphy'
+  | 'microphone'
+  | 'carryBackpack'
+  | 'chageeTea'
+  | 'bingsuBowl'
+  | 'gundamModel'
+  | 'gameController';
+
+export type IdleMotion = 'wave' | 'sip-cocoa' | 'hug-gift' | 'scarf-sway' | 'head-tilt' | 'hat-tip';
+
+export type EntranceMotion = 'wave-in' | 'gentle-hop' | 'cozy-peek' | 'gift-flourish';
+
+export type BackdropTint = 'cream' | 'sage' | 'rose' | 'gold' | 'cocoa' | 'pine';
+
+export interface CharacterConfig {
+  skinTone: SkinTone;
+  hairStyle: HairStyle;
+  hairColor: HairColor;
+  outfitStyle: OutfitStyle;
+  outfitPrimary: OutfitColor;
+  outfitAccent: OutfitColor;
+  posture: Posture;
+  hat: HatStyle;
+  accessory: Accessory;
+  idleMotion: IdleMotion;
+  entranceMotion: EntranceMotion;
+  backdropTint: BackdropTint;
+  genderStyle?: 'masculine' | 'feminine' | 'neutral';
+  bodyBuild?: 'regular' | 'muscular';
+  expression?: 'smile' | 'bigLaugh';
+  hasGlasses?: boolean;
+  hasEarring?: boolean;
+  hasFreckles?: boolean;
+  scarfVisible?: boolean;
+}

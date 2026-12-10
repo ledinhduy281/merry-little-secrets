@@ -1,0 +1,248 @@
+'use client';
+
+/**
+ * Self-contained Web Audio synthesizer for Merry Little Secrets.
+ * Generates a gentle felt-piano & music-box winter chord progression + festive reveal SFX,
+ * with optional customAudioUrl fallback via HTMLAudioElement.
+ */
+
+class ChristmasAudioEngine {
+  private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
+  private musicGain: GainNode | null = null;
+  private loopTimer: number | null = null;
+  private customAudio: HTMLAudioElement | null = null;
+  private customAudioUrl: string | null = null;
+
+  private isPlaying = false;
+  private isMuted = false;
+  private volume = 0.45;
+  private step = 0;
+
+  private ensureContext(): AudioContext | null {
+    if (typeof window === 'undefined') return null;
+    if (!this.ctx) {
+      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Ctx) return null;
+      this.ctx = new Ctx();
+      this.masterGain = this.ctx.createGain();
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.connect(this.masterGain);
+      this.masterGain.connect(this.ctx.destination);
+      this.applyVolume();
+    }
+    if (this.ctx.state === 'suspended') {
+      void this.ctx.resume().catch(() => undefined);
+    }
+    return this.ctx;
+  }
+
+  private applyVolume(): void {
+    const effective = this.isMuted ? 0 : this.volume;
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(effective, this.ctx.currentTime, 0.04);
+    }
+    if (this.customAudio) {
+      this.customAudio.muted = this.isMuted;
+      this.customAudio.volume = Math.max(0, Math.min(1, this.volume));
+    }
+  }
+
+  public setCustomAudioUrl(url: string | null): void {
+    const clean = url?.trim() || null;
+    if (clean === this.customAudioUrl) return;
+    this.customAudioUrl = clean;
+    if (this.customAudio) {
+      this.customAudio.pause();
+      this.customAudio = null;
+    }
+    if (clean && typeof window !== 'undefined') {
+      const audio = new Audio(clean);
+      audio.loop = true;
+      audio.preload = 'none';
+      audio.muted = this.isMuted;
+      audio.volume = this.volume;
+      this.customAudio = audio;
+      if (this.isPlaying) {
+        void audio.play().catch(() => undefined);
+      }
+    }
+  }
+
+  public setVolume(v: number): void {
+    this.volume = Math.max(0, Math.min(1, v));
+    this.applyVolume();
+  }
+
+  public setMuted(muted: boolean): void {
+    this.isMuted = muted;
+    this.applyVolume();
+  }
+
+  public getState() {
+    return {
+      isPlaying: this.isPlaying,
+      isMuted: this.isMuted,
+      volume: this.volume,
+    };
+  }
+
+  public startMusic(): boolean {
+    if (this.isPlaying) return true;
+
+    if (this.customAudio) {
+      this.isPlaying = true;
+      this.applyVolume();
+      void this.customAudio.play().catch(() => {
+        this.isPlaying = false;
+      });
+      return true;
+    }
+
+    const ctx = this.ensureContext();
+    if (!ctx) return false;
+
+    this.isPlaying = true;
+    this.step = 0;
+
+    // Warm winter waltz notes in F major (Hz): gentle felt-piano arpeggio + music box melody
+    const progression: Array<{ bass: number; arp: number[]; melody?: number }> = [
+      { bass: 174.61, arp: [261.63, 329.63, 349.23], melody: 523.25 }, // Fmaj7
+      { bass: 174.61, arp: [261.63, 349.23, 440.0], melody: 587.33 },
+      { bass: 146.83, arp: [220.0, 261.63, 349.23], melody: 659.25 }, // Dm7
+      { bass: 146.83, arp: [220.0, 293.66, 349.23], melody: 523.25 },
+      { bass: 116.54, arp: [233.08, 293.66, 349.23], melody: 440.0 }, // Bbmaj7
+      { bass: 116.54, arp: [233.08, 293.66, 440.0], melody: 466.16 },
+      { bass: 130.81, arp: [261.63, 329.63, 392.0], melody: 523.25 }, // C7/C6
+      { bass: 130.81, arp: [233.08, 261.63, 329.63], melody: 392.0 },
+    ];
+
+    const playBar = () => {
+      if (!this.isPlaying || !this.ctx || !this.musicGain) return;
+      const bar = progression[this.step % progression.length];
+      const now = this.ctx.currentTime + 0.03;
+
+      // Soft felt-piano bass
+      this.playWarmNote(bar.bass, now, 1.45, 0.08, 'sine');
+      // Arpeggio notes
+      bar.arp.forEach((freq, idx) => {
+        this.playWarmNote(freq, now + idx * 0.28, 0.9, 0.045, 'triangle');
+      });
+      // Delicate music-box sparkle
+      if (bar.melody) {
+        this.playWarmNote(bar.melody, now + 0.14, 1.15, 0.035, 'sine');
+      }
+
+      this.step += 1;
+    };
+
+    playBar();
+    this.loopTimer = window.setInterval(playBar, 1650);
+    return true;
+  }
+
+  public stopMusic(): void {
+    this.isPlaying = false;
+    if (this.loopTimer !== null) {
+      window.clearInterval(this.loopTimer);
+      this.loopTimer = null;
+    }
+    if (this.customAudio) {
+      this.customAudio.pause();
+    }
+  }
+
+  private playWarmNote(
+    freq: number,
+    startTime: number,
+    duration: number,
+    peakGain: number,
+    type: OscillatorType
+  ): void {
+    if (!this.ctx || !this.musicGain) return;
+    const osc = this.ctx.createOscillator();
+    const filter = this.ctx.createBiquadFilter();
+    const gain = this.ctx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1400, startTime);
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.035);
+    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.musicGain);
+
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.05);
+  }
+
+  public playSoftClick(): void {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(780, now + 0.05);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.05, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  public playGiftShake(): void {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
+    [330, 392, 493.88].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * 0.09);
+      gain.gain.setValueAtTime(0.0001, now + i * 0.09);
+      gain.gain.linearRampToValueAtTime(0.06, now + i * 0.09 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.09 + 0.16);
+      osc.connect(gain);
+      gain.connect(this.masterGain!);
+      osc.start(now + i * 0.09);
+      osc.stop(now + i * 0.09 + 0.18);
+    });
+  }
+
+  public playRevealChime(): void {
+    if (this.isMuted) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+    const now = ctx.currentTime;
+    // Sparkling Fmaj9 bell arpeggio
+    const notes = [523.25, 659.25, 783.99, 880.0, 1046.5, 1318.5];
+    notes.forEach((freq, idx) => {
+      const t = now + idx * 0.085;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(0.08, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.35);
+      osc.connect(gain);
+      gain.connect(this.masterGain!);
+      osc.start(t);
+      osc.stop(t + 1.4);
+    });
+  }
+}
+
+export const audioEngine = new ChristmasAudioEngine();

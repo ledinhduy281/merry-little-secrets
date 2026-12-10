@@ -1,0 +1,149 @@
+import type {
+  Accessory,
+  BackdropTint,
+  HairColor,
+  HairStyle,
+  HatStyle,
+  IdleMotion,
+  OutfitColor,
+  OutfitStyle,
+  Posture,
+  SkinTone,
+} from './types';
+
+export const SKIN_OPTIONS: Array<{ value: SkinTone; label: string }> = [
+  { value: 'ivory', label: 'Trắng sáng' },
+  { value: 'warmBeige', label: 'Be ấm' },
+  { value: 'honey', label: 'Mật ong' },
+  { value: 'caramel', label: 'Caramel' },
+  { value: 'espresso', label: 'Nâu trầm' },
+];
+
+export const GENDER_STYLE_OPTIONS: Array<{
+  value: 'masculine' | 'feminine' | 'neutral';
+  label: string;
+}> = [
+  { value: 'masculine', label: 'Nam' },
+  { value: 'feminine', label: 'Nữ' },
+  { value: 'neutral', label: 'Trung tính' },
+];
+
+export const HAIR_STYLE_OPTIONS: Array<{ value: HairStyle; label: string }> = [
+  { value: 'shortCrop', label: 'Tóc ngắn gọn' },
+  { value: 'manBun', label: 'Tóc búi nam (man-bun)' },
+  { value: 'longMale', label: 'Tóc dài nam (layer)' },
+  { value: 'texturedQuiff', label: 'Vuốt nhẹ tự nhiên' },
+  { value: 'sidePart', label: 'Rẽ ngôi' },
+  { value: 'curlyCloud', label: 'Xoăn bồng bềnh' },
+  { value: 'wavyBob', label: 'Bob gợn sóng' },
+  { value: 'longStraight', label: 'Dài suôn mượt' },
+  { value: 'shoulderSweep', label: 'Ngang vai ôm nhẹ' },
+  { value: 'highBun', label: 'Búi cao' },
+  { value: 'lowPonytail', label: 'Buộc thấp' },
+  { value: 'braidedTwin', label: 'Tết hai bên' },
+  { value: 'pixie', label: 'Pixie cá tính' },
+  { value: 'buzzFade', label: 'Đầu đinh' },
+];
+
+export const HAIR_COLOR_OPTIONS: Array<{ value: HairColor; label: string }> = [
+  { value: 'jetBlack', label: 'Đen tuyền' },
+  { value: 'espressoBrown', label: 'Nâu trầm' },
+  { value: 'chestnut', label: 'Nâu hạt dẻ' },
+  { value: 'auburn', label: 'Nâu đỏ ấm' },
+  { value: 'caramelBlonde', label: 'Vàng caramel' },
+  { value: 'bleachedBlonde', label: 'Vàng tẩy nổi bật' },
+  { value: 'ashBrown', label: 'Nâu khói' },
+  { value: 'silverMist', label: 'Bạc sương' },
+];
+
+export const OUTFIT_STYLE_OPTIONS: Array<{ value: OutfitStyle; label: string }> = [
+  { value: 'cableKnit', label: 'Len vặn thừng' },
+  { value: 'peacoat', label: 'Áo khoác dạ' },
+  { value: 'winterCoat', label: 'Áo khoác lạnh mùa đông' },
+  { value: 'denimJacket', label: 'Áo khoác jean' },
+  { value: 'hoodie', label: 'Áo hoodie' },
+  { value: 'turtleneckVest', label: 'Áo cổ lọ + gile' },
+  { value: 'cardigan', label: 'Áo cardigan' },
+  { value: 'scarfWrap', label: 'Áo len choàng khăn' },
+  { value: 'pufferVest', label: 'Áo phao gile' },
+  { value: 'hoodieCoat', label: 'Áo mũ trùm ấm' },
+  { value: 'shawl', label: 'Áo choàng vai' },
+  { value: 'fairIsle', label: 'Áo len họa tiết Noel' },
+  { value: 'collaredSweater', label: 'Áo len cổ sơ mi' },
+];
+
+export const COLOR_OPTIONS: Array<{ value: OutfitColor; label: string }> = [
+  { value: 'forestGreen', label: 'Xanh thông (#234D3C)' },
+  { value: 'burgundy', label: 'Đỏ rượu (#9E3545)' },
+  { value: 'warmIvory', label: 'Kem ngà (#EFE7DA)' },
+  { value: 'champagneGold', label: 'Vàng champagne (#C7A66B)' },
+  { value: 'dustyRose', label: 'Hồng phấn (#DFB0B2)' },
+  { value: 'softPink', label: 'Hồng ngọt (#EEA7B8)' },
+  { value: 'sunnyYellow', label: 'Vàng ấm (#E6B83A)' },
+  { value: 'denimBlue', label: 'Xanh jean (#3D6794)' },
+  { value: 'skyBlue', label: 'Xanh dương (#5E8FB8)' },
+  { value: 'warmBrown', label: 'Nâu ấm (#6B5144)' },
+  { value: 'slatePine', label: 'Xanh xám thông' },
+  { value: 'oatmeal', label: 'Yến mạch' },
+];
+
+export const HAT_OPTIONS: Array<{ value: HatStyle; label: string }> = [
+  { value: 'none', label: 'Không đội mũ' },
+  { value: 'gradCapBlue', label: 'Mũ tốt nghiệp xanh dương' },
+  { value: 'backwardCap', label: 'Nón lưỡi trai đội ngược' },
+  { value: 'santaHat', label: 'Mũ ông già Noel' },
+  { value: 'ribbedBeanie', label: 'Mũ len quả bông' },
+  { value: 'beret', label: 'Mũ nồi' },
+  { value: 'antlerBand', label: 'Băng đô tuần lộc' },
+  { value: 'earmuffs', label: 'Chụp tai mùa đông' },
+];
+
+export const ACCESSORY_OPTIONS: Array<{ value: Accessory; label: string }> = [
+  { value: 'none', label: 'Không phụ kiện' },
+  { value: 'threeCats', label: '3 chú mèo dễ thương' },
+  { value: 'orangeHeadphones', label: 'Tai nghe màu cam' },
+  { value: 'fishingRod', label: 'Cần câu cá' },
+  { value: 'germanFlag', label: 'Cờ Đức' },
+  { value: 'badmintonRacket', label: 'Vợt cầu lông' },
+  { value: 'matchaLatte', label: 'Ly Matcha Latte' },
+  { value: 'paintPalette', label: 'Bảng màu & cọ vẽ tranh' },
+  { value: 'microphone', label: 'Cầm micro' },
+  { value: 'chineseCalligraphy', label: 'Viết thư pháp tiếng Trung' },
+  { value: 'carryBackpack', label: 'Xách ba lô như vali' },
+  { value: 'chageeTea', label: 'Ly trà sữa Chagee' },
+  { value: 'gameController', label: 'Tay cầm chơi game' },
+  { value: 'bingsuBowl', label: 'Tô Bingsu dâu kem' },
+  { value: 'gundamModel', label: 'Mô hình Gundam dưới chân' },
+  { value: 'cocoaMug', label: 'Ly cacao nóng bốc khói' },
+  { value: 'giftBox', label: 'Ôm hộp quà Giáng sinh' },
+  { value: 'openBook', label: 'Cuốn sách mở' },
+  { value: 'headphones', label: 'Tai nghe ấm áp' },
+  { value: 'candyCane', label: 'Kẹo gậy Giáng sinh' },
+  { value: 'pineBranch', label: 'Cành thông nhỏ' },
+  { value: 'lantern', label: 'Đèn lồng ấm áp' },
+];
+
+export const IDLE_MOTION_OPTIONS: Array<{ value: IdleMotion; label: string }> = [
+  { value: 'wave', label: 'Vẫy tay chào' },
+  { value: 'sip-cocoa', label: 'Nhâm nhi ly nóng' },
+  { value: 'hug-gift', label: 'Ôm nhẹ hộp quà' },
+  { value: 'scarf-sway', label: 'Khăn quàng đung đưa' },
+  { value: 'head-tilt', label: 'Nghiêng đầu thân thiện' },
+  { value: 'hat-tip', label: 'Nhún mũ vui vẻ' },
+];
+
+export const POSTURE_OPTIONS: Array<{ value: Posture; label: string }> = [
+  { value: 'relaxed', label: 'Thoải mái' },
+  { value: 'cheerful', label: 'Vui tươi' },
+  { value: 'cozyLean', label: 'Nghiêng ấm áp' },
+  { value: 'presenting', label: 'Đưa quà nhẹ' },
+];
+
+export const BACKDROP_OPTIONS: Array<{ value: BackdropTint; label: string }> = [
+  { value: 'cream', label: 'Kem ấm' },
+  { value: 'sage', label: 'Xanh lá dịu' },
+  { value: 'rose', label: 'Hồng phấn' },
+  { value: 'gold', label: 'Vàng nhạt' },
+  { value: 'cocoa', label: 'Nâu cacao' },
+  { value: 'pine', label: 'Xanh thông nhạt' },
+];

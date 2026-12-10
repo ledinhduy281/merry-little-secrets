@@ -1,0 +1,346 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createDbContext, type DbContext } from '@/db';
+import { initializeDatabase } from '@/db/init';
+import { normalizeVietnamese } from '@/lib/vietnamese';
+import { DEFAULT_CHARACTER_PRESETS } from '@/components/characters/presets';
+import { CharacterConfigSchema } from '@/components/characters/schema';
+import { SEED_PARTICIPANT_NAMES, getSeedCharacterPreset } from '@/db/seed-data';
+import { decryptAesGcm, deriveScryptKey } from '@/server/crypto';
+import {
+  addLatecomerWithZeroLeak,
+  changeRecoveryCode,
+  claimDraw,
+  confirmTicket,
+  getRevealedRecipientForSession,
+  openEventAndGenerateDerangement,
+  recoverWithCode,
+  removeParticipantBlindly,
+  VaultError,
+} from '@/server/vault/assignments-vault';
+
+describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
+  let tmpDir: string;
+  let ctx: DbContext;
+
+  beforeEach(async () => {
+    process.env.APP_ENCRYPTION_KEY = crypto.randomBytes(32).toString('hex');
+    process.env.COOKIE_SIGNING_SECRET = crypto.randomBytes(32).toString('hex');
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mls-test-'));
+    ctx = createDbContext(`file:${path.join(tmpDir, 'test.db')}`);
+    await initializeDatabase(ctx);
+  });
+
+  afterEach(() => {
+    ctx.client.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  it('seeds 22 Vietnamese participants in live Draft mode and open Sandbox mode with uniform fair skin', async () => {
+    const liveParts = await ctx.client.execute({
+      sql: 'SELECT full_name FROM participants WHERE mode = ? ORDER BY sort_order ASC',
+      args: ['live'],
+    });
+    const names = liveParts.rows.map((r) => String(r.full_name));
+    expect(names.length).toBe(22);
+    expect(names[0]).toBe('Thành Đạt');
+    expect(names[9]).toBe('Đình Duy');
+    expect(names[10]).toBe('Bình Minh');
+    expect(names[21]).toBe('Trường Vũ');
+    expect(names).not.toContain('Minh Hải');
+    expect(names).not.toContain('Văn Minh');
+    expect(SEED_PARTICIPANT_NAMES.length).toBe(22);
+    expect(DEFAULT_CHARACTER_PRESETS.length).toBe(22);
+    for (const preset of DEFAULT_CHARACTER_PRESETS) {
+      expect(preset.skinTone).toBe('ivory');
+      expect(CharacterConfigSchema.safeParse(preset).success).toBe(true);
+    }
+    expect(DEFAULT_CHARACTER_PRESETS[1].genderStyle).toBe('masculine');
+    expect(DEFAULT_CHARACTER_PRESETS[1].hairStyle).toBe('manBun');
+    expect(DEFAULT_CHARACTER_PRESETS[4].accessory).toBe('gameController');
+    expect(DEFAULT_CHARACTER_PRESETS[5].accessory).toBe('bingsuBowl');
+    expect(DEFAULT_CHARACTER_PRESETS[7].accessory).toBe('gundamModel');
+    expect(DEFAULT_CHARACTER_PRESETS[10].outfitStyle).toBe('collaredSweater');
+    expect(DEFAULT_CHARACTER_PRESETS[14].hat).toBe('backwardCap');
+    expect(DEFAULT_CHARACTER_PRESETS[17].outfitPrimary).toBe('oatmeal');
+    expect(DEFAULT_CHARACTER_PRESETS[19].accessory).toBe('microphone');
+    expect(DEFAULT_CHARACTER_PRESETS[21].accessory).toBe('chageeTea');
+
+    const cfg = await ctx.client.execute({
+      sql: 'SELECT status, event_name, gift_budget_vnd FROM event_config WHERE mode = ?',
+      args: ['live'],
+    });
+    expect(String(cfg.rows[0].status)).toBe('draft');
+    expect(String(cfg.rows[0].event_name)).toBe('Tiệc Giáng Sinh ETE');
+    expect(Number(cfg.rows[0].gift_budget_vnd)).toBe(150000);
+  });
+
+  it('enforces atomic single-winner under concurrent claims and idempotency for active session', async () => {
+    await openEventAndGenerateDerangement('live', ctx);
+
+    const pRes = await ctx.client.execute({
+      sql: 'SELECT id FROM participants WHERE mode = ? ORDER BY sort_order ASC',
+      args: ['live'],
+    });
+    const targetId = String(pRes.rows[0].id);
+
+    // Simulate 8 concurrent browsers claiming the same participant simultaneously
+    const results = await Promise.allSettled(
+      Array.from({ length: 8 }, () =>
+        claimDraw(
+          {
+            mode: 'live',
+            participantId: targetId,
+            existingSession: null,
+            existingPendingTicket: null,
+          },
+          ctx
+        )
+      )
+    );
+
+    const fulfilled = results.filter((r) => r.status === 'fulfilled');
+    const rejected = results.filter((r) => r.status === 'rejected');
+
+    expect(fulfilled.length).toBe(1);
+    expect(rejected.length).toBe(7);
+
+    const winner = (fulfilled[0] as PromiseFulfilledResult<Awaited<ReturnType<typeof claimDraw>>>)
+      .value;
+    expect(winner.giver.id).toBe(targetId);
+    expect(winner.recipient.id).not.toBe(targetId);
+    expect(winner.recoveryCode).toMatch(/^MERRY-[2-9A-Z]{4}-[2-9A-Z]{4}$/);
+
+    // Verify unclaimed copy was permanently erased from the database row
+    const assignRow = await ctx.client.execute({
+      sql: 'SELECT unclaimed_recipient_enc, unclaimed_recipient_tag, sealed_recipient_ct, sealed_iv, sealed_tag, seal_salt FROM assignments WHERE mode = ? AND giver_id = ?',
+      args: ['live', targetId],
+    });
+    expect(assignRow.rows[0].unclaimed_recipient_enc).toBeNull();
+    expect(assignRow.rows[0].unclaimed_recipient_tag).toBeNull();
+    expect(assignRow.rows[0].sealed_recipient_ct).toBeTruthy();
+
+    // Verify wrong key cannot decrypt sealed payload
+    const wrongKey = await deriveScryptKey('WRONG-CODE-9999', String(assignRow.rows[0].seal_salt));
+    expect(() =>
+      decryptAesGcm(wrongKey, {
+        ct: String(assignRow.rows[0].sealed_recipient_ct),
+        iv: String(assignRow.rows[0].sealed_iv),
+        tag: String(assignRow.rows[0].sealed_tag),
+      })
+    ).toThrow();
+
+    // Idempotent retry with matching session & pending ticket before Hoàn tất
+    const replay = await claimDraw(
+      {
+        mode: 'live',
+        participantId: targetId,
+        existingSession: winner.sessionCookiePayload,
+        existingPendingTicket: winner.pendingTicketCookiePayload ?? null,
+      },
+      ctx
+    );
+    expect(replay.idempotent).toBe(true);
+    expect(replay.recipient.id).toBe(winner.recipient.id);
+    expect(replay.recoveryCode).toBe(winner.recoveryCode);
+
+    // After confirmTicket (Hoàn tất), recovery code is permanently cleared from session inspection
+    await confirmTicket('live', winner.sessionCookiePayload, ctx);
+    const afterConfirm = await getRevealedRecipientForSession(
+      {
+        mode: 'live',
+        sessionPayload: winner.sessionCookiePayload,
+        pendingTicketPayload: winner.pendingTicketCookiePayload ?? null,
+      },
+      ctx
+    );
+    expect(afterConfirm?.ticketPending).toBe(false);
+    expect(afterConfirm?.recoveryCode).toBeUndefined();
+    expect(afterConfirm?.recipient.id).toBe(winner.recipient.id);
+  });
+
+  it('supports recovery, custom code rotation (invalidating old code), and rate limiting', async () => {
+    await openEventAndGenerateDerangement('live', ctx);
+
+    const pRes = await ctx.client.execute({
+      sql: 'SELECT id, full_name FROM participants WHERE mode = ? ORDER BY sort_order ASC LIMIT 1',
+      args: ['live'],
+    });
+    const participantId = String(pRes.rows[0].id);
+
+    const claim = await claimDraw(
+      {
+        mode: 'live',
+        participantId,
+        existingSession: null,
+        existingPendingTicket: null,
+      },
+      ctx
+    );
+    const originalCode = claim.recoveryCode!;
+
+    // Recover with lowercase variant of default MERRY code on a "new device"
+    const recovered = await recoverWithCode(
+      {
+        mode: 'live',
+        participantId,
+        rawCode: originalCode.toLowerCase(),
+        ipHash: 'device-2',
+      },
+      ctx
+    );
+    expect(recovered.recipient.id).toBe(claim.recipient.id);
+
+    // Change recovery code: reject weak code containing participant's own name
+    await expect(
+      changeRecoveryCode(
+        {
+          mode: 'live',
+          sessionPayload: claim.sessionCookiePayload,
+          newCode: 'ThanhDat2026!',
+        },
+        ctx
+      )
+    ).rejects.toThrow(VaultError);
+
+    // Valid custom code rotation
+    const rotated = await changeRecoveryCode(
+      {
+        mode: 'live',
+        sessionPayload: claim.sessionCookiePayload,
+        newCode: 'NoelWarmth#2026',
+      },
+      ctx
+    );
+    expect(rotated.newCode).toBe('NoelWarmth#2026');
+
+    // Old code must now fail immediately
+    await expect(
+      recoverWithCode(
+        {
+          mode: 'live',
+          participantId,
+          rawCode: originalCode,
+          ipHash: 'device-3',
+        },
+        ctx
+      )
+    ).rejects.toMatchObject({ code: 'INVALID_CODE' });
+
+    // New custom code succeeds
+    const recoveredNew = await recoverWithCode(
+      {
+        mode: 'live',
+        participantId,
+        rawCode: 'NoelWarmth#2026',
+        ipHash: 'device-3',
+      },
+      ctx
+    );
+    expect(recoveredNew.recipient.id).toBe(claim.recipient.id);
+
+    // Rate limiting: 5 wrong attempts from device-4 locks out the 6th
+    for (let i = 0; i < 5; i++) {
+      await expect(
+        recoverWithCode(
+          {
+            mode: 'live',
+            participantId,
+            rawCode: 'WRONG-ATTEMPT-1',
+            ipHash: 'device-4',
+          },
+          ctx
+        )
+      ).rejects.toMatchObject({ code: 'INVALID_CODE' });
+    }
+    await expect(
+      recoverWithCode(
+        {
+          mode: 'live',
+          participantId,
+          rawCode: 'NoelWarmth#2026',
+          ipHash: 'device-4',
+        },
+        ctx
+      )
+    ).rejects.toMatchObject({ code: 'RATE_LIMITED', status: 429 });
+  });
+
+  it('enforces post-open roster rules: allows zero-leak latecomer splicing, locks removals after 1st draw', async () => {
+    await openEventAndGenerateDerangement('live', ctx);
+
+    const pRes = await ctx.client.execute({
+      sql: 'SELECT id FROM participants WHERE mode = ? ORDER BY sort_order ASC',
+      args: ['live'],
+    });
+    const firstId = String(pRes.rows[0].id);
+    const secondId = String(pRes.rows[1].id);
+
+    // While 0 draws exist, removing an undrawn participant succeeds
+    await removeParticipantBlindly('live', secondId, ctx);
+    const afterRemove = await ctx.client.execute({
+      sql: 'SELECT COUNT(*) AS cnt FROM participants WHERE mode = ?',
+      args: ['live'],
+    });
+    expect(Number(afterRemove.rows[0].cnt)).toBe(21);
+
+    // First participant claims draw
+    const firstClaim = await claimDraw(
+      {
+        mode: 'live',
+        participantId: firstId,
+        existingSession: null,
+        existingPendingTicket: null,
+      },
+      ctx
+    );
+
+    // Now >= 1 draw exists -> removing any participant must be rejected
+    const thirdId = String(pRes.rows[2].id);
+    await expect(removeParticipantBlindly('live', thirdId, ctx)).rejects.toMatchObject({
+      code: 'REMOVAL_LOCKED',
+      status: 409,
+    });
+
+    // Adding a latecomer while undrawn remain succeeds and preserves valid bijection across all 22!
+    const latecomerId = crypto.randomUUID();
+    await addLatecomerWithZeroLeak(
+      'live',
+      {
+        id: latecomerId,
+        fullName: 'Khách Mời Mới',
+        normalizedName: normalizeVietnamese('Khách Mời Mới'),
+        sortOrder: 99,
+        characterConfigJson: getSeedCharacterPreset(4),
+      },
+      ctx
+    );
+
+    // Draw all remaining 21 participants and assert full bijection & firstClaim unchanged
+    const remainingRes = await ctx.client.execute({
+      sql: 'SELECT id FROM participants WHERE mode = ? AND has_drawn = 0',
+      args: ['live'],
+    });
+    expect(remainingRes.rows.length).toBe(21);
+
+    const allRecipients = new Set<string>([firstClaim.recipient.id]);
+    for (const row of remainingRes.rows) {
+      const gid = String(row.id);
+      const res = await claimDraw(
+        {
+          mode: 'live',
+          participantId: gid,
+          existingSession: null,
+          existingPendingTicket: null,
+        },
+        ctx
+      );
+      expect(res.recipient.id).not.toBe(gid);
+      allRecipients.add(res.recipient.id);
+    }
+    expect(allRecipients.size).toBe(22);
+  });
+});
