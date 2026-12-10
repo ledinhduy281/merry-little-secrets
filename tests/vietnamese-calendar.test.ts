@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { selectFeaturedHeroParticipants } from '@/components/scenes/featured-hero';
 import { SEED_PARTICIPANT_NAMES } from '@/db/seed-data';
 import {
   buildGoogleCalendarUrl,
@@ -76,5 +77,25 @@ describe('Calendar & ICS generation', () => {
     expect(ics).toContain('SUMMARY:Tiệc Giáng Sinh ETE');
     expect(ics).not.toContain('Secret Santa Recipient');
     expect(ics).not.toContain('MERRY-');
+  });
+});
+
+describe('Featured hero selection', () => {
+  it('selects Trọng Nhân, Thu Thủy, and Phương Giang in order regardless of roster sorting', () => {
+    const roster = SEED_PARTICIPANT_NAMES.map((fullName, idx) => ({
+      id: `p-${idx + 1}`,
+      fullName,
+      normalizedName: normalizeVietnamese(fullName),
+      sortOrder: idx + 1,
+      characterConfigJson: '{}',
+      hasDrawn: false,
+    }));
+
+    const featured = selectFeaturedHeroParticipants(roster);
+    expect(featured.map((p) => p.fullName)).toEqual([
+      'Trọng Nhân',
+      'Thu Thủy',
+      'Phương Giang',
+    ]);
   });
 });

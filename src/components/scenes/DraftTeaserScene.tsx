@@ -4,6 +4,7 @@ import React from 'react';
 import { Sparkles } from 'lucide-react';
 import { CharacterSvg } from '@/components/characters/CharacterSvg';
 import { parseCharacterConfig } from '@/components/characters/presets';
+import { selectFeaturedHeroParticipants } from './featured-hero';
 import type { PublicEventConfigDto, PublicParticipantDto } from '@/server/queries';
 
 interface DraftTeaserSceneProps {
@@ -12,7 +13,7 @@ interface DraftTeaserSceneProps {
 }
 
 export function DraftTeaserScene({ event, participants }: DraftTeaserSceneProps) {
-  const sampleChars = participants.slice(0, 3);
+  const sampleChars = selectFeaturedHeroParticipants(participants);
 
   return (
     <section className="card-paper relative mx-auto w-full max-w-2xl overflow-hidden rounded-[2rem] px-6 py-10 text-center sm:px-12 sm:py-14">
@@ -32,20 +33,31 @@ export function DraftTeaserScene({ event, participants }: DraftTeaserSceneProps)
       </p>
 
       {/* Cozy preview vignette of 3 animated characters */}
-      <div className="my-7 flex items-end justify-center gap-1 sm:gap-3">
-        {sampleChars.map((p, idx) => (
-          <div
-            key={p.id}
-            className={idx === 1 ? 'scale-105' : 'opacity-90 scale-90 hidden sm:block'}
-          >
-            <CharacterSvg
-              config={parseCharacterConfig(p.characterConfigJson, idx)}
-              size={idx === 1 ? 152 : 124}
-              seedOffset={idx + 1}
-              playEntrance
-            />
-          </div>
-        ))}
+      <div className="my-7 flex items-end justify-center gap-0.5 sm:gap-3">
+        {sampleChars.map((p, idx) => {
+          const fallbackIdx = Math.max(
+            0,
+            participants.findIndex((item) => item.id === p.id),
+          );
+          return (
+            <div
+              key={p.id}
+              className={idx === 1 ? 'z-10' : '-mx-2 opacity-95 sm:mx-0'}
+            >
+              <CharacterSvg
+                config={parseCharacterConfig(p.characterConfigJson, fallbackIdx)}
+                size={idx === 1 ? 152 : 124}
+                className={
+                  idx === 1
+                    ? 'h-auto w-[116px] sm:w-[152px]'
+                    : 'h-auto w-[92px] sm:w-[124px]'
+                }
+                seedOffset={idx + 1}
+                playEntrance
+              />
+            </div>
+          );
+        })}
       </div>
 
       <div className="mx-auto max-w-md rounded-2xl border border-[#C7A66B]/30 bg-[#F3ECE0]/70 px-5 py-4 text-sm leading-relaxed text-[#2B2420]">

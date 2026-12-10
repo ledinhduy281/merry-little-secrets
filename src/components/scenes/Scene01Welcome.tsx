@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight, Gift, KeyRound, Sparkles, Users } from 'lucide-react';
 import { CharacterSvg } from '@/components/characters/CharacterSvg';
 import { parseCharacterConfig } from '@/components/characters/presets';
+import { selectFeaturedHeroParticipants } from './featured-hero';
 import type { BootstrapSessionInfo } from '@/components/experience/types';
 import type { PublicEventConfigDto, PublicParticipantDto } from '@/server/queries';
 
@@ -30,7 +31,7 @@ export function Scene01Welcome({
   onGoCommunity,
 }: Scene01WelcomeProps) {
   const pct = stats.total > 0 ? Math.round((stats.drawn / stats.total) * 100) : 0;
-  const featured = participants.slice(0, 3);
+  const featured = selectFeaturedHeroParticipants(participants);
   const isClosedOrArchived = event.status === 'closed' || event.status === 'archived';
 
   return (
@@ -56,23 +57,30 @@ export function Scene01Welcome({
 
       {/* Living animated characters vignette */}
       <div className="my-6 flex items-end justify-center gap-0 sm:gap-2">
-        {featured.map((p, idx) => (
-          <div
-            key={p.id}
-            className={
-              idx === 1
-                ? 'z-10 scale-105'
-                : 'hidden sm:block -mx-3 opacity-95 scale-90'
-            }
-          >
-            <CharacterSvg
-              config={parseCharacterConfig(p.characterConfigJson, idx)}
-              size={idx === 1 ? 168 : 136}
-              seedOffset={idx + 2}
-              playEntrance
-            />
-          </div>
-        ))}
+        {featured.map((p, idx) => {
+          const fallbackIdx = Math.max(
+            0,
+            participants.findIndex((item) => item.id === p.id),
+          );
+          return (
+            <div
+              key={p.id}
+              className={idx === 1 ? 'z-10' : '-mx-2 opacity-95 sm:-mx-1'}
+            >
+              <CharacterSvg
+                config={parseCharacterConfig(p.characterConfigJson, fallbackIdx)}
+                size={idx === 1 ? 168 : 136}
+                className={
+                  idx === 1
+                    ? 'h-auto w-[118px] sm:w-[158px]'
+                    : 'h-auto w-[92px] sm:w-[128px]'
+                }
+                seedOffset={idx + 2}
+                playEntrance
+              />
+            </div>
+          );
+        })}
       </div>
 
       {/* Live DB-backed progress bar */}
