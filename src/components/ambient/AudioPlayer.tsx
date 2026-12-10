@@ -249,18 +249,26 @@ export function AudioPlayer({
           </button>
         )}
 
-        <div className="flex items-center gap-1" title={fullTrackText}>
-          <Music2 className="hidden h-3 w-3 shrink-0 text-[#C7A66B] sm:inline" aria-hidden="true" />
-          <div className="mls-marquee-viewport w-[128px] sm:w-[220px]">
+        <div
+          className="flex flex-col justify-center leading-tight"
+          title={fullTrackText}
+        >
+          <div className="flex items-center gap-1 text-[#B08A45]">
+            <Music2 className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+            <span className="text-[9.5px] font-normal tracking-wide sm:text-[10px]">
+              Đang phát
+            </span>
+          </div>
+          <div className="mls-marquee-viewport w-[128px] sm:w-[215px]">
             <div
-              key={fullTrackText}
-              className="mls-marquee-track text-[11px] font-medium text-[#234D3C] sm:text-xs"
+              key={trackLabel}
+              className="mls-marquee-track text-[11px] font-semibold text-[#234D3C] sm:text-xs"
             >
               <span data-testid="audio-track-label" className="inline-block pr-8">
-                {fullTrackText}
+                {trackLabel}
               </span>
               <span className="mls-marquee-dup inline-block pr-8" aria-hidden="true">
-                {fullTrackText}
+                {trackLabel}
               </span>
             </div>
           </div>
