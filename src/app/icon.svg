@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#234D3C" stroke="#C7A66B" stroke-width="2.5" />
+  <!-- Gift box body -->
+  <rect x="16" y="27" width="32" height="24" rx="4" fill="#9E3545" />
+  <!-- Gift box lid -->
+  <rect x="13" y="21" width="38" height="8" rx="3" fill="#B5495E" />
+  <!-- Gold vertical ribbon -->
+  <rect x="29" y="21" width="6" height="30" fill="#E2C78E" />
+  <!-- Gold bow -->
+  <path
+    d="M32 21 C25 13 19 16 22 20 C24 22 30 21 32 21 Z"
+    fill="#E2C78E"
+  />
+  <path
+    d="M32 21 C39 13 45 16 42 20 C40 22 34 21 32 21 Z"
+    fill="#E2C78E"
+  />
+  <circle cx="32" cy="20.5" r="2.6" fill="#C7A66B" />
+  <!-- Golden sparkle -->
+  <path d="M50 11 L51.4 14.6 L55 16 L51.4 17.4 L50 21 L48.6 17.4 L45 16 L48.6 14.6 Z" fill="#E2C78E" />
+</svg>
