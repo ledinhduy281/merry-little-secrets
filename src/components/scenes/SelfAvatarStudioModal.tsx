@@ -17,10 +17,10 @@ import {
   MOUTH_STYLE_OPTIONS,
   OUTFIT_STYLE_OPTIONS,
   PANTS_COLOR_OPTIONS,
-  POSTURE_OPTIONS,
   SKIN_OPTIONS,
   resolveEyeStyle,
   resolveMouthStyle,
+  resolveVisibleIdleMotion,
 } from '@/components/characters/options';
 import { parseCharacterConfig } from '@/components/characters/presets';
 import type {
@@ -37,7 +37,6 @@ import type {
   OutfitColor,
   OutfitStyle,
   PantsColor,
-  Posture,
   SkinTone,
 } from '@/components/characters/types';
 import { exportCharacterSvgFile, exportCharacterSvgToPng } from '@/lib/avatar-export';
@@ -322,15 +321,9 @@ export function SelfAvatarStudioModal({
               />
               <SelectField
                 label="Chuyển động"
-                value={config.idleMotion}
+                value={resolveVisibleIdleMotion(config.idleMotion)}
                 onChange={(v) => update('idleMotion', v as IdleMotion)}
                 options={IDLE_MOTION_OPTIONS}
-              />
-              <SelectField
-                label="Tư thế"
-                value={config.posture}
-                onChange={(v) => update('posture', v as Posture)}
-                options={POSTURE_OPTIONS}
               />
               <SelectField
                 label="Nền vòng tròn"

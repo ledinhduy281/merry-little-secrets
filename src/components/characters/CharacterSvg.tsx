@@ -113,12 +113,7 @@ export function CharacterSvg({
       : 'mls-enter-hop'
     : '';
 
-  const headAnimClass =
-    config.idleMotion === 'head-tilt'
-      ? 'mls-char-head-tilt'
-      : config.idleMotion === 'hat-tip'
-      ? 'mls-char-hat-tip'
-      : '';
+  const headAnimClass = config.idleMotion === 'head-tilt' ? 'mls-char-head-tilt' : '';
 
   const postureShiftX =
     config.posture === 'cozyLean' ? 2 : config.posture === 'presenting' ? -2 : 0;
@@ -179,7 +174,10 @@ export function CharacterSvg({
       <ellipse cx="120" cy="252" rx="60" ry="9" fill="#6B5144" fillOpacity="0.12" />
 
       {/* Main animated body */}
-      <g className="mls-char-breathe" transform={`translate(${postureShiftX}, 0)`}>
+      <g
+        className={config.idleMotion === 'hat-tip' ? 'mls-char-bounce' : 'mls-char-breathe'}
+        transform={`translate(${postureShiftX}, 0)`}
+      >
         {/* Back hair layer for long / male-long / twin / ponytail / bob */}
         {config.hairStyle === 'longStraight' && (
           <path

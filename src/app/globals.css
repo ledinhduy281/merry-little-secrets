@@ -130,22 +130,37 @@ body {
     transform: rotate(0deg);
   }
   25% {
-    transform: rotate(-14deg);
+    transform: rotate(-18deg);
   }
   50% {
-    transform: rotate(6deg);
+    transform: rotate(10deg);
   }
   75% {
-    transform: rotate(-11deg);
+    transform: rotate(-14deg);
   }
 }
 
 @keyframes mls-char-head-tilt {
   0%, 100% {
-    transform: rotate(0deg);
+    transform: rotate(-7deg);
   }
   50% {
-    transform: rotate(-3.5deg);
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes mls-char-bounce {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-8px) rotate(-2.5deg);
+  }
+  60% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  80% {
+    transform: translateY(-5px) rotate(2.5deg);
   }
 }
 
@@ -279,13 +294,19 @@ body {
   .mls-animate .mls-char-wave {
     transform-box: fill-box;
     transform-origin: 18% 82%;
-    animation: mls-char-wave 2.6s ease-in-out infinite;
+    animation: mls-char-wave 2.0s ease-in-out infinite;
     animation-delay: var(--char-delay, 0s);
   }
   .mls-animate .mls-char-head-tilt {
     transform-box: fill-box;
     transform-origin: center bottom;
-    animation: mls-char-head-tilt 4.4s ease-in-out infinite;
+    animation: mls-char-head-tilt 2.4s ease-in-out infinite;
+    animation-delay: var(--char-delay, 0s);
+  }
+  .mls-animate .mls-char-bounce {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: mls-char-bounce 1.5s ease-in-out infinite;
     animation-delay: var(--char-delay, 0s);
   }
   .mls-animate .mls-char-hat-tip {

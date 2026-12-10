@@ -132,13 +132,18 @@ export const ACCESSORY_OPTIONS: Array<{ value: Accessory; label: string }> = [
 ];
 
 export const IDLE_MOTION_OPTIONS: Array<{ value: IdleMotion; label: string }> = [
+  { value: 'hug-gift', label: 'Đứng yên dịu nhẹ' },
   { value: 'wave', label: 'Vẫy tay chào' },
-  { value: 'sip-cocoa', label: 'Nhâm nhi ly nóng' },
-  { value: 'hug-gift', label: 'Ôm nhẹ hộp quà' },
-  { value: 'scarf-sway', label: 'Khăn quàng đung đưa' },
-  { value: 'head-tilt', label: 'Nghiêng đầu thân thiện' },
-  { value: 'hat-tip', label: 'Nhún mũ vui vẻ' },
+  { value: 'head-tilt', label: 'Lắc đầu dễ thương' },
+  { value: 'hat-tip', label: 'Nhún nhảy vui vẻ' },
 ];
+
+export function resolveVisibleIdleMotion(idleMotion: IdleMotion): IdleMotion {
+  if (idleMotion === 'wave' || idleMotion === 'head-tilt' || idleMotion === 'hat-tip') {
+    return idleMotion;
+  }
+  return 'hug-gift';
+}
 
 export const POSTURE_OPTIONS: Array<{ value: Posture; label: string }> = [
   { value: 'relaxed', label: 'Thoải mái' },
