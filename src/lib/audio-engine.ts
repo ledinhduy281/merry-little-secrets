@@ -1,18 +1,27 @@
 'use client';
 
 /**
- * Self-contained Web Audio synthesizer for Merry Little Secrets.
- * Generates a gentle felt-piano & music-box winter chord progression + festive reveal SFX,
- * with optional customAudioUrl fallback via HTMLAudioElement.
+ * Studio Christmas instrumental playlist + Web Audio synthesizer fallback & SFX.
+ * Plays calm piano & celesta holiday arrangements (~8.5 minutes total loop)
+ * with optional admin customAudioUrl override and Web Audio gift/reveal chimes.
  */
+
+const DEFAULT_PLAYLIST = [
+  '/audio/deck-the-halls-piano.m4a',
+  '/audio/jingle-bells-calm.m4a',
+  '/audio/silent-night-piano.m4a',
+] as const;
 
 class ChristmasAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private musicGain: GainNode | null = null;
   private loopTimer: number | null = null;
-  private customAudio: HTMLAudioElement | null = null;
-  private customAudioUrl: string | null = null;
+  private trackAudio: HTMLAudioElement | null = null;
+  private playlist: string[] = [...DEFAULT_PLAYLIST];
+  private playlistIndex = 0;
+  private activeSourceKey = 'default';
+  private useSynthFallback = false;
 
   private isPlaying = false;
   private isMuted = false;
@@ -37,34 +46,79 @@ class ChristmasAudioEngine {
     return this.ctx;
   }
 
+  private ensureTrackAudio(): HTMLAudioElement | null {
+    if (typeof window === 'undefined' || this.useSynthFallback) return null;
+    if (!this.trackAudio) {
+      const src = this.playlist[this.playlistIndex] ?? this.playlist[0];
+      const audio = new Audio(src);
+      audio.preload = 'auto';
+      audio.loop = this.playlist.length === 1;
+      audio.muted = this.isMuted;
+      audio.volume = Math.max(0, Math.min(1, this.volume));
+
+      audio.addEventListener('ended', () => {
+        if (!this.isPlaying || this.playlist.length <= 1) return;
+        this.playlistIndex = (this.playlistIndex + 1) % this.playlist.length;
+        audio.src = this.playlist[this.playlistIndex] ?? this.playlist[0];
+        audio.load();
+        void audio.play().catch(() => {
+          this.isPlaying = false;
+        });
+      });
+
+      audio.addEventListener('error', () => {
+        if (this.useSynthFallback) return;
+        this.useSynthFallback = true;
+        this.trackAudio = null;
+        if (this.isPlaying) {
+          const ctx = this.ensureContext();
+          if (ctx) {
+            this.startSynthLoop();
+          } else {
+            this.isPlaying = false;
+          }
+        }
+      });
+
+      this.trackAudio = audio;
+    }
+    return this.trackAudio;
+  }
+
   private applyVolume(): void {
     const effective = this.isMuted ? 0 : this.volume;
     if (this.masterGain && this.ctx) {
       this.masterGain.gain.setTargetAtTime(effective, this.ctx.currentTime, 0.04);
     }
-    if (this.customAudio) {
-      this.customAudio.muted = this.isMuted;
-      this.customAudio.volume = Math.max(0, Math.min(1, this.volume));
+    if (this.trackAudio) {
+      this.trackAudio.muted = this.isMuted;
+      this.trackAudio.volume = Math.max(0, Math.min(1, this.volume));
     }
   }
 
   public setCustomAudioUrl(url: string | null): void {
     const clean = url?.trim() || null;
-    if (clean === this.customAudioUrl) return;
-    this.customAudioUrl = clean;
-    if (this.customAudio) {
-      this.customAudio.pause();
-      this.customAudio = null;
+    const nextKey = clean ?? 'default';
+    if (nextKey === this.activeSourceKey) return;
+
+    this.activeSourceKey = nextKey;
+    this.playlist = clean ? [clean] : [...DEFAULT_PLAYLIST];
+    this.playlistIndex = 0;
+    this.useSynthFallback = false;
+
+    if (this.trackAudio) {
+      this.trackAudio.pause();
+      this.trackAudio.src = '';
+      this.trackAudio = null;
     }
-    if (clean && typeof window !== 'undefined') {
-      const audio = new Audio(clean);
-      audio.loop = true;
-      audio.preload = 'none';
-      audio.muted = this.isMuted;
-      audio.volume = this.volume;
-      this.customAudio = audio;
-      if (this.isPlaying) {
-        void audio.play().catch(() => undefined);
+
+    if (this.isPlaying) {
+      const audio = this.ensureTrackAudio();
+      if (audio) {
+        this.applyVolume();
+        void audio.play().catch(() => {
+          this.isPlaying = false;
+        });
       }
     }
   }
@@ -132,12 +186,16 @@ class ChristmasAudioEngine {
   }
 
   public startMusic(): boolean {
-    if (this.isPlaying) return true;
+    if (this.isPlaying) {
+      if (this.trackAudio && !this.trackAudio.paused) return true;
+      if (this.useSynthFallback && this.ctx?.state === 'running') return true;
+    }
 
-    if (this.customAudio) {
-      this.isPlaying = true;
+    const audio = this.ensureTrackAudio();
+    if (audio) {
       this.applyVolume();
-      void this.customAudio.play().catch(() => {
+      this.isPlaying = true;
+      void audio.play().catch(() => {
         this.isPlaying = false;
       });
       return true;
@@ -151,13 +209,14 @@ class ChristmasAudioEngine {
   }
 
   public async tryAutoStartMusic(): Promise<boolean> {
-    if (this.customAudio) {
-      if (!this.customAudio.paused && this.isPlaying) {
+    const audio = this.ensureTrackAudio();
+    if (audio) {
+      if (!audio.paused && this.isPlaying) {
         return true;
       }
       this.applyVolume();
       try {
-        await this.customAudio.play();
+        await audio.play();
         this.isPlaying = true;
         return true;
       } catch {
@@ -195,8 +254,8 @@ class ChristmasAudioEngine {
       window.clearInterval(this.loopTimer);
       this.loopTimer = null;
     }
-    if (this.customAudio) {
-      this.customAudio.pause();
+    if (this.trackAudio) {
+      this.trackAudio.pause();
     }
   }
 

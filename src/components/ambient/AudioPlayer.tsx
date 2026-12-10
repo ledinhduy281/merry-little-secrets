@@ -69,23 +69,24 @@ export function AudioPlayer({
     if (!shouldAutoStart()) return;
 
     let cancelled = false;
-    let inFlight = false;
-    const events = ['pointerdown', 'touchend', 'click', 'keydown'] as const;
+    let gestureInFlight = false;
+    const events = ['click', 'touchend', 'keydown'] as const;
 
     const removeListeners = () => {
       events.forEach((evt) => {
-        window.removeEventListener(evt, handleGesture);
+        window.removeEventListener(evt, handleGesture, { capture: true });
       });
     };
 
-    const attemptStart = async () => {
-      if (cancelled || inFlight || !shouldAutoStart()) return;
-      inFlight = true;
+    const attemptStart = async (fromGesture: boolean) => {
+      if (cancelled || !shouldAutoStart()) return;
+      if (fromGesture && gestureInFlight) return;
+      if (fromGesture) gestureInFlight = true;
       let started = false;
       try {
         started = await audioEngine.tryAutoStartMusic();
       } finally {
-        inFlight = false;
+        if (fromGesture) gestureInFlight = false;
       }
       if (cancelled) {
         if (started && userPausedRef.current) {
@@ -107,14 +108,14 @@ export function AudioPlayer({
       ) {
         return;
       }
-      void attemptStart();
+      void attemptStart(true);
     };
 
     events.forEach((evt) => {
-      window.addEventListener(evt, handleGesture, { passive: true });
+      window.addEventListener(evt, handleGesture, { capture: true, passive: true });
     });
 
-    void attemptStart();
+    void attemptStart(false);
 
     return () => {
       cancelled = true;
@@ -210,6 +211,11 @@ export function AudioPlayer({
               aria-label="Âm lượng nhạc nền"
               className="h-1.5 w-20 cursor-pointer accent-[#234D3C]"
             />
+            {!customAudioUrl && (
+              <span className="hidden text-[10px] text-[#6B5144]/75 md:inline">
+                Kevin MacLeod (CC BY)
+              </span>
+            )}
           </div>
         )}
 
