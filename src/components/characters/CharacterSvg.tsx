@@ -1475,8 +1475,9 @@ export function CharacterSvg({
         </g>
 
         {/* Three Cute Cats sitting around feet (Tiến Duy) */}
-        {config.accessory === 'threeCats' &&
-          (!config.petCompanion || config.petCompanion === 'none') && (
+        {(config.petCompanion === 'threeCats' ||
+          (config.accessory === 'threeCats' &&
+            (!config.petCompanion || config.petCompanion === 'none'))) && (
           <g>
             {/* Cat 1: Ginger tabby (left) */}
             <g transform="translate(46, 212)">
@@ -1600,6 +1601,128 @@ export function CharacterSvg({
           </g>
         )}
 
+        {config.petCompanion === 'whiteTabbyAndCowCat' && (
+          <g>
+            {/* Left: 1 White Tabby Cat (Mèo mướp trắng) */}
+            <g transform="translate(34, 212)">
+              <ellipse cx="24" cy="43" rx="14" ry="3.5" fill="#6B5144" fillOpacity="0.14" />
+              {/* Ringed grey-and-white tabby tail */}
+              <path d="M12 36 Q1 29 5 18" fill="none" stroke="#FFFFFF" strokeWidth="4.6" strokeLinecap="round" />
+              <path
+                d="M12 36 Q1 29 5 18"
+                fill="none"
+                stroke="#64748B"
+                strokeWidth="4.6"
+                strokeDasharray="3.2 3.2"
+                strokeLinecap="round"
+              />
+              <path d="M12 36 Q1 29 5 18" fill="none" stroke="#CBD5E1" strokeWidth="1" strokeLinecap="round" />
+              {/* White sitting body + grey tabby flank saddle & stripes */}
+              <ellipse cx="24" cy="31" rx="11.5" ry="12" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+              <path
+                d="M13 28 Q16 22 22 22 Q18 28 19.5 34 Q15 37 13 28 Z"
+                fill="#94A3B8"
+                fillOpacity="0.88"
+              />
+              <path
+                d="M13.5 26.5 L18.5 27.5 M13 30.5 L18 31.2 M14.5 34.5 L19 35"
+                stroke="#475569"
+                strokeWidth="1.3"
+                strokeLinecap="round"
+              />
+              {/* Tucked white paws */}
+              <ellipse cx="19" cy="41.5" rx="3.4" ry="2.2" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+              <ellipse cx="29" cy="41.5" rx="3.4" ry="2.2" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+              {/* Forest-green collar & gold bell */}
+              <path d="M16 23 Q24 26 32 23" fill="none" stroke="#234D3C" strokeWidth="2.8" strokeLinecap="round" />
+              <circle cx="24" cy="26.5" r="2.1" fill="#E2C78E" stroke="#A5854D" strokeWidth="0.7" />
+              {/* Grey-tabby ears + pink interiors */}
+              <polygon points="15,12 16.5,2 22.5,9" fill="#94A3B8" stroke="#64748B" strokeWidth="1.1" strokeLinejoin="round" />
+              <polygon points="25.5,9 31.5,2 33,12" fill="#94A3B8" stroke="#64748B" strokeWidth="1.1" strokeLinejoin="round" />
+              <polygon points="16.8,10.5 17.5,4.8 21,9" fill="#F9A8D4" />
+              <polygon points="27,9 30.5,4.8 31.2,10.5" fill="#F9A8D4" />
+              {/* White head + silver-grey tabby cap & "M" forehead stripes */}
+              <circle cx="24" cy="15.5" r="9.5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+              <path
+                d="M15.2 13 C16.8 7.1 31.2 7.1 32.8 13 C29.5 10.9 26.5 11 24 12.7 C21.5 11 18.5 10.9 15.2 13 Z"
+                fill="#94A3B8"
+              />
+              <path
+                d="M24 7.1 L24 10.7 M21.2 7.7 L22 10.8 M26.8 7.7 L26 10.8"
+                stroke="#475569"
+                strokeWidth="1.15"
+                strokeLinecap="round"
+              />
+              <circle cx="20.4" cy="15" r="1.5" fill="#1E1B18" />
+              <circle cx="27.6" cy="15" r="1.5" fill="#1E1B18" />
+              <circle cx="20.9" cy="14.4" r="0.5" fill="#FFFFFF" />
+              <circle cx="28.1" cy="14.4" r="0.5" fill="#FFFFFF" />
+              <ellipse cx="18" cy="17.8" rx="1.8" ry="1" fill="#FBCFE8" />
+              <ellipse cx="30" cy="17.8" rx="1.8" ry="1" fill="#FBCFE8" />
+              <polygon points="22.8,17.2 25.2,17.2 24,18.7" fill="#F472B6" />
+              <g stroke="#94A3B8" strokeWidth="0.8" strokeLinecap="round">
+                <line x1="12" y1="16.5" x2="17" y2="17" />
+                <line x1="12" y1="18.8" x2="17" y2="18.5" />
+                <line x1="31" y1="17" x2="36" y2="16.5" />
+                <line x1="31" y1="18.5" x2="36" y2="18.8" />
+              </g>
+            </g>
+
+            {/* Right: 1 Cow-Print Cat (Mèo bò sữa) */}
+            <g transform="translate(156, 214)">
+              <ellipse cx="22" cy="41" rx="13.5" ry="3.4" fill="#6B5144" fillOpacity="0.14" />
+              {/* White tail with black cow patches */}
+              <path d="M32 34 Q42 27 38 16" fill="none" stroke="#FFFFFF" strokeWidth="4.4" strokeLinecap="round" />
+              <path
+                d="M32 34 Q42 27 38 16"
+                fill="none"
+                stroke="#1E242B"
+                strokeWidth="4.4"
+                strokeDasharray="4.2 3.8"
+                strokeLinecap="round"
+              />
+              <path d="M32 34 Q42 27 38 16" fill="none" stroke="#CBD5E1" strokeWidth="1" strokeLinecap="round" />
+              {/* White sitting body + distinct black cow spots */}
+              <ellipse cx="21" cy="29.5" rx="11" ry="11.5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+              <ellipse cx="27" cy="30" rx="4.2" ry="5.4" transform="rotate(-14 27 30)" fill="#1E242B" />
+              <circle cx="14" cy="33" r="3.4" fill="#1E242B" />
+              <circle cx="20.5" cy="27.5" r="2.1" fill="#1E242B" />
+              {/* Tucked white paws */}
+              <ellipse cx="16.5" cy="39.5" rx="3.2" ry="2.1" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+              <ellipse cx="25.5" cy="39.5" rx="3.2" ry="2.1" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+              {/* Burgundy collar & gold bell */}
+              <path d="M13.5 22 Q21 25 28.5 22" fill="none" stroke="#9E3545" strokeWidth="2.8" strokeLinecap="round" />
+              <circle cx="21" cy="25.3" r="2" fill="#E2C78E" stroke="#A5854D" strokeWidth="0.7" />
+              {/* Asymmetric cow-cat ears: left black ear, right white ear */}
+              <polygon points="12.5,11.5 14,2 19.5,8.5" fill="#1E242B" stroke="#0F172A" strokeWidth="1" strokeLinejoin="round" />
+              <polygon points="22.5,8.5 28,2 29.5,11.5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" strokeLinejoin="round" />
+              <polygon points="14.2,10 15,4.6 18.2,8.5" fill="#F9A8D4" />
+              <polygon points="23.8,8.5 27,4.6 27.8,10" fill="#F9A8D4" />
+              {/* White head + black asymmetric brow/head cow patch */}
+              <circle cx="21" cy="15" r="9" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+              <path
+                d="M12.2 14.5 C12.4 8.5 18.4 6 22 7.1 C21.8 10.6 18.6 13.5 12.2 14.5 Z"
+                fill="#1E242B"
+              />
+              <circle cx="27.2" cy="11.5" r="2.2" fill="#1E242B" />
+              {/* Cute bright eyes */}
+              <circle cx="17.6" cy="14.8" r="1.45" fill="#1E1B18" />
+              <circle cx="24.4" cy="14.8" r="1.45" fill="#1E1B18" />
+              <circle cx="18.1" cy="14.2" r="0.48" fill="#FFFFFF" />
+              <circle cx="24.9" cy="14.2" r="0.48" fill="#FFFFFF" />
+              <ellipse cx="15.5" cy="17.2" rx="1.7" ry="1" fill="#FBCFE8" />
+              <ellipse cx="26.5" cy="17.2" rx="1.7" ry="1" fill="#FBCFE8" />
+              <polygon points="19.9,16.6 22.1,16.6 21,18" fill="#F472B6" />
+              <g stroke="#94A3B8" strokeWidth="0.8" strokeLinecap="round">
+                <line x1="9.5" y1="16" x2="14.5" y2="16.5" />
+                <line x1="9.5" y1="18.2" x2="14.5" y2="18" />
+                <line x1="27.5" y1="16.5" x2="32.5" y2="16" />
+                <line x1="27.5" y1="18" x2="32.5" y2="18.2" />
+              </g>
+            </g>
+          </g>
+        )}
+
         {config.petCompanion === 'twoWhiteCats' && (
           <g>
             {/* Left White Cat */}
@@ -1634,8 +1757,12 @@ export function CharacterSvg({
               <polygon points="25.5,9 31.5,2 33,12" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" strokeLinejoin="round" />
               <polygon points="16.8,10.5 17.5,4.8 21,9" fill="#F9A8D4" />
               <polygon points="27,9 30.5,4.8 31.2,10.5" fill="#F9A8D4" />
-              {/* Head */}
+              {/* Head + Black forehead bangs (mái đầu màu đen) */}
               <circle cx="24" cy="15.5" r="9.5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+              <path
+                d="M15 13 C16.5 6.8 31.5 6.8 33 13 C29.5 10.6 26.2 10.8 24 12.6 C21.8 10.8 18.5 10.6 15 13 Z"
+                fill="#1E242B"
+              />
               {/* Eyes + sparkles */}
               <circle cx="20.4" cy="15" r="1.5" fill="#1E1B18" />
               <circle cx="27.6" cy="15" r="1.5" fill="#1E1B18" />
@@ -1680,6 +1807,11 @@ export function CharacterSvg({
               <polygon points="14.2,10 15,4.6 18.2,8.5" fill="#F9A8D4" />
               <polygon points="23.8,8.5 27,4.6 27.8,10" fill="#F9A8D4" />
               <circle cx="21" cy="15" r="9" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+              {/* Black forehead bangs (mái đầu màu đen) */}
+              <path
+                d="M12.5 12.6 C14 6.8 28 6.8 29.5 12.6 C26 10.3 23 10.5 21 12.2 C19 10.5 16 10.3 12.5 12.6 Z"
+                fill="#1E242B"
+              />
               {/* Happy curved smiling eyes */}
               <path d="M16.5 15 Q18 13 19.5 15" fill="none" stroke="#1E1B18" strokeWidth="1.4" strokeLinecap="round" />
               <path d="M22.5 15 Q24 13 25.5 15" fill="none" stroke="#1E1B18" strokeWidth="1.4" strokeLinecap="round" />

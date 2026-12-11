@@ -158,7 +158,9 @@ export const EYE_STYLES: EyeStyle[] = ['open', 'happyClosed', 'wink'];
 export const MOUTH_STYLES: MouthStyle[] = ['smile', 'wideSmile', 'bigLaugh', 'singing'];
 export const PET_COMPANIONS: PetCompanion[] = [
   'none',
+  'threeCats',
   'whiteTabbyCat',
+  'whiteTabbyAndCowCat',
   'twoWhiteCats',
   'twoCorgis',
   'threeDogsBlackYellow',

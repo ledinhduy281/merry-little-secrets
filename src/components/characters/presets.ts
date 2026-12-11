@@ -51,7 +51,8 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     footwear: 'loafers',
     posture: 'relaxed',
     hat: 'none',
-    accessory: 'threeCats',
+    accessory: 'none',
+    petCompanion: 'threeCats',
     idleMotion: 'head-tilt',
     entranceMotion: 'gentle-hop',
     backdropTint: 'sage',
@@ -202,7 +203,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'sage',
   },
   {
-    // 12. Bình Minh - Nam, tóc ngắn, đeo kính, thích câu cá
+    // 12. Bình Minh - Nam, tóc ngắn, đeo kính, thích câu cá, 1 mèo mướp trắng & 1 mèo bò sữa
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
@@ -215,6 +216,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     posture: 'relaxed',
     hat: 'none',
     accessory: 'fishingRod',
+    petCompanion: 'whiteTabbyAndCowCat',
     idleMotion: 'scarf-sway',
     entranceMotion: 'wave-in',
     backdropTint: 'pine',
@@ -288,7 +290,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'cocoa',
   },
   {
-    // 17. Xuân Quang - Nam, tóc ngắn, cười hết miệng, 2 bé mèo trắng
+    // 17. Xuân Quang - Nam, tóc ngắn, cười hết miệng, 2 bé mèo trắng có mái đầu màu đen
     skinTone: 'ivory',
     genderStyle: 'masculine',
     expression: 'bigLaugh',

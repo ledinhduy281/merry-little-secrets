@@ -126,7 +126,9 @@ export type MouthStyle = 'smile' | 'wideSmile' | 'bigLaugh' | 'singing';
 
 export type PetCompanion =
   | 'none'
+  | 'threeCats'
   | 'whiteTabbyCat'
+  | 'whiteTabbyAndCowCat'
   | 'twoWhiteCats'
   | 'twoCorgis'
   | 'threeDogsBlackYellow';

@@ -109,7 +109,6 @@ export const HAT_OPTIONS: Array<{ value: HatStyle; label: string }> = [
 
 export const ACCESSORY_OPTIONS: Array<{ value: Accessory; label: string }> = [
   { value: 'none', label: 'Không phụ kiện' },
-  { value: 'threeCats', label: '3 chú mèo dễ thương' },
   { value: 'orangeHeadphones', label: 'Tai nghe màu cam' },
   { value: 'fishingRod', label: 'Cần câu cá' },
   { value: 'germanFlag', label: 'Cờ Đức' },
@@ -207,8 +206,10 @@ export const MOUTH_STYLE_OPTIONS: Array<{ value: MouthStyle; label: string }> = 
 
 export const PET_COMPANION_OPTIONS: Array<{ value: PetCompanion; label: string }> = [
   { value: 'none', label: 'Không có thú cưng' },
+  { value: 'threeCats', label: '3 chú mèo dễ thương' },
   { value: 'whiteTabbyCat', label: '1 bé mèo mướp trắng' },
-  { value: 'twoWhiteCats', label: '2 bé mèo trắng' },
+  { value: 'whiteTabbyAndCowCat', label: '1 mèo mướp trắng & 1 mèo bò sữa' },
+  { value: 'twoWhiteCats', label: '2 bé mèo trắng mái đen' },
   { value: 'twoCorgis', label: '2 bé chó Corgi' },
   { value: 'threeDogsBlackYellow', label: '2 chó đen & 1 chó vàng' },
 ];
