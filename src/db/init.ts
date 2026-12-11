@@ -104,7 +104,7 @@ const globalForInit = globalThis as unknown as {
 };
 
 export async function initializeDatabase(ctx: DbContext = getDbContext()): Promise<void> {
-  const LATEST_MIGRATION_MARKER = 'migration_char_presets_2026_12_v8';
+  const LATEST_MIGRATION_MARKER = 'migration_char_presets_2026_12_v9';
   try {
     const fastCheck = await ctx.client.execute({
       sql: `SELECT
@@ -433,6 +433,52 @@ export async function initializeDatabase(ctx: DbContext = getDbContext()): Promi
         'system',
         presetMigrationMarkerV8,
         JSON.stringify({ updated: petTargets }),
+        migratedAt,
+      ],
+    });
+    await ctx.client.batch(stmts, 'write');
+  }
+
+  const presetMigrationMarkerV9 = 'migration_char_presets_2026_12_v9';
+  const migResV9 = await ctx.client.execute({
+    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
+    args: ['live', presetMigrationMarkerV9],
+  });
+  if (migResV9.rows.length === 0) {
+    const targetName = 'Đình Duy';
+    const rowsRes = await ctx.client.execute({
+      sql: 'SELECT id, full_name, character_config_json FROM participants WHERE full_name = ?',
+      args: [targetName],
+    });
+    const migratedAt = Date.now();
+    const idx = SEED_PARTICIPANT_NAMES.indexOf(targetName);
+    const stmts: Array<{ sql: string; args: Array<string | number> }> = [];
+    if (idx >= 0) {
+      const targetPet = DEFAULT_CHARACTER_PRESETS[idx]?.petCompanion ?? 'whiteTabbyCat';
+      for (const row of rowsRes.rows) {
+        try {
+          const parsed = JSON.parse(String(row.character_config_json)) as Record<string, unknown>;
+          parsed.petCompanion = targetPet;
+          stmts.push({
+            sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE id = ?',
+            args: [JSON.stringify(parsed), migratedAt, String(row.id)],
+          });
+        } catch {
+          stmts.push({
+            sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE id = ?',
+            args: [getSeedCharacterPreset(idx), migratedAt, String(row.id)],
+          });
+        }
+      }
+    }
+    stmts.push({
+      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+      args: [
+        crypto.randomUUID(),
+        'live',
+        'system',
+        presetMigrationMarkerV9,
+        JSON.stringify({ updated: [targetName] }),
         migratedAt,
       ],
     });

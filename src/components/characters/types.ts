@@ -124,7 +124,12 @@ export type EyeStyle = 'open' | 'happyClosed' | 'wink';
 
 export type MouthStyle = 'smile' | 'wideSmile' | 'bigLaugh' | 'singing';
 
-export type PetCompanion = 'none' | 'twoWhiteCats' | 'twoCorgis' | 'threeDogsBlackYellow';
+export type PetCompanion =
+  | 'none'
+  | 'whiteTabbyCat'
+  | 'twoWhiteCats'
+  | 'twoCorgis'
+  | 'threeDogsBlackYellow';
 
 export interface CharacterConfig {
   skinTone: SkinTone;

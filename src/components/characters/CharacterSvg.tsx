@@ -1511,7 +1511,95 @@ export function CharacterSvg({
             </g>
           </g>
         )}
-        {/* Pet Companions: 2 White Cats (Xuân Quang), 2 Corgis (Phương Giang), 2 Black + 1 Yellow Dogs (Trường Vũ) */}
+        {/* Pet Companions: 1 White Tabby Cat (Đình Duy), 2 White Cats (Xuân Quang), 2 Corgis (Phương Giang), 2 Black + 1 Yellow Dogs (Trường Vũ) */}
+        {config.petCompanion === 'whiteTabbyCat' && (
+          <g transform="translate(154, 210)">
+            {/* Ground shadow */}
+            <ellipse cx="24" cy="45" rx="14.5" ry="3.6" fill="#6B5144" fillOpacity="0.15" />
+            {/* Ringed / striped tabby tail */}
+            <path
+              d="M33 36 Q44 27 40 16"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="4.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M33 36 Q44 27 40 16"
+              fill="none"
+              stroke="#64748B"
+              strokeWidth="4.6"
+              strokeDasharray="3.2 3.2"
+              strokeLinecap="round"
+            />
+            <path
+              d="M33 36 Q44 27 40 16"
+              fill="none"
+              stroke="#CBD5E1"
+              strokeWidth="1"
+              strokeLinecap="round"
+            />
+            {/* Crisp white sitting body + subtle silver-grey tabby saddle & flank stripes */}
+            <ellipse cx="23" cy="32" rx="11.5" ry="12" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+            <path
+              d="M25 22 Q33 26 32.5 36 Q28 38 25.5 34 Q27 27 23 22 Z"
+              fill="#94A3B8"
+              fillOpacity="0.85"
+            />
+            <path
+              d="M28 26.5 L33.5 27.5 M28.5 31 L33.8 32 M27.5 35 L32 36"
+              stroke="#475569"
+              strokeWidth="1.3"
+              strokeLinecap="round"
+            />
+            {/* Tucked white front paws */}
+            <ellipse cx="18" cy="42.5" rx="3.5" ry="2.2" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+            <ellipse cx="28" cy="42.5" rx="3.5" ry="2.2" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+            {/* Warm burgundy collar & gold bell */}
+            <path d="M15 24 Q23 27 31 24" fill="none" stroke="#9E3545" strokeWidth="2.8" strokeLinecap="round" />
+            <circle cx="23" cy="27.3" r="2" fill="#E2C78E" stroke="#A5854D" strokeWidth="0.7" />
+            {/* Grey-tabby tipped pointed ears + pink inner ears */}
+            <polygon points="14,13 15.5,2.5 21.5,9.5" fill="#94A3B8" stroke="#64748B" strokeWidth="1.1" strokeLinejoin="round" />
+            <polygon points="24.5,9.5 30.5,2.5 32,13" fill="#94A3B8" stroke="#64748B" strokeWidth="1.1" strokeLinejoin="round" />
+            <polygon points="15.8,11 16.5,5.2 20,9.2" fill="#F9A8D4" />
+            <polygon points="26,9.2 29.5,5.2 30.2,11" fill="#F9A8D4" />
+            {/* White head with classic tabby cap & forehead "M" markings */}
+            <circle cx="23" cy="16" r="9.5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+            <path
+              d="M14.2 13.5 C15.8 7.6 30.2 7.6 31.8 13.5 C28.5 11.4 25.5 11.5 23 13.2 C20.5 11.5 17.5 11.4 14.2 13.5 Z"
+              fill="#94A3B8"
+            />
+            {/* Forehead tabby "M" stripes & cheek tabby ticks */}
+            <path
+              d="M23 7.6 L23 11.2 M20.2 8.2 L21 11.3 M25.8 8.2 L25 11.3"
+              stroke="#475569"
+              strokeWidth="1.15"
+              strokeLinecap="round"
+            />
+            <path
+              d="M14.2 15.6 L16.2 16 M31.8 15.6 L29.8 16"
+              stroke="#64748B"
+              strokeWidth="1"
+              strokeLinecap="round"
+            />
+            {/* Expressive dark eyes + white catchlights */}
+            <circle cx="19.4" cy="16" r="1.5" fill="#1E1B18" />
+            <circle cx="26.6" cy="16" r="1.5" fill="#1E1B18" />
+            <circle cx="19.9" cy="15.4" r="0.5" fill="#FFFFFF" />
+            <circle cx="27.1" cy="15.4" r="0.5" fill="#FFFFFF" />
+            {/* Soft blush, pink nose & cute whiskers */}
+            <ellipse cx="17" cy="18.8" rx="1.7" ry="1" fill="#FBCFE8" />
+            <ellipse cx="29" cy="18.8" rx="1.7" ry="1" fill="#FBCFE8" />
+            <polygon points="21.8,18.2 24.2,18.2 23,19.7" fill="#F472B6" />
+            <g stroke="#94A3B8" strokeWidth="0.8" strokeLinecap="round">
+              <line x1="11" y1="17.5" x2="16" y2="18" />
+              <line x1="11" y1="19.8" x2="16" y2="19.5" />
+              <line x1="30" y1="18" x2="35" y2="17.5" />
+              <line x1="30" y1="19.5" x2="35" y2="19.8" />
+            </g>
+          </g>
+        )}
+
         {config.petCompanion === 'twoWhiteCats' && (
           <g>
             {/* Left White Cat */}

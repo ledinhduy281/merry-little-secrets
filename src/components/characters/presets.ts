@@ -19,7 +19,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'cream',
   },
   {
-    // 2. Đình Duy - Nam, tóc ngắn, đeo kính
+    // 2. Đình Duy - Nam, tóc ngắn, đeo kính, 1 bé mèo mướp trắng
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
@@ -32,6 +32,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     posture: 'presenting',
     hat: 'none',
     accessory: 'giftBox',
+    petCompanion: 'whiteTabbyCat',
     scarfVisible: true,
     idleMotion: 'hug-gift',
     entranceMotion: 'gift-flourish',

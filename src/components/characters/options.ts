@@ -207,6 +207,7 @@ export const MOUTH_STYLE_OPTIONS: Array<{ value: MouthStyle; label: string }> = 
 
 export const PET_COMPANION_OPTIONS: Array<{ value: PetCompanion; label: string }> = [
   { value: 'none', label: 'Không có thú cưng' },
+  { value: 'whiteTabbyCat', label: '1 bé mèo mướp trắng' },
   { value: 'twoWhiteCats', label: '2 bé mèo trắng' },
   { value: 'twoCorgis', label: '2 bé chó Corgi' },
   { value: 'threeDogsBlackYellow', label: '2 chó đen & 1 chó vàng' },
