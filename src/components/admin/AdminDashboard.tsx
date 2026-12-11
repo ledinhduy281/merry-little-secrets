@@ -24,6 +24,7 @@ import {
   ShieldCheck,
   Square,
   Trash2,
+  UserMinus,
   Users,
 } from 'lucide-react';
 import { CharacterSvg } from '@/components/characters/CharacterSvg';
@@ -95,6 +96,14 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
   // Reset modal
   const [showResetModal, setShowResetModal] = useState(false);
   const [resetConfirmText, setResetConfirmText] = useState('');
+
+  // Withdrawal & auto-splice modal/state (when event is open & >= 1 drawn)
+  const [pendingWithdraw, setPendingWithdraw] = useState<PublicParticipantDto | null>(null);
+  const [withdrawing, setWithdrawing] = useState(false);
+  const [withdrawReport, setWithdrawReport] = useState<{
+    withdrawnName: string;
+    reopenedParticipants: Array<{ id: string; fullName: string }>;
+  } | null>(null);
 
   // Single-row masked results reveal state
   const [resultsMode, setResultsMode] = useState<'live' | 'sandbox'>('live');
@@ -311,6 +320,36 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
     }
     showToast('ok', `Đã xóa “${p.fullName}” khỏi danh sách.`);
     await loadOverview();
+  };
+
+  const handleConfirmWithdraw = async () => {
+    if (!pendingWithdraw || withdrawing) return;
+    setWithdrawing(true);
+    try {
+      const res = await fetch(`/api/admin/participants/${pendingWithdraw.id}/withdraw`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ confirm: true, mode: 'live' }),
+      });
+      const json = (await res.json()) as {
+        error?: string;
+        withdrawnName?: string;
+        reopenedParticipants?: Array<{ id: string; fullName: string }>;
+      };
+      if (!res.ok) {
+        showToast('err', json.error ?? 'Không thể thực hiện rút lui & nối vòng.');
+        return;
+      }
+      setWithdrawReport({
+        withdrawnName: json.withdrawnName ?? pendingWithdraw.fullName,
+        reopenedParticipants: json.reopenedParticipants ?? [],
+      });
+      setPendingWithdraw(null);
+      showToast('ok', `Đã cho “${pendingWithdraw.fullName}” rút lui và tự động nối lại vòng!`);
+      await loadOverview();
+    } finally {
+      setWithdrawing(false);
+    }
   };
 
   const handleSaveEvent = async (e: React.FormEvent) => {
@@ -739,8 +778,38 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
 
               {event.status === 'open' && stats.drawn > 0 && (
                 <p className="mt-3 text-xs text-[#6B5144]">
-                  Lưu ý: Sự kiện đã có người bốc thăm. Bạn vẫn có thể <strong>thêm người mới</strong> (nếu còn người chưa bốc) và sửa tên/nhân vật, nhưng <strong>không thể xóa</strong> thành viên để bảo vệ lượt quà đã mở.
+                  Lưu ý: Sự kiện đã có người bốc thăm. Bạn vẫn có thể <strong>thêm người mới</strong> (nếu còn người chưa bốc), sửa tên/nhân vật, hoặc dùng <strong>Rút lui & Nối vòng</strong> để gỡ người nghỉ giữa chừng mà không làm ảnh hưởng người khác.
                 </p>
+              )}
+
+              {withdrawReport && (
+                <div className="mt-3 flex items-start justify-between gap-3 rounded-2xl border border-[#234D3C]/25 bg-[#234D3C]/8 p-3.5 text-xs text-[#234D3C]">
+                  <div>
+                    <p className="font-semibold">
+                      Đã xử lý rút lui cho “{withdrawReport.withdrawnName}” & nối lại vòng thành công!
+                    </p>
+                    {withdrawReport.reopenedParticipants.length === 0 ? (
+                      <p className="mt-1 text-[#6B5144]">
+                        Người giữ lượt tặng trước đó <strong>chưa bốc thăm</strong>, nên hệ thống đã tự chuyển âm thầm — không cần nhắn ai bốc lại.
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-[#9E3545]">
+                        Bạn chỉ cần nhắn riêng cho{' '}
+                        <strong>
+                          {withdrawReport.reopenedParticipants.map((r) => r.fullName).join(', ')}
+                        </strong>{' '}
+                        vào lại trang chủ để mở hộp quà mới (vì trước đó người này đã bốc trúng {withdrawReport.withdrawnName}); mọi thành viên còn lại giữ nguyên 100%.
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setWithdrawReport(null)}
+                    className="shrink-0 rounded-full border border-[#6B5144]/25 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#6B5144] hover:text-[#234D3C]"
+                  >
+                    Đóng
+                  </button>
+                </div>
               )}
             </div>
 
@@ -749,6 +818,10 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                 const origIdx = overview.participants.findIndex((x) => x.id === p.id);
                 const canDelete =
                   event.status === 'draft' || (event.status === 'open' && stats.drawn === 0);
+                const canWithdraw =
+                  event.status === 'open' &&
+                  stats.drawn > 0 &&
+                  overview.participants.length >= 3;
 
                 return (
                   <div
@@ -796,6 +869,17 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                           >
                             <Trash2 className="h-3 w-3" />
                             <span>Xóa</span>
+                          </button>
+                        )}
+
+                        {canWithdraw && (
+                          <button
+                            type="button"
+                            onClick={() => setPendingWithdraw(p)}
+                            className="inline-flex items-center gap-1 rounded-full border border-[#9E3545]/35 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#9E3545] hover:bg-[#9E3545]/10"
+                          >
+                            <UserMinus className="h-3 w-3" />
+                            <span>Rút lui & Nối vòng</span>
                           </button>
                         )}
                       </div>
@@ -1234,6 +1318,48 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
               >
                 <Eye className="h-3.5 w-3.5" />
                 <span>{revealing ? 'Đang mở…' : 'Xác nhận xem 1 dòng này'}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Confirmation Modal for Withdraw & Auto-Splice */}
+      {pendingWithdraw && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+        >
+          <div className="card-paper w-full max-w-md rounded-3xl p-6">
+            <div className="flex items-center gap-2 text-[#9E3545]">
+              <UserMinus className="h-5 w-5" />
+              <h3 className="font-editorial text-xl font-semibold">
+                Rút lui & Nối vòng tự động?
+              </h3>
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-[#6B5144]">
+              Bạn sắp gỡ <strong>{pendingWithdraw.fullName}</strong> khỏi sự kiện đang mở:
+            </p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-[#6B5144]">
+              <li>Nếu người tặng quà cho {pendingWithdraw.fullName} <strong>chưa bốc</strong>, hệ thống tự chuyển sang người nhận tiếp theo trong im lặng.</li>
+              <li>Nếu người đó <strong>đã bốc trúng {pendingWithdraw.fullName}</strong>, hệ thống mở lại đúng 1 lượt bốc mới cho họ (tất cả những người khác giữ nguyên 100%).</li>
+            </ul>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setPendingWithdraw(null)}
+                className="rounded-full border border-[#6B5144]/30 px-4 py-2 text-xs font-semibold text-[#6B5144]"
+              >
+                Hủy
+              </button>
+              <button
+                type="button"
+                disabled={withdrawing}
+                onClick={handleConfirmWithdraw}
+                className="rounded-full bg-[#9E3545] px-5 py-2 text-xs font-semibold text-white hover:bg-[#B5495A] disabled:opacity-50"
+              >
+                {withdrawing ? 'Đang nối vòng…' : 'Xác nhận rút lui & Nối vòng'}
               </button>
             </div>
           </div>

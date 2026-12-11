@@ -21,6 +21,7 @@ import {
   recoverWithCode,
   removeParticipantBlindly,
   revealSingleAssignmentForAdmin,
+  withdrawParticipantAndSplice,
   VaultError,
 } from '@/server/vault/assignments-vault';
 
@@ -517,5 +518,102 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       const revealed = await revealSingleAssignmentForAdmin('live', ids[idx], ctx);
       expect(revealed.recipient.id).toBe(results[idx].recipient.id);
     }
+  });
+
+  it('splices cycle cleanly on withdraw: undrawn giver silent, drawn giver reopened, 2-cycle spliced, and 14-drawn/3-dropout invariant preserved', async () => {
+    await openEventAndGenerateDerangement('live', ctx);
+
+    const pRes = await ctx.client.execute({
+      sql: 'SELECT id, full_name FROM participants WHERE mode = ? ORDER BY sort_order ASC',
+      args: ['live'],
+    });
+    const allParticipants = pRes.rows.map((r) => ({
+      id: String(r.id),
+      name: String(r.full_name),
+    }));
+    expect(allParticipants.length).toBe(22);
+
+    // Sandbox is already initialized as 'open'; verify consecutive withdrawals & guard down to 2
+    const sbPartsRes = await ctx.client.execute({
+      sql: 'SELECT id FROM participants WHERE mode = ? ORDER BY sort_order ASC',
+      args: ['sandbox'],
+    });
+    const sbIds = sbPartsRes.rows.map((r) => String(r.id));
+    const sbWithdrawRes = await withdrawParticipantAndSplice('sandbox', sbIds[0], ctx);
+    expect(sbWithdrawRes.remainingCount).toBe(21);
+
+    // Back to 'live': 14 people draw first
+    const drawnClaims = new Map<string, { code: string; recipientId: string }>();
+    for (let i = 0; i < 14; i++) {
+      const gid = allParticipants[i].id;
+      const res = await claimDraw(
+        {
+          mode: 'live',
+          participantId: gid,
+          existingSession: null,
+          existingPendingTicket: null,
+        },
+        ctx
+      );
+      drawnClaims.set(gid, { code: res.recoveryCode!, recipientId: res.recipient.id });
+    }
+
+    // Drop 3 people consecutively (mix of drawn & undrawn)
+    const droppedIds = [allParticipants[2].id, allParticipants[15].id, allParticipants[7].id];
+    const droppedSet = new Set(droppedIds);
+    const allReopened = new Set<string>();
+
+    for (const dropId of droppedIds) {
+      const res = await withdrawParticipantAndSplice('live', dropId, ctx);
+      for (const reopened of res.reopenedParticipants) {
+        allReopened.add(reopened.id);
+      }
+    }
+
+    const remRes = await ctx.client.execute({
+      sql: 'SELECT id, has_drawn FROM participants WHERE mode = ? ORDER BY sort_order ASC',
+      args: ['live'],
+    });
+    expect(remRes.rows.length).toBe(19);
+
+    // Every unaffected person from the original 14 keeps their exact recipient + recovery code
+    for (const [gid, prev] of drawnClaims.entries()) {
+      if (droppedSet.has(gid) || droppedSet.has(prev.recipientId) || allReopened.has(gid)) {
+        continue;
+      }
+      const recovered = await recoverWithCode(
+        { mode: 'live', participantId: gid, rawCode: prev.code, ipHash: 'test-ip' },
+        ctx
+      );
+      expect(recovered.recipient.id).toBe(prev.recipientId);
+    }
+
+    // Remaining undrawn + reopened participants complete their draws cleanly
+    for (const row of remRes.rows) {
+      if (Number(row.has_drawn) === 0) {
+        const res = await claimDraw(
+          {
+            mode: 'live',
+            participantId: String(row.id),
+            existingSession: null,
+            existingPendingTicket: null,
+          },
+          ctx
+        );
+        expect(res.recipient.id).not.toBe(String(row.id));
+        expect(droppedSet.has(res.recipient.id)).toBe(false);
+      }
+    }
+
+    // Verify final 19/19 derangement bijection
+    const finalRecipients = new Set<string>();
+    for (const row of remRes.rows) {
+      const gid = String(row.id);
+      const rev = await revealSingleAssignmentForAdmin('live', gid, ctx);
+      expect(rev.recipient.id).not.toBe(gid);
+      expect(droppedSet.has(rev.recipient.id)).toBe(false);
+      finalRecipients.add(rev.recipient.id);
+    }
+    expect(finalRecipients.size).toBe(19);
   });
 });

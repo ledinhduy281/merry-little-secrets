@@ -72,6 +72,13 @@ export interface AdminRevealedAssignment {
   claimedAt: number | null;
 }
 
+export interface WithdrawParticipantResult {
+  withdrawnId: string;
+  withdrawnName: string;
+  remainingCount: number;
+  reopenedParticipants: Array<{ id: string; fullName: string }>;
+}
+
 export interface ClaimDrawResult {
   idempotent: boolean;
   giver: PublicParticipantView;
@@ -462,6 +469,182 @@ export async function removeParticipantBlindly(
         });
       }
     }
+  });
+}
+
+/**
+ * Safely withdraws a participant while the event is Open (even after others have drawn)
+ * by splicing the Secret Santa cycle around them.
+ * - If their Secret Santa (A) hasn't drawn yet, A is silently re-pointed to X's recipient (B).
+ * - If A already drew X, A's single draw is reopened with recipient B (A's old session invalidated).
+ * - If A <-> X form a 2-cycle, splices cleanly via another participant U (preferring undrawn).
+ */
+export async function withdrawParticipantAndSplice(
+  mode: AppMode,
+  participantId: string,
+  ctx: DbContext = getDbContext()
+): Promise<WithdrawParticipantResult> {
+  return runWriteTx(ctx, async (tx) => {
+    const cfgRes = await tx.execute({
+      sql: 'SELECT status, event_round FROM event_config WHERE mode = ? LIMIT 1',
+      args: [mode],
+    });
+    const cfg = cfgRes.rows[0];
+    if (!cfg || String(cfg.status) !== 'open') {
+      throw new VaultError(
+        'INVALID_STATE',
+        409,
+        'Chỉ có thể rút lui & nối vòng khi sự kiện đang mở.'
+      );
+    }
+    const eventRound = Number(cfg.event_round);
+
+    const [partRes, assignRes] = await Promise.all([
+      tx.execute({
+        sql: 'SELECT id, full_name, has_drawn FROM participants WHERE mode = ? ORDER BY sort_order ASC, created_at ASC',
+        args: [mode],
+      }),
+      tx.execute({
+        sql: `SELECT id, giver_id, unclaimed_recipient_enc, admin_recipient_enc
+              FROM assignments WHERE mode = ?`,
+        args: [mode],
+      }),
+    ]);
+
+    const partById = new Map<string, { id: string; fullName: string; hasDrawn: boolean }>();
+    for (const row of partRes.rows) {
+      partById.set(String(row.id), {
+        id: String(row.id),
+        fullName: String(row.full_name),
+        hasDrawn: Boolean(Number(row.has_drawn)),
+      });
+    }
+
+    const withdrawn = partById.get(participantId);
+    if (!withdrawn) {
+      throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thành viên này.');
+    }
+
+    if (partById.size < 3) {
+      throw new VaultError(
+        'NEED_MORE_PARTICIPANTS',
+        400,
+        'Cần giữ lại ít nhất 2 thành viên khi sự kiện đang mở.'
+      );
+    }
+
+    const appKey = getAppEncryptionKey();
+    const assignByGiver = new Map<string, { assignId: string; recipientId: string }>();
+    const giverByRecipient = new Map<string, string>();
+
+    for (const row of assignRes.rows) {
+      const giverId = String(row.giver_id);
+      const cipher = row.admin_recipient_enc ?? row.unclaimed_recipient_enc;
+      if (!cipher) {
+        throw new VaultError(
+          'INVALID_STATE',
+          500,
+          'Thiếu dữ liệu mã hóa ghép cặp để nối vòng tự động.'
+        );
+      }
+      const recipientId = decryptCompact(appKey, String(cipher));
+      assignByGiver.set(giverId, { assignId: String(row.id), recipientId });
+      giverByRecipient.set(recipientId, giverId);
+    }
+
+    const xAssign = assignByGiver.get(participantId);
+    const giverOfXId = giverByRecipient.get(participantId);
+    if (!xAssign || !giverOfXId) {
+      throw new VaultError(
+        'INVALID_STATE',
+        500,
+        'Không tìm thấy mắt xích ghép cặp của thành viên này.'
+      );
+    }
+
+    const bId = xAssign.recipientId;
+    const updates: Array<{ giverId: string; newRecipientId: string }> = [];
+
+    if (giverOfXId !== bId) {
+      // Standard case: A -> X -> B becomes A -> B
+      updates.push({ giverId: giverOfXId, newRecipientId: bId });
+    } else {
+      // 2-cycle case: A <-> X. Splice via U -> R so U -> A and A -> R
+      const others = Array.from(partById.values()).filter(
+        (p) => p.id !== participantId && p.id !== giverOfXId && assignByGiver.has(p.id)
+      );
+      if (others.length === 0) {
+        throw new VaultError(
+          'INVALID_STATE',
+          500,
+          'Không tìm thấy thành viên phù hợp để nối vòng.'
+        );
+      }
+      const undrawnOthers = others.filter((p) => !p.hasDrawn);
+      const pool = undrawnOthers.length > 0 ? undrawnOthers : others;
+      const pickedU = pool[crypto.randomInt(0, pool.length)];
+      const uAssign = assignByGiver.get(pickedU.id)!;
+      updates.push({ giverId: pickedU.id, newRecipientId: giverOfXId });
+      updates.push({ giverId: giverOfXId, newRecipientId: uAssign.recipientId });
+    }
+
+    const now = Date.now();
+    const reopenedParticipants: Array<{ id: string; fullName: string }> = [];
+    const batchWrites: Array<{ sql: string; args: Array<string | number | null> }> = [
+      { sql: 'DELETE FROM assignments WHERE mode = ? AND giver_id = ?', args: [mode, participantId] },
+      { sql: 'DELETE FROM participant_sessions WHERE mode = ? AND participant_id = ?', args: [mode, participantId] },
+      { sql: 'DELETE FROM participants WHERE id = ? AND mode = ?', args: [participantId, mode] },
+    ];
+
+    for (const { giverId, newRecipientId } of updates) {
+      const giverAssign = assignByGiver.get(giverId);
+      const giverPart = partById.get(giverId);
+      if (!giverAssign || !giverPart) {
+        throw new VaultError('INVALID_STATE', 500, 'Dữ liệu thành viên nối vòng không hợp lệ.');
+      }
+
+      const newEnc = encryptCompact(appKey, newRecipientId);
+      const newTag = makeUnclaimedTag(mode, eventRound, newRecipientId);
+
+      batchWrites.push({
+        sql: `UPDATE assignments
+              SET unclaimed_recipient_enc = ?,
+                  unclaimed_recipient_tag = ?,
+                  admin_recipient_enc = ?,
+                  sealed_recipient_ct = NULL,
+                  sealed_iv = NULL,
+                  sealed_tag = NULL,
+                  seal_salt = NULL,
+                  auth_salt = NULL,
+                  recovery_code_hash = NULL,
+                  claimed_at = NULL
+              WHERE id = ? AND mode = ?`,
+        args: [newEnc, newTag, newEnc, giverAssign.assignId, mode],
+      });
+
+      if (giverPart.hasDrawn) {
+        batchWrites.push({
+          sql: `UPDATE participants
+                SET has_drawn = 0, drawn_at = NULL, ticket_confirmed = 0, updated_at = ?
+                WHERE id = ? AND mode = ?`,
+          args: [now, giverId, mode],
+        });
+        batchWrites.push({
+          sql: 'DELETE FROM participant_sessions WHERE mode = ? AND participant_id = ?',
+          args: [mode, giverId],
+        });
+        reopenedParticipants.push({ id: giverPart.id, fullName: giverPart.fullName });
+      }
+    }
+
+    await tx.batch(batchWrites);
+
+    return {
+      withdrawnId: withdrawn.id,
+      withdrawnName: withdrawn.fullName,
+      remainingCount: partById.size - 1,
+      reopenedParticipants,
+    };
   });
 }
 
