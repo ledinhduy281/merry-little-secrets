@@ -1813,31 +1813,29 @@ export function CharacterSvg({
               <path d="M19.8 15.6 Q21 18.2 22.2 15.6 Z" fill="#F472B6" />
             </g>
 
-            {/* Dog 3 (Right): Perky Pointed-Ear Black Puppy with Gold Collar */}
+            {/* Dog 3 (Right): All-Black Floppy-Ear Puppy with Gold Collar */}
             <g transform="translate(154, 212)">
               <ellipse cx="23" cy="43" rx="14.5" ry="3.4" fill="#6B5144" fillOpacity="0.16" />
-              <path d="M34 35 Q43 27 39 17" fill="none" stroke="#1E242B" strokeWidth="3.8" strokeLinecap="round" />
-              <ellipse cx="23" cy="31" rx="11.5" ry="11.5" fill="#1E242B" stroke="#0F172A" strokeWidth="1.1" />
-              {/* Cute snowy white chest spot */}
-              <ellipse cx="23" cy="31.5" rx="4.5" ry="5.8" fill="#F1F5F9" />
-              <ellipse cx="18" cy="41.5" rx="3.4" ry="2.2" fill="#334155" />
-              <ellipse cx="28" cy="41.5" rx="3.4" ry="2.2" fill="#334155" />
+              <path d="M34 35 Q43 27 39 17" fill="none" stroke="#111827" strokeWidth="3.8" strokeLinecap="round" />
+              <ellipse cx="23" cy="31" rx="11.5" ry="11.5" fill="#111827" stroke="#090D16" strokeWidth="1.1" />
+              {/* Subtle all-black chest shading */}
+              <ellipse cx="23" cy="32.5" rx="5" ry="6.5" fill="#1F2937" />
+              <ellipse cx="18" cy="41.5" rx="3.4" ry="2.2" fill="#1F2937" stroke="#090D16" strokeWidth="0.7" />
+              <ellipse cx="28" cy="41.5" rx="3.4" ry="2.2" fill="#1F2937" stroke="#090D16" strokeWidth="0.7" />
               {/* Champagne-gold collar */}
               <path d="M15 23 Q23 26 31 23" fill="none" stroke="#C7A66B" strokeWidth="2.8" strokeLinecap="round" />
               <circle cx="23" cy="26.3" r="1.9" fill="#9E3545" />
-              {/* Upright pointed ears */}
-              <polygon points="14,12 15.5,2 21.5,9" fill="#1E242B" stroke="#0F172A" strokeWidth="1" strokeLinejoin="round" />
-              <polygon points="24.5,9 30.5,2 32,12" fill="#1E242B" stroke="#0F172A" strokeWidth="1" strokeLinejoin="round" />
-              <polygon points="15.8,10.5 16.5,4.8 20,9" fill="#475569" />
-              <polygon points="26,9 29.5,4.8 30.2,10.5" fill="#475569" />
-              {/* Head + muzzle */}
-              <circle cx="23" cy="15.5" r="9.5" fill="#1E242B" stroke="#0F172A" strokeWidth="1.1" />
-              <ellipse cx="23" cy="18.2" rx="5.1" ry="3.7" fill="#475569" />
+              {/* Floppy rounded puppy ears */}
+              <ellipse cx="13" cy="16.5" rx="3.6" ry="6.7" transform="rotate(16 13 16.5)" fill="#090D16" />
+              <ellipse cx="33" cy="16.5" rx="3.6" ry="6.7" transform="rotate(-16 33 16.5)" fill="#090D16" />
+              {/* All-black puppy head + dark-charcoal snout */}
+              <circle cx="23" cy="15.5" r="9.5" fill="#111827" stroke="#090D16" strokeWidth="1.1" />
+              <ellipse cx="23" cy="18.2" rx="5" ry="3.7" fill="#27303F" />
               <circle cx="19.3" cy="14" r="1.6" fill="#FAF6EF" />
               <circle cx="26.7" cy="14" r="1.6" fill="#FAF6EF" />
-              <circle cx="19.3" cy="14.2" r="0.9" fill="#0F172A" />
-              <circle cx="26.7" cy="14.2" r="0.9" fill="#0F172A" />
-              <ellipse cx="23" cy="17.2" rx="1.8" ry="1.3" fill="#090D16" />
+              <circle cx="19.3" cy="14.2" r="0.9" fill="#090D16" />
+              <circle cx="26.7" cy="14.2" r="0.9" fill="#090D16" />
+              <ellipse cx="23" cy="17.2" rx="1.8" ry="1.3" fill="#05070B" />
               <path d="M21.6 19.6 Q23 22.8 24.4 19.6 Z" fill="#F472B6" />
             </g>
           </g>
