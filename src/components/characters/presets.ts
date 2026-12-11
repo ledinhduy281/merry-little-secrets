@@ -404,11 +404,28 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
   },
 ];
 
+const NEUTRAL_CHARACTER_BASE: CharacterConfig = {
+  skinTone: 'ivory',
+  hairStyle: 'shortCrop',
+  hairColor: 'jetBlack',
+  outfitStyle: 'cableKnit',
+  outfitPrimary: 'forestGreen',
+  outfitAccent: 'champagneGold',
+  posture: 'relaxed',
+  hat: 'none',
+  accessory: 'none',
+  idleMotion: 'hug-gift',
+  entranceMotion: 'wave-in',
+  backdropTint: 'cream',
+};
+
 export function parseCharacterConfig(rawJson: string, fallbackIndex = 0): CharacterConfig {
   try {
-    const parsed = JSON.parse(rawJson) as Partial<CharacterConfig>;
-    const base = DEFAULT_CHARACTER_PRESETS[fallbackIndex % DEFAULT_CHARACTER_PRESETS.length];
-    return { ...base, ...parsed };
+    const parsed = JSON.parse(rawJson) as Partial<CharacterConfig> | null;
+    if (parsed && typeof parsed === 'object') {
+      return { ...NEUTRAL_CHARACTER_BASE, ...parsed };
+    }
+    return DEFAULT_CHARACTER_PRESETS[fallbackIndex % DEFAULT_CHARACTER_PRESETS.length];
   } catch {
     return DEFAULT_CHARACTER_PRESETS[fallbackIndex % DEFAULT_CHARACTER_PRESETS.length];
   }

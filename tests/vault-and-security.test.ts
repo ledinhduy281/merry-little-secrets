@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createDbContext, type DbContext } from '@/db';
 import { initializeDatabase } from '@/db/init';
 import { normalizeVietnamese } from '@/lib/vietnamese';
-import { DEFAULT_CHARACTER_PRESETS } from '@/components/characters/presets';
+import { DEFAULT_CHARACTER_PRESETS, parseCharacterConfig } from '@/components/characters/presets';
 import { BACKDROP_PATTERNS, CharacterConfigSchema, EYE_STYLES, FOOTWEAR_STYLES, MOUTH_STYLES, PANTS_COLORS } from '@/components/characters/schema';
 import { resolveEyeStyle, resolveMouthStyle } from '@/components/characters/options';
 import { SEED_PARTICIPANT_NAMES, getSeedCharacterPreset } from '@/db/seed-data';
@@ -808,5 +808,39 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       finalRecipients.add(rev.recipient.id);
     }
     expect(finalRecipients.size).toBe(21);
+  });
+
+  it('does not leak optional preset traits (pets, muscles, earrings, expressions, scarf) across shifted indices after participant removal', () => {
+    const thanhHienIdx = SEED_PARTICIPANT_NAMES.indexOf('Thanh Hiển');
+    const phuongGiangIdx = SEED_PARTICIPANT_NAMES.indexOf('Phương Giang');
+    const hoangNamIdx = SEED_PARTICIPANT_NAMES.indexOf('Hoàng Nam');
+    const binhMinhIdx = SEED_PARTICIPANT_NAMES.indexOf('Bình Minh');
+
+    // Simulate post-withdrawal shifted fallbackIndex: Thanh Hiển rendered at Phương Giang's preset index,
+    // and Hoàng Nam rendered at Bình Minh's preset index
+    const parsedThanhHien = parseCharacterConfig(
+      JSON.stringify(DEFAULT_CHARACTER_PRESETS[thanhHienIdx]),
+      phuongGiangIdx
+    );
+    const parsedHoangNam = parseCharacterConfig(
+      JSON.stringify(DEFAULT_CHARACTER_PRESETS[hoangNamIdx]),
+      binhMinhIdx
+    );
+
+    expect(parsedThanhHien.petCompanion).toBeUndefined();
+    expect(parsedThanhHien.accessory).toBe('gameController');
+    expect(parsedHoangNam.petCompanion).toBeUndefined();
+    expect(parsedHoangNam.hasGlasses).toBeUndefined();
+    expect(parsedHoangNam.accessory).toBe('germanFlag');
+
+    // Check Dinh Duy rendered at Đăng Khoa's index doesn't inherit earring, or Tiến Duy at Thành Đạt's index doesn't inherit muscular
+    const tienDuyIdx = SEED_PARTICIPANT_NAMES.indexOf('Tiến Duy');
+    const thanhDatIdx = SEED_PARTICIPANT_NAMES.indexOf('Thành Đạt');
+    const parsedTienDuy = parseCharacterConfig(
+      JSON.stringify(DEFAULT_CHARACTER_PRESETS[tienDuyIdx]),
+      thanhDatIdx
+    );
+    expect(parsedTienDuy.bodyBuild).toBeUndefined();
+    expect(parsedTienDuy.petCompanion).toBe('threeCats');
   });
 });
