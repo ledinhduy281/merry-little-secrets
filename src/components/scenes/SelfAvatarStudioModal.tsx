@@ -19,6 +19,7 @@ import {
   MOUTH_STYLE_OPTIONS,
   OUTFIT_STYLE_OPTIONS,
   PANTS_COLOR_OPTIONS,
+  PET_COMPANION_OPTIONS,
   SKIN_OPTIONS,
   resolveEyeStyle,
   resolveMouthStyle,
@@ -40,6 +41,7 @@ import type {
   OutfitColor,
   OutfitStyle,
   PantsColor,
+  PetCompanion,
   SkinTone,
 } from '@/components/characters/types';
 import { exportCharacterSvgFile, exportCharacterSvgToPng } from '@/lib/avatar-export';
@@ -340,6 +342,14 @@ export function SelfAvatarStudioModal({
                 onChange={(v) => update('backdropPattern', v as BackdropPattern)}
                 options={BACKDROP_PATTERN_OPTIONS}
               />
+              <div className="sm:col-span-2">
+                <SelectField
+                  label="Thú cưng đi cùng"
+                  value={config.petCompanion ?? 'none'}
+                  onChange={(v) => update('petCompanion', v as PetCompanion)}
+                  options={PET_COMPANION_OPTIONS}
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 pt-1 sm:grid-cols-4">

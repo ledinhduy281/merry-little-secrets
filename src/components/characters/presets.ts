@@ -92,7 +92,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'pine',
   },
   {
-    // 6. Phương Giang - Nữ, tóc dài, đeo kính, đeo tai nghe màu cam
+    // 6. Phương Giang - Nữ, tóc dài, đeo kính, đeo tai nghe màu cam, 2 bé chó Corgi
     skinTone: 'ivory',
     genderStyle: 'feminine',
     hairStyle: 'longStraight',
@@ -105,6 +105,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     posture: 'cheerful',
     hat: 'none',
     accessory: 'orangeHeadphones',
+    petCompanion: 'twoCorgis',
     idleMotion: 'head-tilt',
     entranceMotion: 'cozy-peek',
     backdropTint: 'gold',
@@ -286,7 +287,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'cocoa',
   },
   {
-    // 17. Xuân Quang - Nam, tóc ngắn, cười hết miệng
+    // 17. Xuân Quang - Nam, tóc ngắn, cười hết miệng, 2 bé mèo trắng
     skinTone: 'ivory',
     genderStyle: 'masculine',
     expression: 'bigLaugh',
@@ -299,6 +300,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     posture: 'cheerful',
     hat: 'none',
     accessory: 'none',
+    petCompanion: 'twoWhiteCats',
     idleMotion: 'wave',
     entranceMotion: 'gentle-hop',
     backdropTint: 'gold',
@@ -379,7 +381,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'pine',
   },
   {
-    // 22. Trường Vũ - Nam, đeo kính, tóc ngắn, mặc áo khoác xanh dương, uống trà sữa Chagee
+    // 22. Trường Vũ - Nam, đeo kính, tóc ngắn, mặc áo khoác xanh dương, uống trà sữa Chagee, 2 chó đen & 1 chó vàng
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
@@ -392,6 +394,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     posture: 'cheerful',
     hat: 'none',
     accessory: 'chageeTea',
+    petCompanion: 'threeDogsBlackYellow',
     idleMotion: 'sip-cocoa',
     entranceMotion: 'cozy-peek',
     backdropTint: 'cream',

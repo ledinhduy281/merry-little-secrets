@@ -1475,7 +1475,8 @@ export function CharacterSvg({
         </g>
 
         {/* Three Cute Cats sitting around feet (Tiến Duy) */}
-        {config.accessory === 'threeCats' && (
+        {config.accessory === 'threeCats' &&
+          (!config.petCompanion || config.petCompanion === 'none') && (
           <g>
             {/* Cat 1: Ginger tabby (left) */}
             <g transform="translate(46, 212)">
@@ -1507,6 +1508,249 @@ export function CharacterSvg({
               <polygon points="23,9 28,3 30,12" fill="#475569" />
               <circle cx="19" cy="17" r="1.3" fill="#FEF08A" />
               <circle cx="25" cy="17" r="1.3" fill="#FEF08A" />
+            </g>
+          </g>
+        )}
+        {/* Pet Companions: 2 White Cats (Xuân Quang), 2 Corgis (Phương Giang), 2 Black + 1 Yellow Dogs (Trường Vũ) */}
+        {config.petCompanion === 'twoWhiteCats' && (
+          <g>
+            {/* Left White Cat */}
+            <g transform="translate(34, 212)">
+              {/* Ground shadow */}
+              <ellipse cx="24" cy="43" rx="14" ry="3.5" fill="#6B5144" fillOpacity="0.14" />
+              {/* Curled fluffy white tail */}
+              <path
+                d="M12 36 Q1 29 5 18"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="4.6"
+                strokeLinecap="round"
+              />
+              <path
+                d="M12 36 Q1 29 5 18"
+                fill="none"
+                stroke="#CBD5E1"
+                strokeWidth="1.1"
+                strokeLinecap="round"
+              />
+              {/* Plump sitting body */}
+              <ellipse cx="24" cy="31" rx="11.5" ry="12" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+              {/* Tucked front paws */}
+              <ellipse cx="19" cy="41.5" rx="3.4" ry="2.2" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+              <ellipse cx="29" cy="41.5" rx="3.4" ry="2.2" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+              {/* Festive collar & gold bell */}
+              <path d="M16 23 Q24 26 32 23" fill="none" stroke="#9E3545" strokeWidth="2.8" strokeLinecap="round" />
+              <circle cx="24" cy="26.5" r="2.1" fill="#E2C78E" stroke="#A5854D" strokeWidth="0.7" />
+              {/* Ears */}
+              <polygon points="15,12 16.5,2 22.5,9" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" strokeLinejoin="round" />
+              <polygon points="25.5,9 31.5,2 33,12" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" strokeLinejoin="round" />
+              <polygon points="16.8,10.5 17.5,4.8 21,9" fill="#F9A8D4" />
+              <polygon points="27,9 30.5,4.8 31.2,10.5" fill="#F9A8D4" />
+              {/* Head */}
+              <circle cx="24" cy="15.5" r="9.5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+              {/* Eyes + sparkles */}
+              <circle cx="20.4" cy="15" r="1.5" fill="#1E1B18" />
+              <circle cx="27.6" cy="15" r="1.5" fill="#1E1B18" />
+              <circle cx="20.9" cy="14.4" r="0.5" fill="#FFFFFF" />
+              <circle cx="28.1" cy="14.4" r="0.5" fill="#FFFFFF" />
+              {/* Cheek blush & pink nose & whiskers */}
+              <ellipse cx="18" cy="17.8" rx="1.8" ry="1" fill="#FBCFE8" />
+              <ellipse cx="30" cy="17.8" rx="1.8" ry="1" fill="#FBCFE8" />
+              <polygon points="22.8,17.2 25.2,17.2 24,18.7" fill="#F472B6" />
+              <g stroke="#94A3B8" strokeWidth="0.8" strokeLinecap="round">
+                <line x1="12" y1="16.5" x2="17" y2="17" />
+                <line x1="12" y1="18.8" x2="17" y2="18.5" />
+                <line x1="31" y1="17" x2="36" y2="16.5" />
+                <line x1="31" y1="18.5" x2="36" y2="18.8" />
+              </g>
+            </g>
+
+            {/* Right White Cat */}
+            <g transform="translate(156, 214)">
+              <ellipse cx="22" cy="41" rx="13.5" ry="3.4" fill="#6B5144" fillOpacity="0.14" />
+              <path
+                d="M32 34 Q42 27 38 16"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="4.4"
+                strokeLinecap="round"
+              />
+              <path
+                d="M32 34 Q42 27 38 16"
+                fill="none"
+                stroke="#CBD5E1"
+                strokeWidth="1.1"
+                strokeLinecap="round"
+              />
+              <ellipse cx="21" cy="29.5" rx="11" ry="11.5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+              <ellipse cx="16.5" cy="39.5" rx="3.2" ry="2.1" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+              <ellipse cx="25.5" cy="39.5" rx="3.2" ry="2.1" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1" />
+              <path d="M13.5 22 Q21 25 28.5 22" fill="none" stroke="#234D3C" strokeWidth="2.8" strokeLinecap="round" />
+              <circle cx="21" cy="25.3" r="2" fill="#E2C78E" stroke="#A5854D" strokeWidth="0.7" />
+              <polygon points="12.5,11.5 14,2 19.5,8.5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" strokeLinejoin="round" />
+              <polygon points="22.5,8.5 28,2 29.5,11.5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" strokeLinejoin="round" />
+              <polygon points="14.2,10 15,4.6 18.2,8.5" fill="#F9A8D4" />
+              <polygon points="23.8,8.5 27,4.6 27.8,10" fill="#F9A8D4" />
+              <circle cx="21" cy="15" r="9" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
+              {/* Happy curved smiling eyes */}
+              <path d="M16.5 15 Q18 13 19.5 15" fill="none" stroke="#1E1B18" strokeWidth="1.4" strokeLinecap="round" />
+              <path d="M22.5 15 Q24 13 25.5 15" fill="none" stroke="#1E1B18" strokeWidth="1.4" strokeLinecap="round" />
+              <ellipse cx="15.5" cy="17.2" rx="1.7" ry="1" fill="#FBCFE8" />
+              <ellipse cx="26.5" cy="17.2" rx="1.7" ry="1" fill="#FBCFE8" />
+              <polygon points="19.9,16.6 22.1,16.6 21,18" fill="#F472B6" />
+              <g stroke="#94A3B8" strokeWidth="0.8" strokeLinecap="round">
+                <line x1="9.5" y1="16" x2="14.5" y2="16.5" />
+                <line x1="9.5" y1="18.2" x2="14.5" y2="18" />
+                <line x1="27.5" y1="16.5" x2="32.5" y2="16" />
+                <line x1="27.5" y1="18" x2="32.5" y2="18.2" />
+              </g>
+            </g>
+          </g>
+        )}
+
+        {config.petCompanion === 'twoCorgis' && (
+          <g>
+            {/* Left Pembroke Corgi */}
+            <g transform="translate(28, 212)">
+              <ellipse cx="26" cy="43" rx="16" ry="3.6" fill="#6B5144" fillOpacity="0.15" />
+              {/* Fluffy Corgi bobtail */}
+              <circle cx="13" cy="34" r="3.6" fill="#FAF6EF" stroke="#D9822B" strokeWidth="1.2" />
+              {/* Ginger torso + snowy white chest bib */}
+              <ellipse cx="26" cy="31" rx="13" ry="11.5" fill="#D9822B" stroke="#B46218" strokeWidth="1.1" />
+              <ellipse cx="27" cy="32.5" rx="7.2" ry="9" fill="#FFFFFF" />
+              {/* Stubby white Corgi paws */}
+              <ellipse cx="20.5" cy="41.5" rx="3.8" ry="2.5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="0.9" />
+              <ellipse cx="32" cy="41.5" rx="3.8" ry="2.5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="0.9" />
+              {/* Forest-green collar */}
+              <path d="M17.5 23.5 Q26.5 26.5 35.5 23.5" fill="none" stroke="#234D3C" strokeWidth="2.8" strokeLinecap="round" />
+              <circle cx="26.5" cy="26.8" r="2" fill="#E2C78E" />
+              {/* Tall upright Corgi ears */}
+              <path d="M15 14 L13 0.5 Q18 1 22.5 9.5 Z" fill="#D9822B" stroke="#B46218" strokeWidth="1.1" strokeLinejoin="round" />
+              <path d="M29.5 9.5 Q34 1 39 0.5 L37 14 Z" fill="#D9822B" stroke="#B46218" strokeWidth="1.1" strokeLinejoin="round" />
+              <path d="M15.8 11.8 L14.8 3.6 L20.5 9.5 Z" fill="#FBCFE8" />
+              <path d="M31.5 9.5 L37.2 3.6 L36.2 11.8 Z" fill="#FBCFE8" />
+              {/* Head + white forehead blaze & muzzle */}
+              <ellipse cx="26" cy="15.5" rx="11" ry="9.5" fill="#E59842" stroke="#B46218" strokeWidth="1.1" />
+              <path d="M24 6.5 L28 6.5 L27 14 L25 14 Z" fill="#FFFFFF" />
+              <ellipse cx="26" cy="18.2" rx="6.5" ry="4.5" fill="#FFFFFF" />
+              {/* Happy eyes + button nose + pink tongue */}
+              <circle cx="21" cy="13.8" r="1.6" fill="#1E1B18" />
+              <circle cx="31" cy="13.8" r="1.6" fill="#1E1B18" />
+              <circle cx="21.5" cy="13.2" r="0.55" fill="#FFFFFF" />
+              <circle cx="31.5" cy="13.2" r="0.55" fill="#FFFFFF" />
+              <ellipse cx="26" cy="17.2" rx="2.1" ry="1.5" fill="#1E1B18" />
+              <path d="M23.8 19.6 Q26 21 28.2 19.6" fill="none" stroke="#6B5144" strokeWidth="1.1" strokeLinecap="round" />
+              <path d="M24.6 20 Q26 23.6 27.4 20 Z" fill="#F472B6" />
+            </g>
+
+            {/* Right Pembroke Corgi */}
+            <g transform="translate(154, 214)">
+              <ellipse cx="25" cy="41" rx="16" ry="3.5" fill="#6B5144" fillOpacity="0.15" />
+              <circle cx="39" cy="32" r="3.5" fill="#FAF6EF" stroke="#D9822B" strokeWidth="1.2" />
+              {/* Chubby ginger body + white belly */}
+              <ellipse cx="25" cy="29.5" rx="13" ry="11" fill="#E59842" stroke="#B46218" strokeWidth="1.1" />
+              <ellipse cx="23.5" cy="31" rx="7" ry="8.5" fill="#FFFFFF" />
+              <ellipse cx="18.5" cy="39.5" rx="3.7" ry="2.4" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="0.9" />
+              <ellipse cx="30" cy="39.5" rx="3.7" ry="2.4" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="0.9" />
+              {/* Burgundy collar */}
+              <path d="M16 22 Q24 25 32.5 22" fill="none" stroke="#9E3545" strokeWidth="2.8" strokeLinecap="round" />
+              <circle cx="24" cy="25.2" r="2" fill="#E2C78E" />
+              {/* Tall upright Corgi ears */}
+              <path d="M13 13 L11 0 Q16 0.6 20.5 9 Z" fill="#D9822B" stroke="#B46218" strokeWidth="1.1" strokeLinejoin="round" />
+              <path d="M27.5 9 Q32 0.6 37 0 L35 13 Z" fill="#D9822B" stroke="#B46218" strokeWidth="1.1" strokeLinejoin="round" />
+              <path d="M13.8 11 L12.8 3.2 L18.5 9 Z" fill="#FBCFE8" />
+              <path d="M29.5 9 L35.2 3.2 L34.2 11 Z" fill="#FBCFE8" />
+              <ellipse cx="24" cy="14.8" rx="10.5" ry="9" fill="#E59842" stroke="#B46218" strokeWidth="1.1" />
+              <path d="M22.2 6 L25.8 6 L25 13.5 L23 13.5 Z" fill="#FFFFFF" />
+              <ellipse cx="24" cy="17.5" rx="6.2" ry="4.3" fill="#FFFFFF" />
+              {/* Happy squint eyes + nose + tongue */}
+              <path d="M18 13.6 Q19.6 11.8 21.2 13.6" fill="none" stroke="#1E1B18" strokeWidth="1.5" strokeLinecap="round" />
+              <path d="M26.8 13.6 Q28.4 11.8 30 13.6" fill="none" stroke="#1E1B18" strokeWidth="1.5" strokeLinecap="round" />
+              <ellipse cx="24" cy="16.5" rx="2" ry="1.4" fill="#1E1B18" />
+              <path d="M22 18.8 Q24 20.2 26 18.8" fill="none" stroke="#6B5144" strokeWidth="1.1" strokeLinecap="round" />
+              <path d="M22.8 19.2 Q24 22.5 25.2 19.2 Z" fill="#F472B6" />
+            </g>
+          </g>
+        )}
+
+        {config.petCompanion === 'threeDogsBlackYellow' && (
+          <g>
+            {/* Dog 1 (Left): Black Puppy with Burgundy Collar */}
+            <g transform="translate(34, 212)">
+              <ellipse cx="24" cy="43" rx="14.5" ry="3.4" fill="#6B5144" fillOpacity="0.16" />
+              {/* Wagging black tail */}
+              <path d="M12 35 Q2 28 6 18" fill="none" stroke="#1F2937" strokeWidth="3.8" strokeLinecap="round" />
+              {/* Body */}
+              <ellipse cx="24" cy="31" rx="11.5" ry="11.5" fill="#1F2937" stroke="#0F172A" strokeWidth="1.1" />
+              <ellipse cx="24" cy="33" rx="5.5" ry="7" fill="#374151" />
+              <ellipse cx="19" cy="41.5" rx="3.4" ry="2.2" fill="#374151" />
+              <ellipse cx="29" cy="41.5" rx="3.4" ry="2.2" fill="#374151" />
+              {/* Burgundy collar + gold tag */}
+              <path d="M16 23 Q24 26 32 23" fill="none" stroke="#9E3545" strokeWidth="2.8" strokeLinecap="round" />
+              <circle cx="24" cy="26.3" r="1.9" fill="#E2C78E" />
+              {/* Floppy ears */}
+              <ellipse cx="14" cy="16" rx="3.5" ry="6.5" transform="rotate(14 14 16)" fill="#111827" />
+              <ellipse cx="34" cy="16" rx="3.5" ry="6.5" transform="rotate(-14 34 16)" fill="#111827" />
+              {/* Head + subtle warm-slate muzzle for crisp contrast */}
+              <circle cx="24" cy="15.5" r="9.5" fill="#1F2937" stroke="#0F172A" strokeWidth="1.1" />
+              <ellipse cx="24" cy="18.2" rx="5.2" ry="3.8" fill="#4B5563" />
+              {/* Expressive eyes with bright catchlights */}
+              <circle cx="20.3" cy="14" r="1.6" fill="#FAF6EF" />
+              <circle cx="27.7" cy="14" r="1.6" fill="#FAF6EF" />
+              <circle cx="20.3" cy="14.2" r="0.9" fill="#0F172A" />
+              <circle cx="27.7" cy="14.2" r="0.9" fill="#0F172A" />
+              <ellipse cx="24" cy="17.2" rx="1.8" ry="1.3" fill="#090D16" />
+              <path d="M22.6 19.6 Q24 22.8 25.4 19.6 Z" fill="#F472B6" />
+            </g>
+
+            {/* Dog 2 (Center-front): Golden-Yellow Puppy */}
+            <g transform="translate(99, 224)">
+              <ellipse cx="21" cy="36" rx="12" ry="3" fill="#6B5144" fillOpacity="0.16" />
+              <path d="M30 29 Q38 23 35 16" fill="none" stroke="#D97706" strokeWidth="3.2" strokeLinecap="round" />
+              <ellipse cx="21" cy="25" rx="10" ry="9.5" fill="#F59E0B" stroke="#D97706" strokeWidth="1" />
+              <ellipse cx="21" cy="26.5" rx="5" ry="6" fill="#FEF3C7" />
+              <ellipse cx="17" cy="33.5" rx="2.9" ry="2" fill="#FEF3C7" stroke="#D97706" strokeWidth="0.8" />
+              <ellipse cx="25" cy="33.5" rx="2.9" ry="2" fill="#FEF3C7" stroke="#D97706" strokeWidth="0.8" />
+              <path d="M14.5 18.5 Q21 21 27.5 18.5" fill="none" stroke="#234D3C" strokeWidth="2.4" strokeLinecap="round" />
+              <circle cx="21" cy="21.3" r="1.6" fill="#E2C78E" />
+              <ellipse cx="12.5" cy="12.5" rx="3" ry="5.5" transform="rotate(15 12.5 12.5)" fill="#CA8A04" />
+              <ellipse cx="29.5" cy="12.5" rx="3" ry="5.5" transform="rotate(-15 29.5 12.5)" fill="#CA8A04" />
+              <circle cx="21" cy="12" r="8.2" fill="#F59E0B" stroke="#D97706" strokeWidth="1" />
+              <ellipse cx="21" cy="14.5" rx="4.5" ry="3.2" fill="#FEF3C7" />
+              <circle cx="18" cy="11" r="1.35" fill="#1E1B18" />
+              <circle cx="24" cy="11" r="1.35" fill="#1E1B18" />
+              <circle cx="18.4" cy="10.5" r="0.45" fill="#FFFFFF" />
+              <circle cx="24.4" cy="10.5" r="0.45" fill="#FFFFFF" />
+              <ellipse cx="21" cy="13.6" rx="1.6" ry="1.1" fill="#1E1B18" />
+              <path d="M19.8 15.6 Q21 18.2 22.2 15.6 Z" fill="#F472B6" />
+            </g>
+
+            {/* Dog 3 (Right): Perky Pointed-Ear Black Puppy with Gold Collar */}
+            <g transform="translate(154, 212)">
+              <ellipse cx="23" cy="43" rx="14.5" ry="3.4" fill="#6B5144" fillOpacity="0.16" />
+              <path d="M34 35 Q43 27 39 17" fill="none" stroke="#1E242B" strokeWidth="3.8" strokeLinecap="round" />
+              <ellipse cx="23" cy="31" rx="11.5" ry="11.5" fill="#1E242B" stroke="#0F172A" strokeWidth="1.1" />
+              {/* Cute snowy white chest spot */}
+              <ellipse cx="23" cy="31.5" rx="4.5" ry="5.8" fill="#F1F5F9" />
+              <ellipse cx="18" cy="41.5" rx="3.4" ry="2.2" fill="#334155" />
+              <ellipse cx="28" cy="41.5" rx="3.4" ry="2.2" fill="#334155" />
+              {/* Champagne-gold collar */}
+              <path d="M15 23 Q23 26 31 23" fill="none" stroke="#C7A66B" strokeWidth="2.8" strokeLinecap="round" />
+              <circle cx="23" cy="26.3" r="1.9" fill="#9E3545" />
+              {/* Upright pointed ears */}
+              <polygon points="14,12 15.5,2 21.5,9" fill="#1E242B" stroke="#0F172A" strokeWidth="1" strokeLinejoin="round" />
+              <polygon points="24.5,9 30.5,2 32,12" fill="#1E242B" stroke="#0F172A" strokeWidth="1" strokeLinejoin="round" />
+              <polygon points="15.8,10.5 16.5,4.8 20,9" fill="#475569" />
+              <polygon points="26,9 29.5,4.8 30.2,10.5" fill="#475569" />
+              {/* Head + muzzle */}
+              <circle cx="23" cy="15.5" r="9.5" fill="#1E242B" stroke="#0F172A" strokeWidth="1.1" />
+              <ellipse cx="23" cy="18.2" rx="5.1" ry="3.7" fill="#475569" />
+              <circle cx="19.3" cy="14" r="1.6" fill="#FAF6EF" />
+              <circle cx="26.7" cy="14" r="1.6" fill="#FAF6EF" />
+              <circle cx="19.3" cy="14.2" r="0.9" fill="#0F172A" />
+              <circle cx="26.7" cy="14.2" r="0.9" fill="#0F172A" />
+              <ellipse cx="23" cy="17.2" rx="1.8" ry="1.3" fill="#090D16" />
+              <path d="M21.6 19.6 Q23 22.8 24.4 19.6 Z" fill="#F472B6" />
             </g>
           </g>
         )}

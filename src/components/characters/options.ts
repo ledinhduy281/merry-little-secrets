@@ -13,6 +13,7 @@ import type {
   OutfitColor,
   OutfitStyle,
   PantsColor,
+  PetCompanion,
   Posture,
   SkinTone,
 } from './types';
@@ -202,6 +203,13 @@ export const MOUTH_STYLE_OPTIONS: Array<{ value: MouthStyle; label: string }> = 
   { value: 'wideSmile', label: 'Cười tươi' },
   { value: 'bigLaugh', label: 'Cười hết miệng' },
   { value: 'singing', label: 'Đang hát' },
+];
+
+export const PET_COMPANION_OPTIONS: Array<{ value: PetCompanion; label: string }> = [
+  { value: 'none', label: 'Không có thú cưng' },
+  { value: 'twoWhiteCats', label: '2 bé mèo trắng' },
+  { value: 'twoCorgis', label: '2 bé chó Corgi' },
+  { value: 'threeDogsBlackYellow', label: '2 chó đen & 1 chó vàng' },
 ];
 
 export function resolveEyeStyle(

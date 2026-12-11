@@ -14,6 +14,7 @@ import type {
   OutfitColor,
   OutfitStyle,
   PantsColor,
+  PetCompanion,
   Posture,
   SkinTone,
 } from './types';
@@ -155,6 +156,12 @@ export const PANTS_COLORS: PantsColor[] = [
 ];
 export const EYE_STYLES: EyeStyle[] = ['open', 'happyClosed', 'wink'];
 export const MOUTH_STYLES: MouthStyle[] = ['smile', 'wideSmile', 'bigLaugh', 'singing'];
+export const PET_COMPANIONS: PetCompanion[] = [
+  'none',
+  'twoWhiteCats',
+  'twoCorgis',
+  'threeDogsBlackYellow',
+];
 
 export const CharacterConfigSchema = z.object({
   skinTone: z.enum(SKIN_TONES as [SkinTone, ...SkinTone[]]),
@@ -186,4 +193,5 @@ export const CharacterConfigSchema = z.object({
   rosyCheeks: z.boolean().optional(),
   hasFestivePin: z.boolean().optional(),
   scarfVisible: z.boolean().optional(),
+  petCompanion: z.enum(PET_COMPANIONS as [PetCompanion, ...PetCompanion[]]).optional(),
 });
