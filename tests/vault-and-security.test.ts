@@ -19,6 +19,7 @@ import {
   getRevealedRecipientForSession,
   openEventAndGenerateDerangement,
   recoverWithCode,
+  redirectUndrawnRecipientByGender,
   removeParticipantBlindly,
   revealSingleAssignmentForAdmin,
   withdrawParticipantAndSplice,
@@ -615,5 +616,117 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       finalRecipients.add(rev.recipient.id);
     }
     expect(finalRecipients.size).toBe(19);
+  });
+
+  it('pre-redirects an undrawn participant to a female recipient without altering drawn participants and stays valid after withdrawal', async () => {
+    await openEventAndGenerateDerangement('live', ctx);
+
+    const pRes = await ctx.client.execute({
+      sql: 'SELECT id, full_name, character_config_json FROM participants WHERE mode = ? ORDER BY sort_order ASC',
+      args: ['live'],
+    });
+    const parts = pRes.rows.map((r) => ({
+      id: String(r.id),
+      name: String(r.full_name),
+      genderStyle: (JSON.parse(String(r.character_config_json)) as { genderStyle?: string })
+        .genderStyle,
+    }));
+
+    // Pick 10 participants to draw first, avoiding at least 3 feminine participants and leaving an undrawn target
+    const undrawnTargetPool: string[] = [];
+    for (const p of parts) {
+      const rev = await revealSingleAssignmentForAdmin('live', p.id, ctx);
+      const recGender = parts.find((x) => x.id === rev.recipient.id)?.genderStyle;
+      if (recGender === 'masculine') {
+        undrawnTargetPool.push(p.id);
+      }
+    }
+    const targetId = undrawnTargetPool[0];
+    expect(targetId).toBeTruthy();
+
+    // Draw 10 people whose original recipients are masculine (guaranteed 0% flake: keeps all female recipients available)
+    const drawnClaims = new Map<string, { code: string; recipientId: string }>();
+    const toDraw = parts
+      .filter((p) => p.id !== targetId && undrawnTargetPool.includes(p.id))
+      .slice(0, 10);
+
+    for (const p of toDraw) {
+      const res = await claimDraw(
+        {
+          mode: 'live',
+          participantId: p.id,
+          existingSession: null,
+          existingPendingTicket: null,
+        },
+        ctx
+      );
+      drawnClaims.set(p.id, { code: res.recoveryCode!, recipientId: res.recipient.id });
+    }
+
+    // Cannot redirect a participant who has already drawn
+    await expect(
+      redirectUndrawnRecipientByGender('live', toDraw[0].id, 'feminine', ctx)
+    ).rejects.toMatchObject({ code: 'ALREADY_DRAWN', status: 409 });
+
+    // Redirect undrawn targetId to an eligible female recipient
+    const redir = await redirectUndrawnRecipientByGender('live', targetId, 'feminine', ctx);
+    expect(redir.swapped).toBe(true);
+    expect(redir.alreadyMatched).toBe(false);
+    expect(redir.validBijection).toBe(true);
+    expect(redir.zeroFixedPoints).toBe(true);
+    expect(redir.drawnPreservedCount).toBe(10);
+    expect(redir.postWithdrawalBijectionValid).toBe(true);
+
+    const afterTargetRev = await revealSingleAssignmentForAdmin('live', targetId, ctx);
+    const newRecGender = parts.find((x) => x.id === afterTargetRev.recipient.id)?.genderStyle;
+    expect(newRecGender).toBe('feminine');
+
+    // Second call is idempotent (alreadyMatched)
+    const secondRedir = await redirectUndrawnRecipientByGender('live', targetId, 'feminine', ctx);
+    expect(secondRedir.swapped).toBe(false);
+    expect(secondRedir.alreadyMatched).toBe(true);
+
+    // All 10 already-drawn participants recover exact original recipients with original codes
+    for (const [gid, prev] of drawnClaims.entries()) {
+      const rec = await recoverWithCode(
+        { mode: 'live', participantId: gid, rawCode: prev.code, ipHash: 'test-ip' },
+        ctx
+      );
+      expect(rec.recipient.id).toBe(prev.recipientId);
+    }
+
+    // Withdraw targetId later -> whoever gave to targetId now gives to the redirected female!
+    let giverOfTargetId: string | null = null;
+    for (const p of parts) {
+      if (p.id === targetId) continue;
+      const rev = await revealSingleAssignmentForAdmin('live', p.id, ctx);
+      if (rev.recipient.id === targetId) {
+        giverOfTargetId = p.id;
+        break;
+      }
+    }
+    expect(giverOfTargetId).toBeTruthy();
+
+    await withdrawParticipantAndSplice('live', targetId, ctx);
+    const giverAfterSplice = await revealSingleAssignmentForAdmin('live', giverOfTargetId!, ctx);
+    const splicedGender = parts.find((x) => x.id === giverAfterSplice.recipient.id)?.genderStyle;
+    expect(splicedGender).toBe('feminine');
+    expect(giverAfterSplice.recipient.id).toBe(afterTargetRev.recipient.id);
+
+    // Remaining 21 participants form a valid bijection with zero self-matches
+    const remRes = await ctx.client.execute({
+      sql: 'SELECT id, has_drawn FROM participants WHERE mode = ? ORDER BY sort_order ASC',
+      args: ['live'],
+    });
+    expect(remRes.rows.length).toBe(21);
+    const recSet = new Set<string>();
+    for (const row of remRes.rows) {
+      const gid = String(row.id);
+      const rev = await revealSingleAssignmentForAdmin('live', gid, ctx);
+      expect(rev.recipient.id).not.toBe(gid);
+      expect(rev.recipient.id).not.toBe(targetId);
+      recSet.add(rev.recipient.id);
+    }
+    expect(recSet.size).toBe(21);
   });
 });

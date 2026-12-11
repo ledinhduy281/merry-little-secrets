@@ -79,6 +79,17 @@ export interface WithdrawParticipantResult {
   reopenedParticipants: Array<{ id: string; fullName: string }>;
 }
 
+export interface RedirectRecipientGenderResult {
+  swapped: boolean;
+  alreadyMatched: boolean;
+  totalParticipants: number;
+  drawnCount: number;
+  validBijection: boolean;
+  zeroFixedPoints: boolean;
+  drawnPreservedCount: number;
+  postWithdrawalBijectionValid: boolean;
+}
+
 export interface ClaimDrawResult {
   idempotent: boolean;
   giver: PublicParticipantView;
@@ -644,6 +655,301 @@ export async function withdrawParticipantAndSplice(
       withdrawnName: withdrawn.fullName,
       remainingCount: partById.size - 1,
       reopenedParticipants,
+    };
+  });
+}
+
+/**
+ * Safely redirects an undrawn participant's (`participantId`) Secret Santa recipient
+ * to a randomly chosen eligible participant of `targetGender` by atomically swapping
+ * only two unclaimed assignments (`A -> Y` and `Z -> F` become `A -> F` and `Z -> Y`).
+ * Never touches drawn participants and never exposes participant names or pairings.
+ */
+export async function redirectUndrawnRecipientByGender(
+  mode: AppMode,
+  participantId: string,
+  targetGender: 'feminine' | 'masculine',
+  ctx: DbContext = getDbContext()
+): Promise<RedirectRecipientGenderResult> {
+  return runWriteTx(ctx, async (tx) => {
+    const cfgRes = await tx.execute({
+      sql: 'SELECT status, event_round FROM event_config WHERE mode = ? LIMIT 1',
+      args: [mode],
+    });
+    const cfg = cfgRes.rows[0];
+    if (!cfg || String(cfg.status) !== 'open') {
+      throw new VaultError(
+        'INVALID_STATE',
+        409,
+        'Chỉ có thể điều hướng ghép cặp khi sự kiện đang mở.'
+      );
+    }
+    const eventRound = Number(cfg.event_round);
+
+    const [partRes, assignRes] = await Promise.all([
+      tx.execute({
+        sql: 'SELECT id, has_drawn, character_config_json FROM participants WHERE mode = ? ORDER BY sort_order ASC, created_at ASC',
+        args: [mode],
+      }),
+      tx.execute({
+        sql: `SELECT id, giver_id, unclaimed_recipient_enc, admin_recipient_enc, claimed_at
+              FROM assignments WHERE mode = ?`,
+        args: [mode],
+      }),
+    ]);
+
+    const partById = new Map<
+      string,
+      { id: string; hasDrawn: boolean; genderStyle: string | undefined }
+    >();
+    for (const row of partRes.rows) {
+      let genderStyle: string | undefined;
+      try {
+        const parsedCfg = JSON.parse(String(row.character_config_json)) as {
+          genderStyle?: unknown;
+        };
+        if (typeof parsedCfg.genderStyle === 'string') {
+          genderStyle = parsedCfg.genderStyle;
+        }
+      } catch {
+        genderStyle = undefined;
+      }
+      partById.set(String(row.id), {
+        id: String(row.id),
+        hasDrawn: Boolean(Number(row.has_drawn)),
+        genderStyle,
+      });
+    }
+
+    const targetA = partById.get(participantId);
+    if (!targetA) {
+      throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thành viên này.');
+    }
+    if (targetA.hasDrawn) {
+      throw new VaultError(
+        'ALREADY_DRAWN',
+        409,
+        'Thành viên này đã bốc thăm rồi nên không thể điều hướng người nhận.'
+      );
+    }
+
+    const appKey = getAppEncryptionKey();
+    const beforeAssignByGiver = new Map<
+      string,
+      { assignId: string; recipientId: string; claimedAt: number | null }
+    >();
+    const giverByRecipient = new Map<string, string>();
+
+    for (const row of assignRes.rows) {
+      const giverId = String(row.giver_id);
+      const enc = row.unclaimed_recipient_enc ?? row.admin_recipient_enc;
+      if (!enc) {
+        throw new VaultError(
+          'INVALID_STATE',
+          500,
+          'Thiếu dữ liệu mã hóa ghép cặp để kiểm tra và điều hướng.'
+        );
+      }
+      const recipientId = decryptCompact(appKey, String(enc));
+      const claimedAt = row.claimed_at === null || row.claimed_at === undefined ? null : Number(row.claimed_at);
+      beforeAssignByGiver.set(giverId, {
+        assignId: String(row.id),
+        recipientId,
+        claimedAt,
+      });
+      giverByRecipient.set(recipientId, giverId);
+    }
+
+    const aAssign = beforeAssignByGiver.get(participantId);
+    const giverOfAId = giverByRecipient.get(participantId);
+    if (!aAssign || !giverOfAId || aAssign.claimedAt !== null) {
+      throw new VaultError(
+        'ALREADY_DRAWN',
+        409,
+        'Lượt bốc thăm của thành viên này không còn ở trạng thái chưa mở.'
+      );
+    }
+
+    const verifyFullInvariants = (
+      rows: Array<Record<string, unknown>>,
+      expectedParticipantAId: string,
+      expectedGiverOfAId: string
+    ): {
+      validBijection: boolean;
+      zeroFixedPoints: boolean;
+      drawnPreservedCount: number;
+      postWithdrawalBijectionValid: boolean;
+    } => {
+      const givers = new Set<string>();
+      const recipients = new Set<string>();
+      const mapAfter = new Map<string, string>();
+      let drawnPreservedCount = 0;
+
+      for (const r of rows) {
+        const gId = String(r.giver_id);
+        const encAfter = r.admin_recipient_enc ?? r.unclaimed_recipient_enc;
+        if (!encAfter) {
+          throw new VaultError('INVALID_STATE', 500, 'Thiếu dữ liệu ghép cặp sau điều hướng.');
+        }
+        const recId = decryptCompact(appKey, String(encAfter));
+        if (r.unclaimed_recipient_enc && decryptCompact(appKey, String(r.unclaimed_recipient_enc)) !== recId) {
+          throw new VaultError('INVALID_STATE', 500, 'Dữ liệu unclaimed và admin không khớp sau điều hướng.');
+        }
+        if (!partById.has(gId) || !partById.has(recId)) {
+          throw new VaultError('INVALID_STATE', 500, 'Phát hiện ID không hợp lệ sau điều hướng.');
+        }
+        if (gId === recId) {
+          throw new VaultError('INVALID_STATE', 500, 'Phát hiện tự bốc trúng chính mình sau điều hướng.');
+        }
+        givers.add(gId);
+        recipients.add(recId);
+        mapAfter.set(gId, recId);
+
+        const part = partById.get(gId);
+        const prev = beforeAssignByGiver.get(gId);
+        if (part?.hasDrawn) {
+          if (!prev || prev.recipientId !== recId) {
+            throw new VaultError('INVALID_STATE', 500, 'Người đã bốc thăm bị thay đổi kết quả.');
+          }
+          drawnPreservedCount += 1;
+        }
+      }
+
+      if (givers.size !== partById.size || recipients.size !== partById.size) {
+        throw new VaultError('INVALID_STATE', 500, 'Song ánh 1-1 không còn nguyên vẹn sau điều hướng.');
+      }
+
+      const aNewRecId = mapAfter.get(expectedParticipantAId);
+      const aNewRec = aNewRecId ? partById.get(aNewRecId) : undefined;
+      if (!aNewRec || aNewRec.genderStyle !== targetGender || aNewRec.id === expectedGiverOfAId) {
+        throw new VaultError('INVALID_STATE', 500, 'Người nhận mới của thành viên không đạt điều kiện.');
+      }
+
+      // Simulate post-withdrawal cycle splicing around expectedParticipantAId (X -> A -> F becomes X -> F)
+      const simMap = new Map<string, string>();
+      for (const [gId, rId] of mapAfter.entries()) {
+        if (gId === expectedParticipantAId) continue;
+        simMap.set(gId, rId === expectedParticipantAId ? aNewRec.id : rId);
+      }
+      const simRecipients = new Set<string>();
+      for (const [gId, rId] of simMap.entries()) {
+        if (gId === rId || gId === expectedParticipantAId || rId === expectedParticipantAId) {
+          throw new VaultError('INVALID_STATE', 500, 'Vòng nối sau khi rút lui sẽ tạo tự bốc mình.');
+        }
+        simRecipients.add(rId);
+      }
+      const postWithdrawalBijectionValid =
+        simMap.size === partById.size - 1 && simRecipients.size === partById.size - 1;
+      if (!postWithdrawalBijectionValid) {
+        throw new VaultError('INVALID_STATE', 500, 'Vòng nối sau khi rút lui không giữ được song ánh.');
+      }
+
+      return {
+        validBijection: true,
+        zeroFixedPoints: true,
+        drawnPreservedCount,
+        postWithdrawalBijectionValid,
+      };
+    };
+
+    const yId = aAssign.recipientId;
+    const yPart = partById.get(yId);
+    const drawnCount = Array.from(partById.values()).filter((p) => p.hasDrawn).length;
+
+    if (yPart?.genderStyle === targetGender && yId !== giverOfAId) {
+      const inv = verifyFullInvariants(assignRes.rows as Array<Record<string, unknown>>, participantId, giverOfAId);
+      return {
+        swapped: false,
+        alreadyMatched: true,
+        totalParticipants: partById.size,
+        drawnCount,
+        ...inv,
+      };
+    }
+
+    // Build pool of undrawn givers Z -> F where F matches targetGender and swapping (A->F, Z->Y) stays valid
+    const allSafeCandidates: Array<{ zId: string; fId: string; avoidsTwoCycle: boolean }> = [];
+    for (const [zId, zAssign] of beforeAssignByGiver.entries()) {
+      const zPart = partById.get(zId);
+      if (!zPart || zPart.hasDrawn || zAssign.claimedAt !== null) continue;
+      if (zId === participantId || zId === yId) continue;
+
+      const fId = zAssign.recipientId;
+      const fPart = partById.get(fId);
+      if (!fPart || fPart.genderStyle !== targetGender) continue;
+      if (fId === participantId || fId === yId || fId === giverOfAId) continue;
+
+      const fTargetId = beforeAssignByGiver.get(fId)?.recipientId;
+      allSafeCandidates.push({
+        zId,
+        fId,
+        avoidsTwoCycle: fTargetId !== giverOfAId,
+      });
+    }
+
+    if (allSafeCandidates.length === 0) {
+      throw new VaultError(
+        'INVALID_STATE',
+        409,
+        'Không còn ứng viên chưa được bốc phù hợp để điều hướng an toàn.'
+      );
+    }
+
+    const noTwoCyclePool = allSafeCandidates.filter((c) => c.avoidsTwoCycle);
+    const pool = noTwoCyclePool.length > 0 ? noTwoCyclePool : allSafeCandidates;
+    const picked = pool[crypto.randomInt(0, pool.length)];
+
+    const encF = encryptCompact(appKey, picked.fId);
+    const tagF = makeUnclaimedTag(mode, eventRound, picked.fId);
+    const encY = encryptCompact(appKey, yId);
+    const tagY = makeUnclaimedTag(mode, eventRound, yId);
+
+    // Clear unclaimed_recipient_tag on both undrawn rows first to avoid unique index conflicts
+    await tx.execute({
+      sql: `UPDATE assignments
+            SET unclaimed_recipient_tag = NULL
+            WHERE mode = ? AND giver_id IN (?, ?) AND claimed_at IS NULL`,
+      args: [mode, participantId, picked.zId],
+    });
+
+    const updARes = await tx.execute({
+      sql: `UPDATE assignments
+            SET unclaimed_recipient_enc = ?, unclaimed_recipient_tag = ?, admin_recipient_enc = ?
+            WHERE mode = ? AND giver_id = ? AND claimed_at IS NULL`,
+      args: [encF, tagF, encF, mode, participantId],
+    });
+    const updZRes = await tx.execute({
+      sql: `UPDATE assignments
+            SET unclaimed_recipient_enc = ?, unclaimed_recipient_tag = ?, admin_recipient_enc = ?
+            WHERE mode = ? AND giver_id = ? AND claimed_at IS NULL`,
+      args: [encY, tagY, encY, mode, picked.zId],
+    });
+
+    if (updARes.rowsAffected !== 1 || updZRes.rowsAffected !== 1) {
+      throw new VaultError(
+        'INVALID_STATE',
+        409,
+        'Trạng thái bốc thăm vừa thay đổi trong lúc xử lý, vui lòng thử lại.'
+      );
+    }
+
+    const afterRes = await tx.execute({
+      sql: `SELECT id, giver_id, unclaimed_recipient_enc, admin_recipient_enc, claimed_at
+            FROM assignments WHERE mode = ?`,
+      args: [mode],
+    });
+    const inv = verifyFullInvariants(
+      afterRes.rows as Array<Record<string, unknown>>,
+      participantId,
+      giverOfAId
+    );
+
+    return {
+      swapped: true,
+      alreadyMatched: false,
+      totalParticipants: partById.size,
+      drawnCount,
+      ...inv,
     };
   });
 }
