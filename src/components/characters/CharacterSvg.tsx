@@ -1474,41 +1474,133 @@ export function CharacterSvg({
           )}
         </g>
 
-        {/* Three Cute Cats sitting around feet (Tiến Duy) */}
+        {/* Three Cute Cats sitting around feet (Tiến Duy: 1 orange cat, 1 grey tabby cat, 1 grey British Longhair cat) */}
         {(config.petCompanion === 'threeCats' ||
           (config.accessory === 'threeCats' &&
             (!config.petCompanion || config.petCompanion === 'none'))) && (
           <g>
-            {/* Cat 1: Ginger tabby (left) */}
-            <g transform="translate(46, 212)">
-              <path d="M14 34 Q4 26 8 18" fill="none" stroke="#D97706" strokeWidth="3.5" strokeLinecap="round" />
-              <ellipse cx="22" cy="30" rx="11" ry="12" fill="#F59E0B" />
-              <circle cx="22" cy="17" r="9" fill="#F59E0B" />
-              <polygon points="14,12 16,3 21,9" fill="#D97706" />
-              <polygon points="23,9 28,3 30,12" fill="#D97706" />
-              <circle cx="19" cy="17" r="1.3" fill="#1E1B18" />
-              <circle cx="25" cy="17" r="1.3" fill="#1E1B18" />
-              <circle cx="22" cy="19.5" r="1.1" fill="#F43F5E" />
+            {/* Cat 1 (Left): Ginger / Orange Cat (Mèo cam) */}
+            <g transform="translate(36, 212)">
+              <ellipse cx="22" cy="43" rx="13.5" ry="3.4" fill="#6B5144" fillOpacity="0.15" />
+              {/* Ginger tail */}
+              <path d="M11 36 Q1 28 5 17" fill="none" stroke="#F59E0B" strokeWidth="4.4" strokeLinecap="round" />
+              <path d="M11 36 Q1 28 5 17" fill="none" stroke="#D97706" strokeWidth="4.4" strokeDasharray="3 3" strokeLinecap="round" />
+              {/* Body + cream chest & paws */}
+              <ellipse cx="22" cy="31" rx="11" ry="11.5" fill="#F59E0B" stroke="#D97706" strokeWidth="1.1" />
+              <ellipse cx="22" cy="33" rx="5.2" ry="7" fill="#FEF3C7" />
+              <ellipse cx="17.5" cy="41.5" rx="3.2" ry="2.1" fill="#FEF3C7" stroke="#D97706" strokeWidth="0.8" />
+              <ellipse cx="26.5" cy="41.5" rx="3.2" ry="2.1" fill="#FEF3C7" stroke="#D97706" strokeWidth="0.8" />
+              {/* Burgundy collar */}
+              <path d="M14.5 23 Q22 25.8 29.5 23" fill="none" stroke="#9E3545" strokeWidth="2.6" strokeLinecap="round" />
+              <circle cx="22" cy="26" r="1.9" fill="#E2C78E" />
+              {/* Ears */}
+              <polygon points="13.5,12 15,2.5 20.5,9" fill="#F59E0B" stroke="#D97706" strokeWidth="1" strokeLinejoin="round" />
+              <polygon points="23.5,9 29,2.5 30.5,12" fill="#F59E0B" stroke="#D97706" strokeWidth="1" strokeLinejoin="round" />
+              <polygon points="15.2,10.5 16,5 19.2,9" fill="#F9A8D4" />
+              <polygon points="24.8,9 28,5 28.8,10.5" fill="#F9A8D4" />
+              {/* Head + ginger forehead stripes */}
+              <circle cx="22" cy="15.5" r="9.2" fill="#F59E0B" stroke="#D97706" strokeWidth="1.1" />
+              <path d="M22 7 L22 10.2 M19.5 7.6 L20.2 10.3 M24.5 7.6 L23.8 10.3" stroke="#B45309" strokeWidth="1.1" strokeLinecap="round" />
+              <circle cx="18.6" cy="15.2" r="1.45" fill="#1E1B18" />
+              <circle cx="25.4" cy="15.2" r="1.45" fill="#1E1B18" />
+              <circle cx="19.1" cy="14.6" r="0.48" fill="#FFFFFF" />
+              <circle cx="25.9" cy="14.6" r="0.48" fill="#FFFFFF" />
+              <ellipse cx="22" cy="18.2" rx="4.2" ry="2.8" fill="#FEF3C7" />
+              <polygon points="20.9,17.2 23.1,17.2 22,18.6" fill="#F472B6" />
+              <g stroke="#92400E" strokeWidth="0.75" strokeLinecap="round" opacity="0.75">
+                <line x1="11" y1="16.5" x2="15.8" y2="17" />
+                <line x1="11" y1="18.8" x2="15.8" y2="18.5" />
+                <line x1="28.2" y1="17" x2="33" y2="16.5" />
+                <line x1="28.2" y1="18.5" x2="33" y2="18.8" />
+              </g>
             </g>
-            {/* Cat 2: Cream white (center-front) */}
-            <g transform="translate(98, 222)">
-              <path d="M30 28 Q38 20 35 13" fill="none" stroke="#E2E8F0" strokeWidth="3" strokeLinecap="round" />
-              <ellipse cx="20" cy="24" rx="10" ry="10" fill="#FFFDF9" stroke="#CBD5E1" strokeWidth="1" />
-              <circle cx="20" cy="13" r="8" fill="#FFFDF9" stroke="#CBD5E1" strokeWidth="1" />
-              <polygon points="13,9 15,1 19,6" fill="#FBCFE8" />
-              <polygon points="21,6 25,1 27,9" fill="#FBCFE8" />
-              <circle cx="17.5" cy="13" r="1.2" fill="#1E1B18" />
-              <circle cx="22.5" cy="13" r="1.2" fill="#1E1B18" />
+
+            {/* Cat 2 (Center-front): Grey Tabby Cat (Mèo mướp màu xám) */}
+            <g transform="translate(99, 224)">
+              <ellipse cx="21" cy="36" rx="11.5" ry="2.9" fill="#6B5144" fillOpacity="0.16" />
+              {/* Ringed grey tabby tail */}
+              <path d="M29.5 29.5 Q37.5 23 34.5 16" fill="none" stroke="#94A3B8" strokeWidth="3.2" strokeLinecap="round" />
+              <path d="M29.5 29.5 Q37.5 23 34.5 16" fill="none" stroke="#475569" strokeWidth="3.2" strokeDasharray="2.6 2.6" strokeLinecap="round" />
+              {/* Silver-grey body + darker slate tabby flank stripes + light-grey chest */}
+              <ellipse cx="21" cy="25" rx="9.8" ry="9.5" fill="#94A3B8" stroke="#64748B" strokeWidth="1" />
+              <ellipse cx="21" cy="26.5" rx="4.6" ry="5.6" fill="#E2E8F0" />
+              <path d="M12.5 23 L16 24 M12 26.5 L15.8 27.2 M26 24 L29.5 23 M26.2 27.2 L30 26.5" stroke="#475569" strokeWidth="1.2" strokeLinecap="round" />
+              <ellipse cx="17" cy="33.5" rx="2.8" ry="1.9" fill="#E2E8F0" stroke="#64748B" strokeWidth="0.7" />
+              <ellipse cx="25" cy="33.5" rx="2.8" ry="1.9" fill="#E2E8F0" stroke="#64748B" strokeWidth="0.7" />
+              {/* Forest-green collar */}
+              <path d="M14.5 18.5 Q21 21 27.5 18.5" fill="none" stroke="#234D3C" strokeWidth="2.2" strokeLinecap="round" />
+              {/* Pointed grey tabby ears */}
+              <polygon points="13.5,9.5 15,1.5 19.5,6.8" fill="#94A3B8" stroke="#475569" strokeWidth="0.9" strokeLinejoin="round" />
+              <polygon points="22.5,6.8 27,1.5 28.5,9.5" fill="#94A3B8" stroke="#475569" strokeWidth="0.9" strokeLinejoin="round" />
+              <polygon points="15,8 15.6,3.5 18.2,6.8" fill="#F9A8D4" />
+              <polygon points="23.8,6.8 26.4,3.5 27,8" fill="#F9A8D4" />
+              {/* Grey tabby head + distinct "M" forehead markings & cheek ticks */}
+              <circle cx="21" cy="12" r="8" fill="#94A3B8" stroke="#475569" strokeWidth="1" />
+              <path d="M21 5 L21 8.3 M18.6 5.5 L19.3 8.4 M23.4 5.5 L22.7 8.4" stroke="#334155" strokeWidth="1.15" strokeLinecap="round" />
+              <path d="M13.5 12.2 L15.4 12.6 M28.5 12.2 L26.6 12.6" stroke="#334155" strokeWidth="1" strokeLinecap="round" />
+              <circle cx="18" cy="11.6" r="1.3" fill="#1E1B18" />
+              <circle cx="24" cy="11.6" r="1.3" fill="#1E1B18" />
+              <circle cx="18.4" cy="11.1" r="0.45" fill="#FFFFFF" />
+              <circle cx="24.4" cy="11.1" r="0.45" fill="#FFFFFF" />
+              <polygon points="20,13.5 22,13.5 21,14.7" fill="#F472B6" />
+              <g stroke="#334155" strokeWidth="0.7" strokeLinecap="round" opacity="0.7">
+                <line x1="11.2" y1="13" x2="15.5" y2="13.5" />
+                <line x1="11.2" y1="14.9" x2="15.5" y2="14.7" />
+                <line x1="26.5" y1="13.5" x2="30.8" y2="13" />
+                <line x1="26.5" y1="14.7" x2="30.8" y2="14.9" />
+              </g>
             </g>
-            {/* Cat 3: Charcoal grey (right) */}
-            <g transform="translate(152, 212)">
-              <path d="M30 34 Q40 26 36 18" fill="none" stroke="#475569" strokeWidth="3.5" strokeLinecap="round" />
-              <ellipse cx="22" cy="30" rx="11" ry="12" fill="#64748B" />
-              <circle cx="22" cy="17" r="9" fill="#64748B" />
-              <polygon points="14,12 16,3 21,9" fill="#475569" />
-              <polygon points="23,9 28,3 30,12" fill="#475569" />
-              <circle cx="19" cy="17" r="1.3" fill="#FEF08A" />
-              <circle cx="25" cy="17" r="1.3" fill="#FEF08A" />
+
+            {/* Cat 3 (Right): Fluffy Grey British Longhair (Mèo Anh lông dài màu xám) */}
+            <g transform="translate(152, 210)">
+              <ellipse cx="25" cy="45" rx="16" ry="3.8" fill="#6B5144" fillOpacity="0.16" />
+              {/* Extra-fluffy blue-grey longhair plume tail */}
+              <path d="M33 36 C45 34 49 23 44 14 C40 12 37 16 38 21 C38 26 35 30 32 32 Z" fill="#64748B" stroke="#475569" strokeWidth="1" />
+              <circle cx="43.5" cy="18" r="4.2" fill="#7B8AA0" />
+              <circle cx="42" cy="24.5" r="4.5" fill="#64748B" />
+              {/* Plush fluffy blue-grey body */}
+              <ellipse cx="24" cy="32" rx="13" ry="12" fill="#64748B" stroke="#475569" strokeWidth="1.1" />
+              {/* Fluffy longhair scalloped mane / chest ruff */}
+              <path
+                d="M12 24 C11 28 13.5 31.5 16.5 30.5 C17.5 34 21 35.5 24 33.5 C27 35.5 30.5 34 31.5 30.5 C34.5 31.5 37 28 36 24 Z"
+                fill="#94A3B8"
+                stroke="#64748B"
+                strokeWidth="0.9"
+              />
+              {/* Fluffy grey paws */}
+              <ellipse cx="18" cy="42.5" rx="4" ry="2.5" fill="#7B8AA0" stroke="#475569" strokeWidth="0.9" />
+              <ellipse cx="30" cy="42.5" rx="4" ry="2.5" fill="#7B8AA0" stroke="#475569" strokeWidth="0.9" />
+              {/* Champagne-gold collar */}
+              <path d="M15 23.5 Q24 26.5 33 23.5" fill="none" stroke="#C7A66B" strokeWidth="2.6" strokeLinecap="round" />
+              <circle cx="24" cy="26.8" r="1.9" fill="#9E3545" />
+              {/* Smaller rounded British-breed ears */}
+              <path d="M13 12 C12.5 5 16.5 3.5 20.5 8.5 Z" fill="#64748B" stroke="#475569" strokeWidth="1.1" strokeLinejoin="round" />
+              <path d="M27.5 8.5 C31.5 3.5 35.5 5 35 12 Z" fill="#64748B" stroke="#475569" strokeWidth="1.1" strokeLinejoin="round" />
+              <path d="M14.5 10.5 C14.5 6.8 16.8 6 19 8.5 Z" fill="#F9A8D4" />
+              <path d="M29 8.5 C31.2 6 33.5 6.8 33.5 10.5 Z" fill="#F9A8D4" />
+              {/* Fluffy wide-cheeked British Longhair head (uniform blue-grey, no stripes) */}
+              <circle cx="14.5" cy="17.5" r="5" fill="#7B8AA0" />
+              <circle cx="33.5" cy="17.5" r="5" fill="#7B8AA0" />
+              <ellipse cx="24" cy="15.5" rx="10.8" ry="9.4" fill="#64748B" stroke="#475569" strokeWidth="1.1" />
+              {/* Plush round cheek tufts */}
+              <ellipse cx="19" cy="18.2" rx="4.2" ry="3.1" fill="#7B8AA0" />
+              <ellipse cx="29" cy="18.2" rx="4.2" ry="3.1" fill="#7B8AA0" />
+              {/* Signature big round golden-amber British cat eyes */}
+              <circle cx="19.6" cy="14.8" r="2.2" fill="#F59E0B" stroke="#B45309" strokeWidth="0.6" />
+              <circle cx="28.4" cy="14.8" r="2.2" fill="#F59E0B" stroke="#B45309" strokeWidth="0.6" />
+              <circle cx="19.6" cy="14.8" r="1.2" fill="#0F172A" />
+              <circle cx="28.4" cy="14.8" r="1.2" fill="#0F172A" />
+              <circle cx="20.2" cy="14.1" r="0.55" fill="#FFFFFF" />
+              <circle cx="29" cy="14.1" r="0.55" fill="#FFFFFF" />
+              {/* Tiny nose & soft whiskers */}
+              <polygon points="22.8,17.3 25.2,17.3 24,18.7" fill="#334155" />
+              <path d="M22.2 19.6 Q24 20.8 25.8 19.6" fill="none" stroke="#1E293B" strokeWidth="1" strokeLinecap="round" />
+              <g stroke="#CBD5E1" strokeWidth="0.8" strokeLinecap="round">
+                <line x1="10" y1="16.8" x2="15.5" y2="17.3" />
+                <line x1="10" y1="19" x2="15.5" y2="18.7" />
+                <line x1="32.5" y1="17.3" x2="38" y2="16.8" />
+                <line x1="32.5" y1="18.7" x2="38" y2="19" />
+              </g>
             </g>
           </g>
         )}
