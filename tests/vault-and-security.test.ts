@@ -21,6 +21,7 @@ import {
   recoverWithCode,
   redirectUndrawnRecipientByGender,
   removeParticipantBlindly,
+  reshuffleUndrawnAssignments,
   revealSingleAssignmentForAdmin,
   withdrawParticipantAndSplice,
   VaultError,
@@ -728,5 +729,84 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       recSet.add(rev.recipient.id);
     }
     expect(recSet.size).toBe(21);
+  });
+
+  it('uniformly reshuffles remaining undrawn assignments after withdrawal while preserving all drawn participants', async () => {
+    await openEventAndGenerateDerangement('live', ctx);
+
+    const pRes = await ctx.client.execute({
+      sql: 'SELECT id, full_name FROM participants WHERE mode = ? ORDER BY sort_order ASC',
+      args: ['live'],
+    });
+    const parts = pRes.rows.map((r) => ({
+      id: String(r.id),
+      name: String(r.full_name),
+    }));
+
+    // 14 draw, then 1 withdraws -> 13 drawn, 8 undrawn remain
+    const drawnClaims = new Map<string, { code: string; recipientId: string }>();
+    for (let i = 0; i < 14; i++) {
+      const res = await claimDraw(
+        {
+          mode: 'live',
+          participantId: parts[i].id,
+          existingSession: null,
+          existingPendingTicket: null,
+        },
+        ctx
+      );
+      drawnClaims.set(parts[i].id, { code: res.recoveryCode!, recipientId: res.recipient.id });
+    }
+
+    const withdrawTargetId = parts[15].id;
+    const withdrawRes = await withdrawParticipantAndSplice('live', withdrawTargetId, ctx);
+    const reopenedSet = new Set(withdrawRes.reopenedParticipants.map((r) => r.id));
+
+    const reshuffleRes = await reshuffleUndrawnAssignments('live', ctx);
+    expect(reshuffleRes.totalParticipants).toBe(21);
+    expect(reshuffleRes.drawnCount).toBe(14 - reopenedSet.size);
+    expect(reshuffleRes.reshuffledUndrawnCount).toBe(21 - reshuffleRes.drawnCount);
+    expect(reshuffleRes.validBijection).toBe(true);
+    expect(reshuffleRes.zeroFixedPoints).toBe(true);
+    expect(reshuffleRes.drawnPreservedCount).toBe(reshuffleRes.drawnCount);
+
+    // Every unaffected drawn participant still recovers exact original recipient & code
+    for (const [gid, prev] of drawnClaims.entries()) {
+      if (reopenedSet.has(gid)) continue;
+      const rec = await recoverWithCode(
+        { mode: 'live', participantId: gid, rawCode: prev.code, ipHash: 'test-ip' },
+        ctx
+      );
+      expect(rec.recipient.id).toBe(prev.recipientId);
+    }
+
+    // All remaining undrawn participants can claim cleanly without collisions or self-matches
+    const remRes = await ctx.client.execute({
+      sql: 'SELECT id, has_drawn FROM participants WHERE mode = ? ORDER BY sort_order ASC',
+      args: ['live'],
+    });
+    for (const row of remRes.rows) {
+      if (Number(row.has_drawn) === 0) {
+        const res = await claimDraw(
+          {
+            mode: 'live',
+            participantId: String(row.id),
+            existingSession: null,
+            existingPendingTicket: null,
+          },
+          ctx
+        );
+        expect(res.recipient.id).not.toBe(String(row.id));
+      }
+    }
+
+    const finalRecipients = new Set<string>();
+    for (const row of remRes.rows) {
+      const gid = String(row.id);
+      const rev = await revealSingleAssignmentForAdmin('live', gid, ctx);
+      expect(rev.recipient.id).not.toBe(gid);
+      finalRecipients.add(rev.recipient.id);
+    }
+    expect(finalRecipients.size).toBe(21);
   });
 });
