@@ -847,7 +847,8 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
 
   it('validates BA_CONG_CHARACTER_PRESET and splices Bá Công cleanly between a closed event pair while preserving all 20 others', async () => {
     expect(CharacterConfigSchema.safeParse(BA_CONG_CHARACTER_PRESET).success).toBe(true);
-    expect(BA_CONG_CHARACTER_PRESET.outfitStyle).toBe('haoriTracksuit');
+    expect(BA_CONG_CHARACTER_PRESET.outfitStyle).toBe('leetcodeJacket');
+    expect(BA_CONG_CHARACTER_PRESET.accessory).toBe('duckSwimRing');
     expect(BA_CONG_CHARACTER_PRESET.footwear).toBe('sandals');
     expect(BA_CONG_CHARACTER_PRESET.hat).toBe('swimGoggles');
 

@@ -62,6 +62,7 @@ export const OUTFIT_STYLES: OutfitStyle[] = [
   'collaredSweater',
   'dressShirt',
   'haoriTracksuit',
+  'leetcodeJacket',
 ];
 export const OUTFIT_COLORS: OutfitColor[] = [
   'forestGreen',
@@ -115,6 +116,7 @@ export const ACCESSORIES: Accessory[] = [
   'gundamModel',
   'gameController',
   'dumbbell',
+  'duckSwimRing',
 ];
 export const IDLE_MOTIONS: IdleMotion[] = [
   'wave',

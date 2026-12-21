@@ -41,7 +41,8 @@ export type OutfitStyle =
   | 'fairIsle'
   | 'collaredSweater'
   | 'dressShirt'
-  | 'haoriTracksuit';
+  | 'haoriTracksuit'
+  | 'leetcodeJacket';
 
 export type OutfitColor =
   | 'forestGreen'
@@ -95,7 +96,8 @@ export type Accessory =
   | 'bingsuBowl'
   | 'gundamModel'
   | 'gameController'
-  | 'dumbbell';
+  | 'dumbbell'
+  | 'duckSwimRing';
 
 export type IdleMotion = 'wave' | 'sip-cocoa' | 'hug-gift' | 'scarf-sway' | 'head-tilt' | 'hat-tip';
 

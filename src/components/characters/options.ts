@@ -82,7 +82,7 @@ export const OUTFIT_STYLE_OPTIONS: Array<OptionItem<OutfitStyle>> = [
   { value: 'winterCoat', label: 'Áo khoác lạnh mùa đông', labelEn: 'Winter coat' },
   { value: 'denimJacket', label: 'Áo khoác jean', labelEn: 'Denim jacket' },
   { value: 'hoodie', label: 'Áo hoodie', labelEn: 'Hoodie' },
-  { value: 'haoriTracksuit', label: 'Đồ thể dục + Áo khoác Haori', labelEn: 'Tracksuit + Japanese Haori' },
+  { value: 'leetcodeJacket', label: 'Áo khoác LeetCode', labelEn: 'LeetCode jacket' },
   { value: 'turtleneckVest', label: 'Áo cổ lọ + gile', labelEn: 'Turtleneck + vest' },
   { value: 'cardigan', label: 'Áo cardigan', labelEn: 'Cardigan' },
   { value: 'scarfWrap', label: 'Áo len choàng khăn', labelEn: 'Scarf wrap sweater' },
@@ -125,6 +125,7 @@ export const HAT_OPTIONS: Array<OptionItem<HatStyle>> = [
 
 export const ACCESSORY_OPTIONS: Array<OptionItem<Accessory>> = [
   { value: 'none', label: 'Không phụ kiện', labelEn: 'No accessory' },
+  { value: 'duckSwimRing', label: 'Phao bơi con vịt vàng', labelEn: 'Rubber duck swim ring' },
   { value: 'orangeHeadphones', label: 'Tai nghe màu cam', labelEn: 'Orange headphones' },
   { value: 'fishingRod', label: 'Cần câu cá', labelEn: 'Fishing rod' },
   { value: 'germanFlag', label: 'Cờ Đức', labelEn: 'German flag' },

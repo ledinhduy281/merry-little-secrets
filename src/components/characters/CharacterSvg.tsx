@@ -138,7 +138,8 @@ export function CharacterSvg({
     config.accessory === 'chageeTea' ||
     config.accessory === 'bingsuBowl' ||
     config.accessory === 'gameController' ||
-    config.accessory === 'dumbbell';
+    config.accessory === 'dumbbell' ||
+    config.accessory === 'duckSwimRing';
 
   return (
     <svg
@@ -297,7 +298,7 @@ export function CharacterSvg({
         <path d="M95 216 L90 250 L108 250 L114 216 Z" fill={pants.fill} stroke={pants.stroke} strokeWidth="1.2" />
         <path d="M126 216 L132 250 L150 250 L145 216 Z" fill={pants.fill} stroke={pants.stroke} strokeWidth="1.2" />
         {/* Sporty twin white athletic side stripes for long track pants */}
-        {config.outfitStyle === 'haoriTracksuit' && (
+        {(config.outfitStyle === 'haoriTracksuit' || config.outfitStyle === 'leetcodeJacket') && (
           <g stroke="#FAF6EF" strokeLinecap="round" opacity="0.92">
             <line x1="97" y1="218" x2="92.3" y2="249" strokeWidth="1.6" />
             <line x1="100.3" y1="218" x2="95.7" y2="249" strokeWidth="1.2" />
@@ -457,6 +458,28 @@ export function CharacterSvg({
             <line x1="83" y1="250.5" x2="110" y2="250.5" stroke="#3D2920" strokeWidth="1.8" />
             <path d="M131 243 C144 240 156 241 156 246 L157 252 L130 252 Z" fill="#5A3E32" />
             <line x1="130" y1="250.5" x2="157" y2="250.5" stroke="#3D2920" strokeWidth="1.8" />
+          </g>
+        )}
+
+        {/* Rubber duck swim ring — back rim & upturned tail behind torso/waist */}
+        {config.accessory === 'duckSwimRing' && (
+          <g>
+            <ellipse
+              cx="120"
+              cy="204"
+              rx="64"
+              ry="15"
+              fill="#EAB308"
+              stroke="#B45309"
+              strokeWidth="1.6"
+            />
+            <path
+              d="M178 199 C188 192 195 186 198 189 C199 193 194 203 182 208 Z"
+              fill="#FACC15"
+              stroke="#B45309"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            />
           </g>
         )}
 
@@ -822,6 +845,83 @@ export function CharacterSvg({
             <circle cx="160" cy="204.5" r="1" fill="#FFFFFF" />
           </g>
         )}
+        {config.outfitStyle === 'leetcodeJacket' && (() => {
+          const lcLight =
+            config.outfitPrimary === 'warmIvory' ||
+            config.outfitPrimary === 'crispWhite' ||
+            config.outfitPrimary === 'oatmeal' ||
+            config.outfitPrimary === 'sunnyYellow'
+              ? '#1E293B'
+              : '#FFFFFF';
+          return (
+            <g>
+              {/* Athletic stand-up jacket collar */}
+              <path
+                d="M100 119 C106 116 134 116 140 119 L136 128 C128 131 112 131 104 128 Z"
+                fill={primary.dark}
+                stroke={primary.light}
+                strokeWidth="1.1"
+              />
+              {/* Quarter-zip neckline & silver zipper pull tab */}
+              <line
+                x1="120"
+                y1="122"
+                x2="120"
+                y2="134"
+                stroke="#94A3B8"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+              <rect x="118.4" y="131" width="3.2" height="4.5" rx="1" fill="#CBD5E1" />
+              {/* Subtle sporty shoulder/side seam piping */}
+              <path
+                d="M82 126 L77 190 M158 126 L163 190"
+                fill="none"
+                stroke={lcLight}
+                strokeWidth="1.4"
+                opacity="0.22"
+                strokeLinecap="round"
+              />
+              {/* Iconic LeetCode emblem centered on upper chest */}
+              <path
+                d="M122.5 140.5 L111.5 151.5 C109.5 153.5 109.5 156.5 111.5 158.5 L114.5 161.5"
+                fill="none"
+                stroke={lcLight}
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M116.5 146.5 L111.5 151.5 C109 154 109 157.5 111.5 160 L115.5 164 C118 166.5 122 166.5 124.5 164 L128.5 160"
+                fill="none"
+                stroke="#FFA116"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M119.5 155.5 L129.5 155.5"
+                fill="none"
+                stroke="#B3B3B3"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              {/* Crisp LeetCode wordmark directly beneath the emblem */}
+              <text
+                x="120"
+                y="176.5"
+                textAnchor="middle"
+                fontSize="9.8"
+                fontWeight="700"
+                fontFamily="system-ui, -apple-system, sans-serif"
+                letterSpacing="0.2"
+              >
+                <tspan fill={lcLight}>Leet</tspan>
+                <tspan fill="#FFA116">Code</tspan>
+              </text>
+            </g>
+          );
+        })()}
 
         {/* Cozy Scarf */}
         {(config.scarfVisible || config.outfitStyle === 'scarfWrap') && (
@@ -1671,6 +1771,113 @@ export function CharacterSvg({
                 <circle cx="0" cy="0" r="8.5" fill={skin.base} />
                 <path d="M-4 -3 Q0 -5 4 -3" fill="none" stroke={skin.shadow} strokeWidth="1.3" strokeLinecap="round" />
               </g>
+            </g>
+          )}
+
+          {config.accessory === 'duckSwimRing' && (
+            <g>
+              {/* Glossy bright yellow inflatable front tube */}
+              <path
+                d="M56 204 C56 222 86 227 120 227 C154 227 184 222 184 204 C184 196 177 194 170 197 C157 205 140 208 120 208 C100 208 83 205 70 197 C63 194 56 196 56 204 Z"
+                fill="#FACC15"
+                stroke="#B45309"
+                strokeWidth="1.6"
+              />
+              {/* Underside warm yellow shading curve */}
+              <path
+                d="M66 215 C88 224 152 224 174 215"
+                fill="none"
+                stroke="#EAB308"
+                strokeWidth="3.8"
+                strokeLinecap="round"
+                opacity="0.72"
+              />
+              {/* Glossy inflatable shine arcs */}
+              <path
+                d="M76 209 C92 214 106 215 118 215"
+                fill="none"
+                stroke="#FEF9C3"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                opacity="0.9"
+              />
+              <path
+                d="M142 214 C154 213 164 211 171 207"
+                fill="none"
+                stroke="#FEF9C3"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                opacity="0.9"
+              />
+              {/* Cute little sculpted duck wing on front-left of the ring */}
+              <path
+                d="M83 212 C89 208 98 210 100 216 C94 220 85 218 83 212 Z"
+                fill="#FDE047"
+                stroke="#D97706"
+                strokeWidth="1.2"
+              />
+
+              {/* Adorable Rubber Duck Head on left-front */}
+              <path
+                d="M56 204 C56 194 58 189 65 189 C72 189 74 196 74 204 Z"
+                fill="#FACC15"
+                stroke="#B45309"
+                strokeWidth="1.4"
+              />
+              <circle
+                cx="64"
+                cy="181"
+                r="13.5"
+                fill="#FACC15"
+                stroke="#B45309"
+                strokeWidth="1.5"
+              />
+              <ellipse
+                cx="67.5"
+                cy="174.5"
+                rx="4.2"
+                ry="2"
+                transform="rotate(-18 67.5 174.5)"
+                fill="#FEF9C3"
+                opacity="0.9"
+              />
+              {/* Cute feather tuft on top of duck head */}
+              <path
+                d="M63 167.5 Q61 162.5 65.5 164.5 Q67.5 161.5 68.5 167.5"
+                fill="#FACC15"
+                stroke="#B45309"
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+              {/* Bright orange duck bill pointing left */}
+              <path
+                d="M52 180 C44 179 41 182 43 185.5 C46 188 52 187.5 55 185 Z"
+                fill="#F97316"
+                stroke="#C2410C"
+                strokeWidth="1.3"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M45 184.2 Q49 185.2 53 183.5"
+                fill="none"
+                stroke="#9A3412"
+                strokeWidth="1"
+                strokeLinecap="round"
+              />
+              {/* Shiny black eye, catchlight & rosy cheek */}
+              <circle cx="59.5" cy="178.5" r="2.4" fill="#1E1B18" />
+              <circle cx="60.2" cy="177.8" r="0.85" fill="#FFFFFF" />
+              <ellipse cx="64" cy="183.5" rx="2.6" ry="1.6" fill="#FDA4AF" opacity="0.85" />
+
+              {/* Right Arm resting playfully ON TOP of the right side of the swim ring */}
+              <path
+                d={isMuscular ? 'M170 140 C186 160 184 184 170 197' : 'M160 142 C176 160 176 184 164 197'}
+                fill="none"
+                stroke={primary.main}
+                strokeWidth={armWidth}
+                strokeLinecap="round"
+              />
+              <circle cx={isMuscular ? 169 : 163} cy="199" r="8.5" fill={skin.base} />
             </g>
           )}
 
