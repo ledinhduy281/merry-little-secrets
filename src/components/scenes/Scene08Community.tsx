@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { Calendar, Gift, KeyRound, Palette, Sparkles } from 'lucide-react';
 import { CharacterSvg } from '@/components/characters/CharacterSvg';
 import { parseCharacterConfig } from '@/components/characters/presets';
+import { useLanguage } from '@/lib/i18n';
 import type { CharacterConfig } from '@/components/characters/types';
 import type { PublicParticipantDto } from '@/server/queries';
 import { SelfAvatarStudioModal } from './SelfAvatarStudioModal';
@@ -25,6 +26,8 @@ export function Scene08Community({
   onGoMySecret,
   onSaveMyAvatar,
 }: Scene08CommunityProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === 'en';
   const [showAvatarStudio, setShowAvatarStudio] = useState(false);
   const pct = stats.total > 0 ? Math.round((stats.drawn / stats.total) * 100) : 0;
 
@@ -40,14 +43,16 @@ export function Scene08Community({
       <div className="card-paper rounded-[2rem] px-5 py-8 text-center sm:px-10 sm:py-10">
         <div className="mx-auto mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#C7A66B]/45 bg-[#FAF6EF] px-3.5 py-1 text-xs font-medium text-[#6B5144]">
           <Sparkles className="h-3.5 w-3.5 text-[#C7A66B]" />
-          <span>Our Little Christmas Community</span>
+          <span>{isEn ? 'Our Little Christmas Community' : 'Đại gia đình Giáng sinh nhỏ'}</span>
         </div>
 
         <h2 className="font-editorial text-3xl font-semibold text-[#234D3C] sm:text-4xl">
-          Những ông già Noel bí mật
+          {isEn ? 'Our Secret Santas' : 'Những ông già Noel bí mật'}
         </h2>
         <p className="mx-auto mt-2 max-w-lg text-sm text-[#6B5144] sm:text-base">
-          Mỗi người đang chuẩn bị một điều bất ngờ dành cho một người khác.
+          {isEn
+            ? 'Everyone is preparing a little surprise for someone special.'
+            : 'Mỗi người đang chuẩn bị một điều bất ngờ dành cho một người khác.'}
         </p>
 
         {/* Live Progress */}
@@ -57,7 +62,7 @@ export function Scene08Community({
               <strong className="text-[#234D3C]">
                 {stats.drawn}/{stats.total}
               </strong>{' '}
-              thành viên đã bốc thăm
+              {isEn ? 'members have drawn' : 'thành viên đã bốc thăm'}
             </span>
             <span className="text-[#9E3545]">{pct}%</span>
           </div>
@@ -76,7 +81,7 @@ export function Scene08Community({
             className="inline-flex items-center gap-1.5 rounded-full bg-[#234D3C] px-5 py-2.5 text-sm font-semibold text-[#FAF6EF] transition hover:bg-[#31644F]"
           >
             <KeyRound className="h-4 w-4 text-[#E2C78E]" />
-            <span>Xem lại bí mật của tôi</span>
+            <span>{isEn ? 'View my secret' : 'Xem lại bí mật của tôi'}</span>
           </button>
 
           {recognizedEntry && onSaveMyAvatar && (
@@ -86,7 +91,7 @@ export function Scene08Community({
               className="inline-flex items-center gap-1.5 rounded-full bg-[#9E3545] px-5 py-2.5 text-sm font-semibold text-[#FAF6EF] shadow-sm transition hover:bg-[#B5495A]"
             >
               <Palette className="h-4 w-4 text-[#E2C78E]" />
-              <span>Tùy chỉnh & Tải ảnh đại diện</span>
+              <span>{isEn ? 'Customize & Download Avatar' : 'Tùy chỉnh & Tải ảnh đại diện'}</span>
             </button>
           )}
 
@@ -96,7 +101,7 @@ export function Scene08Community({
             className="inline-flex items-center gap-1.5 rounded-full border border-[#6B5144]/30 bg-white/85 px-5 py-2.5 text-sm font-semibold text-[#6B5144] transition hover:text-[#234D3C]"
           >
             <Calendar className="h-4 w-4" />
-            <span>Thông tin buổi tiệc</span>
+            <span>{isEn ? 'Party details' : 'Thông tin buổi tiệc'}</span>
           </button>
         </div>
 
@@ -117,13 +122,13 @@ export function Scene08Community({
               >
                 {isSelf && (
                   <span className="absolute right-2.5 top-2.5 rounded-full bg-[#9E3545] px-2.5 py-0.5 text-[10px] font-bold text-[#FAF6EF]">
-                    Bạn
+                    {isEn ? 'You' : 'Bạn'}
                   </span>
                 )}
                 {p.hasDrawn && !isSelf && (
                   <span
                     className="absolute right-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#E2C78E]/40 text-[#9E3545]"
-                    title="Đã bốc thăm"
+                    title={isEn ? 'Drawn' : 'Đã bốc thăm'}
                   >
                     <Gift className="h-3.5 w-3.5" />
                   </span>
@@ -147,7 +152,7 @@ export function Scene08Community({
                       : 'bg-[#6B5144]/10 text-[#6B5144]'
                   }`}
                 >
-                  {p.hasDrawn ? 'Đã bốc thăm' : 'Chưa bốc thăm'}
+                  {p.hasDrawn ? (isEn ? 'Drawn' : 'Đã bốc thăm') : (isEn ? 'Pending' : 'Chưa bốc thăm')}
                 </span>
 
                 {isSelf && onSaveMyAvatar && (
@@ -157,7 +162,7 @@ export function Scene08Community({
                     className="mt-2 inline-flex items-center gap-1 rounded-full border border-[#9E3545]/35 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#9E3545] transition hover:bg-[#9E3545] hover:text-white"
                   >
                     <Palette className="h-3 w-3" />
-                    <span>Chỉnh & Tải ảnh</span>
+                    <span>{isEn ? 'Edit & Download' : 'Chỉnh & Tải ảnh'}</span>
                   </button>
                 )}
               </article>

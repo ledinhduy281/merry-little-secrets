@@ -6,6 +6,7 @@ import { ArrowRight, Gift, Lock, Sparkles } from 'lucide-react';
 import { CharacterSvg } from '@/components/characters/CharacterSvg';
 import { parseCharacterConfig } from '@/components/characters/presets';
 import { audioEngine } from '@/lib/audio-engine';
+import { useLanguage } from '@/lib/i18n';
 import type { PublicParticipantView } from '@/server/vault/assignments-vault';
 
 interface Scene04GiftRevealProps {
@@ -38,6 +39,8 @@ export function Scene04GiftReveal({
   onClaimGift,
   onContinue,
 }: Scene04GiftRevealProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === 'en';
   const [stage, setStage] = useState<RevealStage>(revealedRecipient ? 'revealed' : 'idle');
   const [isClaiming, setIsClaiming] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -60,7 +63,11 @@ export function Scene04GiftReveal({
         audioEngine.playRevealChime();
         setStage('revealed');
       } else {
-        setErrorMsg('Chưa thể mở hộp quà lúc này. Bạn thử bấm lại giúp mình nhé!');
+        setErrorMsg(
+          isEn
+            ? 'Could not open the gift right now. Please tap again!'
+            : 'Chưa thể mở hộp quà lúc này. Bạn thử bấm lại giúp mình nhé!'
+        );
       }
       return;
     }
@@ -79,7 +86,11 @@ export function Scene04GiftReveal({
 
     if (!recipient) {
       setStage('idle');
-      setErrorMsg('Chưa thể mở hộp quà lúc này. Bạn thử lại giúp mình nhé!');
+      setErrorMsg(
+        isEn
+          ? 'Could not open the gift right now. Please try again!'
+          : 'Chưa thể mở hộp quà lúc này. Bạn thử lại giúp mình nhé!'
+      );
       return;
     }
 
@@ -91,18 +102,24 @@ export function Scene04GiftReveal({
     <section className="card-paper relative mx-auto w-full max-w-2xl overflow-hidden rounded-[2rem] px-6 py-9 text-center sm:px-10 sm:py-12">
       <div className="mx-auto mb-2 inline-flex items-center gap-1.5 rounded-full border border-[#C7A66B]/45 bg-[#FAF6EF] px-3.5 py-1 text-xs font-medium text-[#6B5144]">
         <Sparkles className="h-3.5 w-3.5 text-[#C7A66B]" />
-        <span>Dành riêng cho {giver.fullName}</span>
+        <span>{isEn ? `Specially for ${giver.fullName}` : `Dành riêng cho ${giver.fullName}`}</span>
       </div>
 
       <h2 className="font-editorial text-3xl font-semibold text-[#234D3C] sm:text-4xl">
         {stage === 'revealed'
-          ? 'Bí mật Giáng sinh đã hé mở!'
+          ? isEn
+            ? 'Your Christmas secret is revealed!'
+            : 'Bí mật Giáng sinh đã hé mở!'
+          : isEn
+          ? 'A little secret just for you…'
           : 'Một bí mật nhỏ dành riêng cho bạn…'}
       </h2>
 
       {stage !== 'revealed' && (
         <p className="mx-auto mt-2.5 max-w-md text-sm leading-relaxed text-[#6B5144] sm:text-base">
-          Bạn đã sẵn sàng khám phá người mình sẽ mang niềm vui đến trong dịp Giáng sinh này chưa?
+          {isEn
+            ? 'Are you ready to discover who you will bring joy to this Christmas?'
+            : 'Bạn đã sẵn sàng khám phá người mình sẽ mang niềm vui đến trong dịp Giáng sinh này chưa?'}
         </p>
       )}
 
@@ -257,17 +274,21 @@ export function Scene04GiftReveal({
                   label={revealedRecipient.fullName}
                 />
                 <p className="mt-1 text-xs font-medium uppercase tracking-widest text-[#6B5144]">
-                  Và người bạn sẽ tặng quà là…
+                  {isEn ? 'And your Secret Santa recipient is…' : 'Và người bạn sẽ tặng quà là…'}
                 </p>
                 <p className="font-handwritten mt-1 text-4xl font-bold text-[#9E3545] sm:text-5xl">
                   {revealedRecipient.fullName}
                 </p>
                 <p className="mt-3 max-w-sm text-xs leading-relaxed text-[#6B5144] sm:text-sm">
-                  Giáng sinh năm nay, bạn sẽ là người mang đến một bất ngờ nhỏ cho người ấy.
+                  {isEn
+                    ? 'This Christmas, you get to bring a special little surprise to them.'
+                    : 'Giáng sinh năm nay, bạn sẽ là người mang đến một bất ngờ nhỏ cho người ấy.'}
                 </p>
                 <p className="mt-1.5 inline-flex items-center justify-center gap-1.5 text-xs font-semibold text-[#9E3545]">
                   <Lock className="h-3.5 w-3.5" />
-                  <span>Shhh… Đây là bí mật của riêng bạn!</span>
+                  <span>
+                    {isEn ? 'Shhh… This is your little secret!' : 'Shhh… Đây là bí mật của riêng bạn!'}
+                  </span>
                 </p>
               </div>
             </motion.div>
@@ -289,7 +310,7 @@ export function Scene04GiftReveal({
           className="inline-flex items-center justify-center gap-2 rounded-full bg-[#9E3545] px-8 py-4 text-base font-semibold text-[#FAF6EF] shadow-[0_14px_26px_-10px_rgba(158,53,69,0.55)] transition hover:-translate-y-0.5 hover:bg-[#B5495A] active:translate-y-0"
         >
           <Gift className="h-5 w-5 text-[#E2C78E]" />
-          <span>Mở quà thôi!</span>
+          <span>{isEn ? 'Open gift!' : 'Mở quà thôi!'}</span>
         </button>
       ) : stage === 'revealed' ? (
         <button
@@ -297,11 +318,13 @@ export function Scene04GiftReveal({
           onClick={onContinue}
           className="inline-flex items-center justify-center gap-2 rounded-full bg-[#234D3C] px-8 py-3.5 text-base font-semibold text-[#FAF6EF] shadow-[0_12px_24px_-10px_rgba(35,77,60,0.5)] transition hover:bg-[#31644F]"
         >
-          <span>Xem thiệp mời Giáng sinh</span>
+          <span>{isEn ? 'View Christmas invitation' : 'Xem thiệp mời Giáng sinh'}</span>
           <ArrowRight className="h-4 w-4" />
         </button>
       ) : (
-        <p className="text-sm font-medium text-[#6B5144]">Đang mở hộp quà Giáng sinh…</p>
+        <p className="text-sm font-medium text-[#6B5144]">
+          {isEn ? 'Opening your Christmas gift…' : 'Đang mở hộp quà Giáng sinh…'}
+        </p>
       )}
     </section>
   );

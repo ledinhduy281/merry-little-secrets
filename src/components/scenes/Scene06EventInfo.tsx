@@ -18,7 +18,12 @@ import {
   buildGoogleMapsEmbedUrl,
   buildOutlookCalendarUrl,
 } from '@/lib/calendar';
-import { formatVietnameseDate, formatVnd } from '@/lib/utils';
+import {
+  formatLocalizedDate,
+  formatLocalizedVnd,
+  resolveLocalizedEventCopy,
+  useLanguage,
+} from '@/lib/i18n';
 import type { PublicEventConfigDto } from '@/server/queries';
 
 interface Scene06EventInfoProps {
@@ -34,6 +39,9 @@ export function Scene06EventInfo({
   onContinue,
   onBack,
 }: Scene06EventInfoProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === 'en';
+  const copy = resolveLocalizedEventCopy(event, locale);
   const googleCalUrl = buildGoogleCalendarUrl(event);
   const outlookCalUrl = buildOutlookCalendarUrl(event);
   const mapsEmbedUrl = buildGoogleMapsEmbedUrl(event);
@@ -44,12 +52,14 @@ export function Scene06EventInfo({
     <section className="card-paper relative mx-auto w-full max-w-2xl rounded-[2rem] px-5 py-8 sm:px-10 sm:py-10">
       <div className="text-center">
         <p className="font-editorial text-lg italic text-[#9E3545]">
-          Save the date, Santa is waiting!
+          {isEn
+            ? 'Save the date, Santa is waiting!'
+            : 'Lưu ngay lịch hẹn, ông già Noel đang chờ bạn!'}
         </p>
         <h2 className="font-editorial mt-1 text-3xl font-semibold text-[#234D3C] sm:text-4xl">
-          Christmas Gathering
+          {isEn ? 'Christmas Gathering' : 'Họp Mặt Giáng Sinh'}
         </h2>
-        <p className="mt-2 text-base font-semibold text-[#6B5144]">{event.eventName}</p>
+        <p className="mt-2 text-base font-semibold text-[#6B5144]">{copy.eventName}</p>
       </div>
 
       {/* Invitation Card Details */}
@@ -57,17 +67,23 @@ export function Scene06EventInfo({
         <div className="flex items-start gap-3">
           <Calendar className="mt-0.5 h-5 w-5 shrink-0 text-[#9E3545]" />
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-[#6B5144]">Ngày tổ chức</p>
-            <p className="font-semibold text-[#2B2420]">{formatVietnameseDate(event.eventDate)}</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-[#6B5144]">
+              {isEn ? 'Date' : 'Ngày tổ chức'}
+            </p>
+            <p className="font-semibold text-[#2B2420]">
+              {formatLocalizedDate(event.eventDate, locale)}
+            </p>
           </div>
         </div>
 
         <div className="flex items-start gap-3">
           <Clock className="mt-0.5 h-5 w-5 shrink-0 text-[#234D3C]" />
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-[#6B5144]">Thời gian</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-[#6B5144]">
+              {isEn ? 'Time' : 'Thời gian'}
+            </p>
             <p className="font-semibold text-[#2B2420]">
-              {event.startTime} – {event.endTime} (Giờ Việt Nam)
+              {event.startTime} – {event.endTime} ({isEn ? 'Vietnam Time' : 'Giờ Việt Nam'})
             </p>
           </div>
         </div>
@@ -75,7 +91,9 @@ export function Scene06EventInfo({
         <div className="flex items-start gap-3">
           <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#9E3545]" />
           <div className="flex-1">
-            <p className="text-xs font-medium uppercase tracking-wide text-[#6B5144]">Địa điểm</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-[#6B5144]">
+              {isEn ? 'Venue' : 'Địa điểm'}
+            </p>
             <p className="font-semibold text-[#2B2420]">{event.venueName}</p>
             {event.venueAddress && <p className="mt-0.5 text-[#6B5144]">{event.venueAddress}</p>}
           </div>
@@ -84,8 +102,12 @@ export function Scene06EventInfo({
         <div className="flex items-start gap-3">
           <Gift className="mt-0.5 h-5 w-5 shrink-0 text-[#C7A66B]" />
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-[#6B5144]">Ngân sách quà gợi ý</p>
-            <p className="font-semibold text-[#234D3C]">{formatVnd(event.giftBudgetVnd)}</p>
+            <p className="text-xs font-medium uppercase tracking-wide text-[#6B5144]">
+              {isEn ? 'Suggested gift budget' : 'Ngân sách quà gợi ý'}
+            </p>
+            <p className="font-semibold text-[#234D3C]">
+              {formatLocalizedVnd(event.giftBudgetVnd, locale)}
+            </p>
           </div>
         </div>
 
@@ -93,7 +115,9 @@ export function Scene06EventInfo({
           <div className="flex items-start gap-3">
             <Shirt className="mt-0.5 h-5 w-5 shrink-0 text-[#6B5144]" />
             <div>
-              <p className="text-xs font-medium uppercase tracking-wide text-[#6B5144]">Trang phục</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-[#6B5144]">
+                {isEn ? 'Dress code' : 'Trang phục'}
+              </p>
               <p className="font-medium text-[#2B2420]">{event.dressCode}</p>
             </div>
           </div>
@@ -115,7 +139,7 @@ export function Scene06EventInfo({
         <div className="mt-5 overflow-hidden rounded-2xl border border-[#C7A66B]/35 bg-white/85">
           {mapsEmbedUrl && (
             <iframe
-              title={`Bản đồ tới ${event.venueName}`}
+              title={isEn ? `Map to ${event.venueName}` : `Bản đồ tới ${event.venueName}`}
               src={mapsEmbedUrl}
               loading="lazy"
               referrerPolicy="no-referrer-when-downgrade"
@@ -133,7 +157,7 @@ export function Scene06EventInfo({
                 rel="noopener noreferrer"
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#234D3C] px-4 py-2 text-xs font-semibold text-[#FAF6EF] transition hover:bg-[#31644F]"
               >
-                <span>Xem đường đi</span>
+                <span>{isEn ? 'Get directions' : 'Xem đường đi'}</span>
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>
@@ -144,7 +168,7 @@ export function Scene06EventInfo({
       {/* Calendar Integration */}
       <div className="mt-6 rounded-2xl border border-[#C7A66B]/30 bg-[#F3ECE0]/60 p-4 text-center">
         <p className="text-sm font-semibold text-[#234D3C]">
-          Đừng quên cuộc hẹn của chúng ta nhé!
+          {isEn ? "Don't forget our gathering!" : 'Đừng quên cuộc hẹn của chúng ta nhé!'}
         </p>
         <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
           <a
@@ -154,7 +178,7 @@ export function Scene06EventInfo({
             className="inline-flex items-center gap-1.5 rounded-full border border-[#234D3C]/30 bg-white px-4 py-2 text-xs font-semibold text-[#234D3C] transition hover:bg-[#234D3C] hover:text-[#FAF6EF]"
           >
             <CalendarPlus className="h-3.5 w-3.5" />
-            <span>Thêm vào Google Calendar</span>
+            <span>{isEn ? 'Add to Google Calendar' : 'Thêm vào Google Calendar'}</span>
           </a>
 
           <a
@@ -164,7 +188,7 @@ export function Scene06EventInfo({
             className="inline-flex items-center gap-1.5 rounded-full border border-[#6B5144]/30 bg-white px-4 py-2 text-xs font-semibold text-[#6B5144] transition hover:bg-[#6B5144] hover:text-[#FAF6EF]"
           >
             <CalendarPlus className="h-3.5 w-3.5" />
-            <span>Thêm vào Outlook Calendar</span>
+            <span>{isEn ? 'Add to Outlook Calendar' : 'Thêm vào Outlook Calendar'}</span>
           </a>
 
           <a
@@ -173,7 +197,7 @@ export function Scene06EventInfo({
             className="inline-flex items-center gap-1.5 rounded-full border border-[#9E3545]/30 bg-white px-4 py-2 text-xs font-semibold text-[#9E3545] transition hover:bg-[#9E3545] hover:text-[#FAF6EF]"
           >
             <Download className="h-3.5 w-3.5" />
-            <span>Tải sự kiện lịch (.ics)</span>
+            <span>{isEn ? 'Download calendar (.ics)' : 'Tải sự kiện lịch (.ics)'}</span>
           </a>
         </div>
       </div>
@@ -186,7 +210,7 @@ export function Scene06EventInfo({
             onClick={onBack}
             className="inline-flex w-full items-center justify-center rounded-full border border-[#6B5144]/30 bg-white/80 px-5 py-3 text-sm font-semibold text-[#6B5144] transition hover:text-[#234D3C] sm:w-auto"
           >
-            Xem lại người nhận quà
+            {isEn ? 'View recipient again' : 'Xem lại người nhận quà'}
           </button>
         )}
         <button
@@ -194,7 +218,15 @@ export function Scene06EventInfo({
           onClick={onContinue}
           className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#234D3C] px-8 py-3.5 text-base font-semibold text-[#FAF6EF] shadow-[0_12px_24px_-10px_rgba(35,77,60,0.5)] transition hover:bg-[#31644F] sm:w-auto"
         >
-          <span>{ticketPending ? 'Nhận mã bí mật của bạn' : 'Đến Bảng thành viên'}</span>
+          <span>
+            {ticketPending
+              ? isEn
+                ? 'Claim your secret code'
+                : 'Nhận mã bí mật của bạn'
+              : isEn
+              ? 'Go to Community Board'
+              : 'Đến Bảng thành viên'}
+          </span>
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>

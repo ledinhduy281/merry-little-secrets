@@ -20,6 +20,7 @@ import {
 } from '@/server/crypto';
 import { generateDerangement } from '@/server/derangement';
 import { checkRateLimit, incrementRateLimit, resetRateLimit } from '@/server/rate-limit';
+import { normalizeVietnamese } from '@/lib/vietnamese';
 
 export class VaultError extends Error {
   constructor(
@@ -97,6 +98,17 @@ export interface ReshuffleUndrawnResult {
   validBijection: boolean;
   zeroFixedPoints: boolean;
   drawnPreservedCount: number;
+}
+
+export interface SpliceParticipantBetweenResult {
+  participantId: string;
+  fullName: string;
+  totalParticipants: number;
+  drawnCount: number;
+  eventStatus: string;
+  validBijection: boolean;
+  zeroFixedPoints: boolean;
+  othersPreservedCount: number;
 }
 
 export interface ClaimDrawResult {
@@ -1142,6 +1154,265 @@ export async function reshuffleUndrawnAssignments(
       validBijection: true,
       zeroFixedPoints: true,
       drawnPreservedCount,
+    };
+  });
+}
+
+/**
+ * Inserts a brand-new latecomer participant between an exact existing pair
+ * (`giverId -> recipientId` becomes `giverId -> newParticipant -> recipientId`),
+ * resetting only `giverId`'s draw status/session so `giverId` and `newParticipant`
+ * draw cleanly while preserving every other participant's pairing and avatar.
+ */
+export async function spliceParticipantBetweenPair(
+  mode: AppMode,
+  params: {
+    fullName: string;
+    characterConfigJson: string;
+    giverId: string;
+    recipientId: string;
+    reopenEventIfClosed?: boolean;
+  },
+  ctx: DbContext = getDbContext()
+): Promise<SpliceParticipantBetweenResult> {
+  const { fullName, characterConfigJson, giverId, recipientId, reopenEventIfClosed = false } =
+    params;
+  const trimmedName = fullName.trim();
+  if (!trimmedName) {
+    throw new VaultError('INVALID_STATE', 400, 'Tên thành viên mới không được để trống.');
+  }
+  if (giverId === recipientId) {
+    throw new VaultError('INVALID_STATE', 400, 'Người tặng và người nhận phải khác nhau.');
+  }
+
+  return runWriteTx(ctx, async (tx) => {
+    const cfgRes = await tx.execute({
+      sql: 'SELECT status, event_round FROM event_config WHERE mode = ? LIMIT 1',
+      args: [mode],
+    });
+    const cfg = cfgRes.rows[0];
+    const currentStatus = String(cfg?.status ?? '');
+    if (!cfg || (currentStatus !== 'open' && currentStatus !== 'closed')) {
+      throw new VaultError(
+        'INVALID_STATE',
+        409,
+        'Chỉ có thể chèn thành viên vào cặp khi sự kiện đang mở hoặc đã đóng.'
+      );
+    }
+    const eventRound = Number(cfg.event_round);
+
+    const [partRes, assignRes] = await Promise.all([
+      tx.execute({
+        sql: 'SELECT id, full_name, has_drawn, character_config_json FROM participants WHERE mode = ? ORDER BY sort_order ASC, created_at ASC',
+        args: [mode],
+      }),
+      tx.execute({
+        sql: `SELECT id, giver_id, unclaimed_recipient_enc, admin_recipient_enc, claimed_at
+              FROM assignments WHERE mode = ?`,
+        args: [mode],
+      }),
+    ]);
+
+    const partBefore = new Map<
+      string,
+      { id: string; fullName: string; hasDrawn: boolean; characterConfigJson: string }
+    >();
+    let maxSortOrder = 0;
+    for (const row of partRes.rows) {
+      const name = String(row.full_name);
+      if (name.toLowerCase() === trimmedName.toLowerCase()) {
+        throw new VaultError('ALREADY_DRAWN', 409, 'Thành viên này đã có mặt trong danh sách.');
+      }
+      partBefore.set(String(row.id), {
+        id: String(row.id),
+        fullName: name,
+        hasDrawn: Boolean(Number(row.has_drawn)),
+        characterConfigJson: String(row.character_config_json),
+      });
+      maxSortOrder += 1;
+    }
+
+    if (!partBefore.has(giverId) || !partBefore.has(recipientId)) {
+      throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy người tặng hoặc người nhận chỉ định.');
+    }
+
+    const appKey = getAppEncryptionKey();
+    const assignBefore = new Map<string, { recipientId: string; assignId: string }>();
+    for (const row of assignRes.rows) {
+      const gId = String(row.giver_id);
+      const enc = row.admin_recipient_enc ?? row.unclaimed_recipient_enc;
+      if (!enc) {
+        throw new VaultError('INVALID_STATE', 500, 'Thiếu dữ liệu mã hóa ghép cặp hiện tại.');
+      }
+      assignBefore.set(gId, {
+        recipientId: decryptCompact(appKey, String(enc)),
+        assignId: String(row.id),
+      });
+    }
+
+    const giverAssign = assignBefore.get(giverId);
+    if (!giverAssign || giverAssign.recipientId !== recipientId) {
+      throw new VaultError(
+        'INVALID_STATE',
+        409,
+        'Cặp ghép hiện tại của người tặng không khớp với người nhận đã chỉ định.'
+      );
+    }
+
+    const now = Date.now();
+    const newId = crypto.randomUUID();
+    const newEncRec = encryptCompact(appKey, recipientId);
+    const newTagRec = makeUnclaimedTag(mode, eventRound, recipientId);
+    const giverEncNew = encryptCompact(appKey, newId);
+    const giverTagNew = makeUnclaimedTag(mode, eventRound, newId);
+
+    // 1. Insert new participant
+    await tx.execute({
+      sql: `INSERT INTO participants (id, mode, full_name, normalized_name, sort_order, character_config_json, has_drawn, ticket_confirmed, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?, ?)`,
+      args: [
+        newId,
+        mode,
+        trimmedName,
+        normalizeVietnamese(trimmedName),
+        maxSortOrder,
+        characterConfigJson,
+        now,
+        now,
+      ],
+    });
+
+    // 2. Clear giver's unclaimed tag first to prevent unique collisions
+    await tx.execute({
+      sql: 'UPDATE assignments SET unclaimed_recipient_tag = NULL WHERE mode = ? AND giver_id = ?',
+      args: [mode, giverId],
+    });
+
+    // 3. Re-point giver -> newId and reset giver's draw + session (preserving character_config_json!)
+    await tx.execute({
+      sql: `UPDATE assignments
+            SET unclaimed_recipient_enc = ?,
+                unclaimed_recipient_tag = ?,
+                admin_recipient_enc = ?,
+                sealed_recipient_ct = NULL,
+                sealed_iv = NULL,
+                sealed_tag = NULL,
+                seal_salt = NULL,
+                auth_salt = NULL,
+                recovery_code_hash = NULL,
+                claimed_at = NULL
+            WHERE mode = ? AND giver_id = ?`,
+      args: [giverEncNew, giverTagNew, giverEncNew, mode, giverId],
+    });
+    await tx.execute({
+      sql: `UPDATE participants
+            SET has_drawn = 0, drawn_at = NULL, ticket_confirmed = 0, updated_at = ?
+            WHERE mode = ? AND id = ?`,
+      args: [now, mode, giverId],
+    });
+    await tx.execute({
+      sql: 'DELETE FROM participant_sessions WHERE mode = ? AND participant_id = ?',
+      args: [mode, giverId],
+    });
+
+    // 4. Insert newId -> recipientId
+    await tx.execute({
+      sql: `INSERT INTO assignments (id, mode, giver_id, unclaimed_recipient_enc, unclaimed_recipient_tag, admin_recipient_enc)
+            VALUES (?, ?, ?, ?, ?, ?)`,
+      args: [crypto.randomUUID(), mode, newId, newEncRec, newTagRec, newEncRec],
+    });
+
+    // 5. Reopen event if requested and currently closed
+    let finalStatus = currentStatus;
+    if (reopenEventIfClosed && currentStatus === 'closed') {
+      await tx.execute({
+        sql: `UPDATE event_config SET status = 'open', closed_at = NULL, updated_at = ? WHERE mode = ?`,
+        args: [now, mode],
+      });
+      finalStatus = 'open';
+    }
+
+    // 6. Verify full bijection, zero self-matches, exact spliced chain, and zero drift on all others
+    const [afterPartRes, afterAssignRes] = await Promise.all([
+      tx.execute({
+        sql: 'SELECT id, has_drawn, character_config_json FROM participants WHERE mode = ?',
+        args: [mode],
+      }),
+      tx.execute({
+        sql: 'SELECT giver_id, unclaimed_recipient_enc, admin_recipient_enc FROM assignments WHERE mode = ?',
+        args: [mode],
+      }),
+    ]);
+
+    const expectedTotal = partBefore.size + 1;
+    const allAfterIds = new Set<string>();
+    let drawnCount = 0;
+    for (const r of afterPartRes.rows) {
+      const pid = String(r.id);
+      allAfterIds.add(pid);
+      const hasDrawn = Boolean(Number(r.has_drawn));
+      if (hasDrawn) drawnCount += 1;
+
+      if (pid !== newId && pid !== giverId) {
+        const prev = partBefore.get(pid);
+        if (!prev || prev.hasDrawn !== hasDrawn || prev.characterConfigJson !== String(r.character_config_json)) {
+          throw new VaultError('INVALID_STATE', 500, 'Phát hiện thay đổi ngoài ý muốn ở thành viên khác.');
+        }
+      } else if (pid === giverId) {
+        const prev = partBefore.get(pid);
+        if (!prev || prev.characterConfigJson !== String(r.character_config_json)) {
+          throw new VaultError('INVALID_STATE', 500, 'Ảnh đại diện của người tặng bị thay đổi ngoài ý muốn.');
+        }
+      }
+    }
+
+    const givers = new Set<string>();
+    const recipients = new Set<string>();
+    const mapAfter = new Map<string, string>();
+    let othersPreservedCount = 0;
+
+    for (const r of afterAssignRes.rows) {
+      const gId = String(r.giver_id);
+      const encAfter = r.admin_recipient_enc ?? r.unclaimed_recipient_enc;
+      if (!encAfter) {
+        throw new VaultError('INVALID_STATE', 500, 'Thiếu dữ liệu mã hóa sau khi chèn.');
+      }
+      const rId = decryptCompact(appKey, String(encAfter));
+      if (!allAfterIds.has(gId) || !allAfterIds.has(rId) || gId === rId) {
+        throw new VaultError('INVALID_STATE', 500, 'Vòng ghép cặp không hợp lệ sau khi chèn.');
+      }
+      givers.add(gId);
+      recipients.add(rId);
+      mapAfter.set(gId, rId);
+
+      if (gId !== giverId && gId !== newId) {
+        const prev = assignBefore.get(gId);
+        if (!prev || prev.recipientId !== rId) {
+          throw new VaultError('INVALID_STATE', 500, 'Kết quả của thành viên khác bị thay đổi.');
+        }
+        othersPreservedCount += 1;
+      }
+    }
+
+    if (
+      allAfterIds.size !== expectedTotal ||
+      givers.size !== expectedTotal ||
+      recipients.size !== expectedTotal ||
+      mapAfter.get(giverId) !== newId ||
+      mapAfter.get(newId) !== recipientId
+    ) {
+      throw new VaultError('INVALID_STATE', 500, 'Không thỏa điều kiện song ánh hoặc chuỗi chèn.');
+    }
+
+    return {
+      participantId: newId,
+      fullName: trimmedName,
+      totalParticipants: expectedTotal,
+      drawnCount,
+      eventStatus: finalStatus,
+      validBijection: true,
+      zeroFixedPoints: true,
+      othersPreservedCount,
     };
   });
 }

@@ -295,7 +295,16 @@ export function CharacterSvg({
         {/* Legs / lower winter silhouette */}
         <path d="M95 216 L90 250 L108 250 L114 216 Z" fill={pants.fill} stroke={pants.stroke} strokeWidth="1.2" />
         <path d="M126 216 L132 250 L150 250 L145 216 Z" fill={pants.fill} stroke={pants.stroke} strokeWidth="1.2" />
-        {/* Footwear: 7 distinct styles */}
+        {/* Sporty twin white athletic side stripes for long track pants */}
+        {config.outfitStyle === 'haoriTracksuit' && (
+          <g stroke="#FAF6EF" strokeLinecap="round" opacity="0.92">
+            <line x1="97" y1="218" x2="92.3" y2="249" strokeWidth="1.6" />
+            <line x1="100.3" y1="218" x2="95.7" y2="249" strokeWidth="1.2" />
+            <line x1="143" y1="218" x2="147.7" y2="249" strokeWidth="1.6" />
+            <line x1="139.7" y1="218" x2="144.3" y2="249" strokeWidth="1.2" />
+          </g>
+        )}
+        {/* Footwear: 8 distinct styles */}
         {config.footwear === 'missingOneSlipper' ? (
           <g>
             {/* Left foot: sporty gym slide sandal */}
@@ -406,6 +415,39 @@ export function CharacterSvg({
             <rect x="132" y="238" width="16" height="6" rx="2" fill="#FAF6EF" stroke="#E2D9CB" strokeWidth="0.9" />
             <path d="M131 244 C144 242 156 242 156 247 L157 252 L130 252 Z" fill="#6B2D38" />
             <line x1="146" y1="242.5" x2="144" y2="247" stroke="#4E1F28" strokeWidth="2.2" strokeLinecap="round" />
+          </g>
+        ) : config.footwear === 'sandals' ? (
+          <g>
+            {/* Left sporty strappy sandal with visible bare foot */}
+            <path
+              d="M84 247 C85 240 97 239 109 243 L110 248 L83 248 Z"
+              fill={skin.base}
+              stroke={skin.shadow}
+              strokeWidth="1"
+            />
+            <rect x="81" y="247" width="31" height="5.5" rx="2.6" fill="#1E293B" />
+            <line x1="82" y1="250.5" x2="111" y2="250.5" stroke="#475569" strokeWidth="1" />
+            {/* Ankle & crisscross straps */}
+            <path d="M104 240 L109 247" stroke="#334155" strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M91 241 L97 247" stroke="#334155" strokeWidth="2.8" strokeLinecap="round" />
+            <path d="M98 241 L88 247" stroke="#1E293B" strokeWidth="2.8" strokeLinecap="round" />
+            <circle cx="94.5" cy="244" r="1.2" fill="#CBD5E1" />
+            <circle cx="106.5" cy="243.5" r="1.1" fill="#CBD5E1" />
+
+            {/* Right sporty strappy sandal with visible bare foot */}
+            <path
+              d="M131 243 C143 239 155 240 156 247 L157 248 L130 248 Z"
+              fill={skin.base}
+              stroke={skin.shadow}
+              strokeWidth="1"
+            />
+            <rect x="128" y="247" width="31" height="5.5" rx="2.6" fill="#1E293B" />
+            <line x1="129" y1="250.5" x2="158" y2="250.5" stroke="#475569" strokeWidth="1" />
+            <path d="M136 240 L131 247" stroke="#334155" strokeWidth="3.2" strokeLinecap="round" />
+            <path d="M149 241 L143 247" stroke="#334155" strokeWidth="2.8" strokeLinecap="round" />
+            <path d="M142 241 L152 247" stroke="#1E293B" strokeWidth="2.8" strokeLinecap="round" />
+            <circle cx="145.5" cy="244" r="1.2" fill="#CBD5E1" />
+            <circle cx="133.5" cy="243.5" r="1.1" fill="#CBD5E1" />
           </g>
         ) : (
           <g>
@@ -653,6 +695,66 @@ export function CharacterSvg({
               fill={primary.light}
               stroke={isCrispWhite ? '#94A3B8' : primary.dark}
               strokeWidth="1.1"
+            />
+          </g>
+        )}
+        {config.outfitStyle === 'haoriTracksuit' && (
+          <g>
+            {/* Inner sporty navy tracksuit top with white collar & athletic chest stripes */}
+            <path
+              d="M99 120 L141 120 L138 221 L102 221 Z"
+              fill="#1E3A5F"
+            />
+            <rect x="108" y="118" width="24" height="7" rx="3" fill="#FAF6EF" />
+            <line x1="120" y1="125" x2="120" y2="221" stroke="#93C5FD" strokeWidth="1.3" strokeOpacity="0.65" />
+            <path d="M101 154 L139 154" stroke="#FAF6EF" strokeWidth="2.6" />
+            <path d="M101 160 L139 160" stroke="#FAF6EF" strokeWidth="1.5" opacity="0.85" />
+
+            {/* Wide open Japanese Haori jacket draped over the tracksuit */}
+            <path
+              d="M74 134 C76 122 90 119 103 119 L105 222 L70 220 Z"
+              fill={primary.main}
+            />
+            <path
+              d="M166 134 C164 122 150 119 137 119 L135 222 L170 220 Z"
+              fill={primary.main}
+            />
+            {/* Draped boxy Haori kimono side-sleeve hems */}
+            <path
+              d="M74 135 L58 148 L60 189 L76 184 Z"
+              fill={primary.dark}
+              fillOpacity="0.88"
+            />
+            <path
+              d="M166 135 L182 148 L180 189 L164 184 Z"
+              fill={primary.dark}
+              fillOpacity="0.88"
+            />
+            {/* Classic wide vertical Haori lapel bands (eri) + champagne-gold inner trim */}
+            <path d="M97 119 L108 119 L108 222 L99 222 Z" fill={primary.dark} />
+            <path d="M143 119 L132 119 L132 222 L141 222 Z" fill={primary.dark} />
+            <line x1="108" y1="120" x2="108" y2="222" stroke={accent.main} strokeWidth="2" />
+            <line x1="132" y1="120" x2="132" y2="222" stroke={accent.main} strokeWidth="2" />
+            {/* Traditional braided haori-himo front tie cord */}
+            <path d="M108 172 Q120 177 132 172" fill="none" stroke={accent.light} strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="115" cy="174.5" r="2.1" fill={accent.main} />
+            <circle cx="125" cy="174.5" r="2.1" fill={accent.main} />
+            {/* Subtle Japanese wave / geometric trim near Haori hem */}
+            <path
+              d="M72 208 Q80 202 88 208 T104 208 M136 208 Q144 202 152 208 T168 208"
+              fill="none"
+              stroke={accent.light}
+              strokeWidth="1.5"
+              opacity="0.78"
+              strokeLinecap="round"
+            />
+            <path
+              d="M72 214 Q80 208 88 214 T104 214 M136 214 Q144 208 152 214 T168 214"
+              fill="none"
+              stroke="#FAF6EF"
+              strokeWidth="1.1"
+              opacity="0.55"
+              strokeLinecap="round"
             />
           </g>
         )}
@@ -1063,6 +1165,54 @@ export function CharacterSvg({
                 d="M144 50 L174 52 C177 54 176 58 171 58 L143 57 Z"
                 fill="#1E293B"
               />
+            </g>
+          )}
+          {config.hat === 'swimGoggles' && (
+            <g>
+              {/* Snug black silicone strap wrapping across forehead */}
+              <path
+                d="M91 64 Q120 58 149 64"
+                fill="none"
+                stroke="#0F172A"
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+              {/* Curved silicone nose bridge */}
+              <path
+                d="M115.5 61 Q120 57 124.5 61"
+                fill="none"
+                stroke="#0F172A"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+              {/* Left aqua-tinted swim goggle lens & dark gasket rim */}
+              <rect
+                x="96"
+                y="53"
+                width="20.5"
+                height="14.5"
+                rx="7"
+                fill="#38BDF8"
+                stroke="#0F172A"
+                strokeWidth="2.6"
+              />
+              <rect x="99" y="56" width="14.5" height="8.5" rx="4.2" fill="#0284C7" fillOpacity="0.45" />
+              <line x1="100.5" y1="63" x2="106.5" y2="56.5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" opacity="0.88" />
+              <circle cx="110.5" cy="57.5" r="1.1" fill="#FFFFFF" opacity="0.8" />
+              {/* Right aqua-tinted swim goggle lens & dark gasket rim */}
+              <rect
+                x="123.5"
+                y="53"
+                width="20.5"
+                height="14.5"
+                rx="7"
+                fill="#38BDF8"
+                stroke="#0F172A"
+                strokeWidth="2.6"
+              />
+              <rect x="126.5" y="56" width="14.5" height="8.5" rx="4.2" fill="#0284C7" fillOpacity="0.45" />
+              <line x1="128" y1="63" x2="134" y2="56.5" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" opacity="0.88" />
+              <circle cx="138" cy="57.5" r="1.1" fill="#FFFFFF" opacity="0.8" />
             </g>
           )}
 

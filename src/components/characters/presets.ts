@@ -404,6 +404,25 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
   },
 ];
 
+export const BA_CONG_CHARACTER_PRESET: CharacterConfig = {
+  skinTone: 'ivory',
+  genderStyle: 'masculine',
+  hairStyle: 'shortCrop',
+  hairColor: 'jetBlack',
+  outfitStyle: 'haoriTracksuit',
+  outfitPrimary: 'slatePine',
+  outfitAccent: 'champagneGold',
+  pantsColor: 'navy',
+  footwear: 'sandals',
+  hat: 'swimGoggles',
+  accessory: 'none',
+  posture: 'cheerful',
+  idleMotion: 'wave',
+  entranceMotion: 'gentle-hop',
+  backdropTint: 'pine',
+  backdropPattern: 'sparkles',
+};
+
 const NEUTRAL_CHARACTER_BASE: CharacterConfig = {
   skinTone: 'ivory',
   hairStyle: 'shortCrop',

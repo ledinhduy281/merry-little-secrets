@@ -16,6 +16,7 @@ import { Scene06EventInfo } from '@/components/scenes/Scene06EventInfo';
 import { Scene07RecoveryTicket } from '@/components/scenes/Scene07RecoveryTicket';
 import { Scene08Community } from '@/components/scenes/Scene08Community';
 import { RecoveryScene } from '@/components/scenes/RecoveryScene';
+import { LanguageProvider, LanguageToggle, useLanguage } from '@/lib/i18n';
 import type { BootstrapPayload, SceneId } from './types';
 import type { CharacterConfig } from '@/components/characters/types';
 import type { PublicParticipantDto } from '@/server/queries';
@@ -28,6 +29,16 @@ interface MerryExperienceProps {
 const ANIM_PREF_KEY = 'mls_anim_pref_v1';
 
 export function MerryExperience({ initialData }: MerryExperienceProps) {
+  return (
+    <LanguageProvider>
+      <MerryExperienceInner initialData={initialData} />
+    </LanguageProvider>
+  );
+}
+
+function MerryExperienceInner({ initialData }: MerryExperienceProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === 'en';
   const [data, setData] = useState<BootstrapPayload>(initialData);
   const [scene, setScene] = useState<SceneId>(() => {
     if (
@@ -150,11 +161,17 @@ export function MerryExperience({ initialData }: MerryExperienceProps) {
       setVerifyError(
         json.message ||
           json.error ||
-          'Thành viên này đã bốc thăm trước đó. Hãy dùng mã bí mật để xem lại nhé!'
+          (isEn
+            ? 'This participant has already drawn. Use your secret code to view it again!'
+            : 'Thành viên này đã bốc thăm trước đó. Hãy dùng mã bí mật để xem lại nhé!')
       );
       await refreshBootstrap();
     } catch {
-      setVerifyError('Không thể kiểm tra trạng thái lúc này. Bạn thử lại giúp mình nhé!');
+      setVerifyError(
+        isEn
+          ? 'Could not verify status right now. Please try again!'
+          : 'Không thể kiểm tra trạng thái lúc này. Bạn thử lại giúp mình nhé!'
+      );
     } finally {
       setVerifyLoading(false);
     }
@@ -204,12 +221,20 @@ export function MerryExperience({ initialData }: MerryExperienceProps) {
       });
       const json = (await res.json()) as { ok?: boolean; newCode?: string; error?: string };
       if (!res.ok || !json.newCode) {
-        return { ok: false, error: json.error || 'Mã bí mật mới chưa hợp lệ.' };
+        return {
+          ok: false,
+          error: json.error || (isEn ? 'The new secret code is invalid.' : 'Mã bí mật mới chưa hợp lệ.'),
+        };
       }
       setRecoveryCode(json.newCode);
       return { ok: true, newCode: json.newCode };
     } catch {
-      return { ok: false, error: 'Chưa thể đổi mã lúc này. Bạn thử lại nhé!' };
+      return {
+        ok: false,
+        error: isEn
+          ? 'Could not change your code right now. Please try again!'
+          : 'Chưa thể đổi mã lúc này. Bạn thử lại nhé!',
+      };
     }
   };
 
@@ -237,7 +262,10 @@ export function MerryExperience({ initialData }: MerryExperienceProps) {
       };
 
       if (!res.ok || !json.recipient) {
-        return { ok: false, error: json.error || 'Mã bí mật chưa đúng.' };
+        return {
+          ok: false,
+          error: json.error || (isEn ? 'Incorrect secret code.' : 'Mã bí mật chưa đúng.'),
+        };
       }
 
       if (json.giver) setGiver(json.giver);
@@ -248,7 +276,12 @@ export function MerryExperience({ initialData }: MerryExperienceProps) {
       setScene('recipient');
       return { ok: true };
     } catch {
-      return { ok: false, error: 'Không thể kết nối máy chủ. Bạn thử lại nhé!' };
+      return {
+        ok: false,
+        error: isEn
+          ? 'Could not connect to the server. Please try again!'
+          : 'Không thể kết nối máy chủ. Bạn thử lại nhé!',
+      };
     }
   };
 
@@ -262,12 +295,20 @@ export function MerryExperience({ initialData }: MerryExperienceProps) {
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok || !json.ok) {
-        return { ok: false, error: json.error ?? 'Chưa thể lưu hình đại diện lúc này.' };
+        return {
+          ok: false,
+          error: json.error ?? (isEn ? 'Could not save your avatar right now.' : 'Chưa thể lưu hình đại diện lúc này.'),
+        };
       }
       await refreshBootstrap();
       return { ok: true };
     } catch {
-      return { ok: false, error: 'Không thể kết nối máy chủ. Bạn thử lại nhé!' };
+      return {
+        ok: false,
+        error: isEn
+          ? 'Could not connect to the server. Please try again!'
+          : 'Không thể kết nối máy chủ. Bạn thử lại nhé!',
+      };
     }
   };
 
@@ -306,7 +347,9 @@ export function MerryExperience({ initialData }: MerryExperienceProps) {
               <div className="flex items-center gap-2 font-medium">
                 <FlaskConical className="h-4 w-4 text-[#E2C78E]" />
                 <span>
-                  Chế độ thử nghiệm (Sandbox) — Dữ liệu thực tế vẫn giữ nguyên ở trạng thái Nháp.
+                  {isEn
+                    ? 'Sandbox Preview Mode — Live event data remains untouched.'
+                    : 'Chế độ thử nghiệm (Sandbox) — Dữ liệu thực tế vẫn giữ nguyên ở trạng thái Nháp.'}
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -317,21 +360,38 @@ export function MerryExperience({ initialData }: MerryExperienceProps) {
                   className="inline-flex items-center gap-1 rounded-full bg-[#FAF6EF]/15 px-3 py-1 font-semibold transition hover:bg-[#FAF6EF]/25"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  <span>{resettingSandbox ? 'Đang đặt lại…' : 'Đặt lại thử nghiệm'}</span>
+                  <span>
+                    {resettingSandbox
+                      ? isEn
+                        ? 'Resetting…'
+                        : 'Đang đặt lại…'
+                      : isEn
+                      ? 'Reset sandbox'
+                      : 'Đặt lại thử nghiệm'}
+                  </span>
                 </button>
                 <Link
                   href="/admin"
                   className="inline-flex items-center gap-1 rounded-full bg-[#C7A66B] px-3 py-1 font-semibold text-[#234D3C] transition hover:bg-[#E2C78E]"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" />
-                  <span>Về Quản trị</span>
+                  <span>{isEn ? 'Admin' : 'Về Quản trị'}</span>
                 </Link>
               </div>
             </div>
           </div>
         )}
 
-        <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-4 pb-4 pt-12 sm:px-6 sm:pt-14">
+        {/* Top-right clean VI / EN language toggle utility row */}
+        <div
+          className={`relative z-20 mx-auto flex w-full max-w-5xl justify-end px-4 pt-3 sm:px-6 sm:pt-4 ${
+            data.mode === 'sandbox' ? '' : 'safe-pt'
+          }`}
+        >
+          <LanguageToggle />
+        </div>
+
+        <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-4 pb-4 pt-3 sm:px-6 sm:pt-4">
           <AnimatePresence mode="wait">
             <motion.div
               key={isDraftLive ? 'draft-teaser' : scene}
@@ -420,7 +480,7 @@ export function MerryExperience({ initialData }: MerryExperienceProps) {
               ) : scene === 'ticket' && recoveryCode ? (
                 <Scene07RecoveryTicket
                   participantName={
-                    giver?.fullName ?? data.session.participantName ?? 'Bạn'
+                    giver?.fullName ?? data.session.participantName ?? (isEn ? 'You' : 'Bạn')
                   }
                   recoveryCode={recoveryCode}
                   onChangeCode={handleChangeCode}

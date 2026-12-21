@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Moon, Music2, Pause, Play, SkipForward, Snowflake, Volume2, VolumeX } from 'lucide-react';
 import { audioEngine, type AudioTrackInfo } from '@/lib/audio-engine';
+import { useLanguage } from '@/lib/i18n';
 
 interface AudioPlayerProps {
   musicEnabledDefault: boolean;
@@ -19,6 +20,8 @@ export function AudioPlayer({
   animationsEnabled,
   onToggleAnimations,
 }: AudioPlayerProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === 'en';
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [volume, setVolume] = useState(0.45);
@@ -216,7 +219,7 @@ export function AudioPlayer({
   const trackLabel = currentTrack.artist
     ? `${currentTrack.title} - ${currentTrack.artist}`
     : currentTrack.title;
-  const fullTrackText = `Đang phát: ${trackLabel}`;
+  const fullTrackText = `${isEn ? 'Now playing' : 'Đang phát'}: ${trackLabel}`;
   const canSkipTrack = audioEngine.hasMultipleTracks();
 
   return (
@@ -224,15 +227,31 @@ export function AudioPlayer({
       ref={containerRef}
       className="sticky bottom-3 z-40 ml-auto mr-3 mt-4 w-fit max-w-[calc(100vw-1.5rem)] safe-pb sm:mr-5"
       role="region"
-      aria-label="Điều khiển nhạc Giáng sinh và hiệu ứng"
+      aria-label={isEn ? 'Christmas music and visual effects controls' : 'Điều khiển nhạc Giáng sinh và hiệu ứng'}
     >
       <div className="flex items-center gap-1 rounded-full border border-[#C7A66B]/45 bg-[#FAF6EF]/92 px-2 py-1.5 shadow-[0_12px_30px_-10px_rgba(107,81,68,0.28)] backdrop-blur-md sm:gap-1.5 sm:px-2.5">
         <button
           type="button"
           onClick={togglePlay}
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#234D3C] text-[#FAF6EF] transition hover:bg-[#31644F] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C]"
-          aria-label={isPlaying ? 'Tạm dừng nhạc Giáng sinh' : 'Phát nhạc Giáng sinh'}
-          title={isPlaying ? 'Tạm dừng nhạc' : 'Phát nhạc Giáng sinh'}
+          aria-label={
+            isPlaying
+              ? isEn
+                ? 'Pause Christmas music'
+                : 'Tạm dừng nhạc Giáng sinh'
+              : isEn
+              ? 'Play Christmas music'
+              : 'Phát nhạc Giáng sinh'
+          }
+          title={
+            isPlaying
+              ? isEn
+                ? 'Pause music'
+                : 'Tạm dừng nhạc'
+              : isEn
+              ? 'Play Christmas music'
+              : 'Phát nhạc Giáng sinh'
+          }
         >
           {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 translate-x-[0.5px]" />}
         </button>
@@ -242,8 +261,8 @@ export function AudioPlayer({
             type="button"
             onClick={handleNextTrack}
             className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#6B5144] transition hover:bg-[#F3ECE0] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C]"
-            aria-label="Chuyển sang bản nhạc tiếp theo"
-            title="Chuyển bài tiếp theo"
+            aria-label={isEn ? 'Skip to next track' : 'Chuyển sang bản nhạc tiếp theo'}
+            title={isEn ? 'Next track' : 'Chuyển bài tiếp theo'}
           >
             <SkipForward className="h-3.5 w-3.5" />
           </button>
@@ -256,7 +275,7 @@ export function AudioPlayer({
           <div className="flex items-center gap-1 text-[#B08A45]">
             <Music2 className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
             <span className="text-[9.5px] font-normal tracking-wide sm:text-[10px]">
-              Đang phát
+              {isEn ? 'Now playing' : 'Đang phát'}
             </span>
           </div>
           <div className="mls-marquee-viewport w-[128px] sm:w-[215px]">
@@ -281,9 +300,9 @@ export function AudioPlayer({
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#234D3C] ${
               volumeOpen ? 'bg-[#F3ECE0] text-[#234D3C]' : 'text-[#6B5144] hover:bg-[#F3ECE0]'
             }`}
-            aria-label="Điều chỉnh âm lượng"
+            aria-label={isEn ? 'Adjust volume' : 'Điều chỉnh âm lượng'}
             aria-expanded={volumeOpen}
-            title="Điều chỉnh âm lượng"
+            title={isEn ? 'Adjust volume' : 'Điều chỉnh âm lượng'}
           >
             {isMuted || volume === 0 ? (
               <VolumeX className="h-4 w-4 text-[#9E3545]" />
@@ -295,15 +314,15 @@ export function AudioPlayer({
           {volumeOpen && (
             <div
               role="group"
-              aria-label="Thanh trượt âm lượng"
+              aria-label={isEn ? 'Volume slider' : 'Thanh trượt âm lượng'}
               className="absolute bottom-full right-0 z-50 mb-2 flex items-center gap-2 rounded-full border border-[#C7A66B]/45 bg-[#FAF6EF]/96 px-3 py-2 shadow-[0_12px_30px_-10px_rgba(107,81,68,0.32)] backdrop-blur-md"
             >
               <button
                 type="button"
                 onClick={() => applyVolumeLevel(0)}
                 className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#9E3545] transition hover:bg-[#9E3545]/10"
-                aria-label="Tắt tiếng"
-                title="Kéo hết sang trái hoặc nhấn để tắt tiếng"
+                aria-label={isEn ? 'Mute' : 'Tắt tiếng'}
+                title={isEn ? 'Drag left or click to mute' : 'Kéo hết sang trái hoặc nhấn để tắt tiếng'}
               >
                 <VolumeX className="h-3.5 w-3.5" />
               </button>
@@ -314,11 +333,11 @@ export function AudioPlayer({
                 step="0.05"
                 value={isMuted ? 0 : volume}
                 onChange={handleVolumeChange}
-                aria-label="Âm lượng nhạc nền"
+                aria-label={isEn ? 'Background music volume' : 'Âm lượng nhạc nền'}
                 className="h-2 w-28 cursor-pointer touch-none accent-[#234D3C]"
               />
               <span className="w-8 shrink-0 text-right text-[11px] font-semibold tabular-nums text-[#6B5144]">
-                {isMuted || volume === 0 ? 'Tắt' : `${Math.round(volume * 100)}%`}
+                {isMuted || volume === 0 ? (isEn ? 'Off' : 'Tắt') : `${Math.round(volume * 100)}%`}
               </span>
             </div>
           )}
@@ -334,14 +353,24 @@ export function AudioPlayer({
               ? 'bg-[#234D3C]/12 text-[#234D3C] ring-1 ring-[#234D3C]/25 hover:bg-[#234D3C]/20'
               : 'bg-[#F3ECE0] text-[#6B5144] ring-1 ring-[#6B5144]/20 hover:bg-[#E8DFD1]'
           }`}
-          title={animationsEnabled ? 'Chuyển sang chế độ Tĩnh lặng' : 'Bật chế độ Tuyết rơi'}
+          title={
+            animationsEnabled
+              ? isEn
+                ? 'Switch to Calm mode'
+                : 'Chuyển sang chế độ Tĩnh lặng'
+              : isEn
+              ? 'Enable Snowfall mode'
+              : 'Bật chế độ Tuyết rơi'
+          }
         >
           {animationsEnabled ? (
             <Snowflake className="h-3.5 w-3.5 text-[#234D3C]" />
           ) : (
             <Moon className="h-3.5 w-3.5 text-[#6B5144]" />
           )}
-          <span>{animationsEnabled ? 'Tuyết rơi' : 'Tĩnh lặng'}</span>
+          <span>
+            {animationsEnabled ? (isEn ? 'Snowfall' : 'Tuyết rơi') : isEn ? 'Calm' : 'Tĩnh lặng'}
+          </span>
         </button>
       </div>
     </div>

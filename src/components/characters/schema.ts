@@ -61,6 +61,7 @@ export const OUTFIT_STYLES: OutfitStyle[] = [
   'fairIsle',
   'collaredSweater',
   'dressShirt',
+  'haoriTracksuit',
 ];
 export const OUTFIT_COLORS: OutfitColor[] = [
   'forestGreen',
@@ -87,6 +88,7 @@ export const HAT_STYLES: HatStyle[] = [
   'earmuffs',
   'gradCapBlue',
   'backwardCap',
+  'swimGoggles',
 ];
 export const ACCESSORIES: Accessory[] = [
   'none',
@@ -144,6 +146,7 @@ export const FOOTWEAR_STYLES: FootwearStyle[] = [
   'maryJanes',
   'gymSlides',
   'missingOneSlipper',
+  'sandals',
 ];
 export const PANTS_COLORS: PantsColor[] = [
   'charcoal',

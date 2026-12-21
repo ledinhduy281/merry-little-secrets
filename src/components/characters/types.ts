@@ -40,7 +40,8 @@ export type OutfitStyle =
   | 'shawl'
   | 'fairIsle'
   | 'collaredSweater'
-  | 'dressShirt';
+  | 'dressShirt'
+  | 'haoriTracksuit';
 
 export type OutfitColor =
   | 'forestGreen'
@@ -67,7 +68,8 @@ export type HatStyle =
   | 'antlerBand'
   | 'earmuffs'
   | 'gradCapBlue'
-  | 'backwardCap';
+  | 'backwardCap'
+  | 'swimGoggles';
 
 export type Accessory =
   | 'none'
@@ -109,7 +111,8 @@ export type FootwearStyle =
   | 'loafers'
   | 'maryJanes'
   | 'gymSlides'
-  | 'missingOneSlipper';
+  | 'missingOneSlipper'
+  | 'sandals';
 
 export type PantsColor =
   | 'charcoal'

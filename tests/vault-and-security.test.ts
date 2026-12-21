@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createDbContext, type DbContext } from '@/db';
 import { initializeDatabase } from '@/db/init';
 import { normalizeVietnamese } from '@/lib/vietnamese';
-import { DEFAULT_CHARACTER_PRESETS, parseCharacterConfig } from '@/components/characters/presets';
+import { BA_CONG_CHARACTER_PRESET, DEFAULT_CHARACTER_PRESETS, parseCharacterConfig } from '@/components/characters/presets';
 import { BACKDROP_PATTERNS, CharacterConfigSchema, EYE_STYLES, FOOTWEAR_STYLES, MOUTH_STYLES, PANTS_COLORS } from '@/components/characters/schema';
 import { resolveEyeStyle, resolveMouthStyle } from '@/components/characters/options';
 import { SEED_PARTICIPANT_NAMES, getSeedCharacterPreset } from '@/db/seed-data';
@@ -23,6 +23,7 @@ import {
   removeParticipantBlindly,
   reshuffleUndrawnAssignments,
   revealSingleAssignmentForAdmin,
+  spliceParticipantBetweenPair,
   withdrawParticipantAndSplice,
   VaultError,
 } from '@/server/vault/assignments-vault';
@@ -83,7 +84,7 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     expect(DEFAULT_CHARACTER_PRESETS[idx('Trọng Nhân')].footwear).toBe('sportSneakers');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Nam')].footwear).toBe('sportSneakers');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].footwear).toBe('sportSneakers');
-    expect(FOOTWEAR_STYLES.length).toBe(7);
+    expect(FOOTWEAR_STYLES.length).toBe(8);
     for (const fw of FOOTWEAR_STYLES) {
       expect(
         CharacterConfigSchema.safeParse({
@@ -126,7 +127,7 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     expect(DEFAULT_CHARACTER_PRESETS[idx('Trọng Nhân')].footwear).toBe('sportSneakers');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Nam')].footwear).toBe('sportSneakers');
     expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].footwear).toBe('sportSneakers');
-    expect(FOOTWEAR_STYLES.length).toBe(7);
+    expect(FOOTWEAR_STYLES.length).toBe(8);
     for (const fw of FOOTWEAR_STYLES) {
       expect(
         CharacterConfigSchema.safeParse({
@@ -842,5 +843,111 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     );
     expect(parsedTienDuy.bodyBuild).toBeUndefined();
     expect(parsedTienDuy.petCompanion).toBe('threeCats');
+  });
+
+  it('validates BA_CONG_CHARACTER_PRESET and splices Bá Công cleanly between a closed event pair while preserving all 20 others', async () => {
+    expect(CharacterConfigSchema.safeParse(BA_CONG_CHARACTER_PRESET).success).toBe(true);
+    expect(BA_CONG_CHARACTER_PRESET.outfitStyle).toBe('haoriTracksuit');
+    expect(BA_CONG_CHARACTER_PRESET.footwear).toBe('sandals');
+    expect(BA_CONG_CHARACTER_PRESET.hat).toBe('swimGoggles');
+
+    await openEventAndGenerateDerangement('live', ctx);
+    const pRes = await ctx.client.execute({
+      sql: 'SELECT id, full_name FROM participants WHERE mode = ? ORDER BY sort_order ASC',
+      args: ['live'],
+    });
+    const parts = pRes.rows.map((r) => ({ id: String(r.id), name: String(r.full_name) }));
+
+    // Withdraw 1 participant so 21 remain, then all 21 draw and event is closed
+    await withdrawParticipantAndSplice('live', parts[0].id, ctx);
+    const rem21Res = await ctx.client.execute({
+      sql: 'SELECT id, full_name FROM participants WHERE mode = ? ORDER BY sort_order ASC',
+      args: ['live'],
+    });
+    const rem21 = rem21Res.rows.map((r) => ({ id: String(r.id), name: String(r.full_name) }));
+    const claims = new Map<string, { code: string; recipientId: string }>();
+    for (const p of rem21) {
+      const res = await claimDraw(
+        {
+          mode: 'live',
+          participantId: p.id,
+          existingSession: null,
+          existingPendingTicket: null,
+        },
+        ctx
+      );
+      claims.set(p.id, { code: res.recoveryCode!, recipientId: res.recipient.id });
+    }
+    await ctx.client.execute({
+      sql: "UPDATE event_config SET status = 'closed' WHERE mode = 'live'",
+      args: [],
+    });
+
+    const giverId = rem21[0].id;
+    const recipientId = claims.get(giverId)!.recipientId;
+
+    // Wrong recipient guard returns 409
+    const wrongRec = rem21.find((p) => p.id !== giverId && p.id !== recipientId)!.id;
+    await expect(
+      spliceParticipantBetweenPair(
+        'live',
+        {
+          fullName: 'Bá Công',
+          characterConfigJson: JSON.stringify(BA_CONG_CHARACTER_PRESET),
+          giverId,
+          recipientId: wrongRec,
+          reopenEventIfClosed: true,
+        },
+        ctx
+      )
+    ).rejects.toMatchObject({ status: 409 });
+
+    // Valid splice reopens closed event -> open and creates giver -> Bá Công -> recipient
+    const spliceRes = await spliceParticipantBetweenPair(
+      'live',
+      {
+        fullName: 'Bá Công',
+        characterConfigJson: JSON.stringify(BA_CONG_CHARACTER_PRESET),
+        giverId,
+        recipientId,
+        reopenEventIfClosed: true,
+      },
+      ctx
+    );
+    expect(spliceRes.totalParticipants).toBe(22);
+    expect(spliceRes.drawnCount).toBe(20);
+    expect(spliceRes.eventStatus).toBe('open');
+    expect(spliceRes.validBijection).toBe(true);
+    expect(spliceRes.zeroFixedPoints).toBe(true);
+    expect(spliceRes.othersPreservedCount).toBe(20);
+
+    // Every one of the other 20 drawn participants recovers exact original recipient & code
+    for (const [gid, prev] of claims.entries()) {
+      if (gid === giverId) continue;
+      const rec = await recoverWithCode(
+        { mode: 'live', participantId: gid, rawCode: prev.code, ipHash: 'test-ip' },
+        ctx
+      );
+      expect(rec.recipient.id).toBe(prev.recipientId);
+    }
+
+    // Both giver and Bá Công claim cleanly: giver -> Bá Công -> recipient
+    const giverClaim = await claimDraw(
+      { mode: 'live', participantId: giverId, existingSession: null, existingPendingTicket: null },
+      ctx
+    );
+    expect(giverClaim.recipient.id).toBe(spliceRes.participantId);
+    expect(giverClaim.recipient.fullName).toBe('Bá Công');
+
+    const baCongClaim = await claimDraw(
+      {
+        mode: 'live',
+        participantId: spliceRes.participantId,
+        existingSession: null,
+        existingPendingTicket: null,
+      },
+      ctx
+    );
+    expect(baCongClaim.recipient.id).toBe(recipientId);
   });
 });

@@ -6,6 +6,7 @@ import { ArrowRight, Gift, KeyRound, Sparkles, Users } from 'lucide-react';
 import { CharacterSvg } from '@/components/characters/CharacterSvg';
 import { parseCharacterConfig } from '@/components/characters/presets';
 import { selectFeaturedHeroParticipants } from './featured-hero';
+import { resolveLocalizedEventCopy, useLanguage } from '@/lib/i18n';
 import type { BootstrapSessionInfo } from '@/components/experience/types';
 import type { PublicEventConfigDto, PublicParticipantDto } from '@/server/queries';
 
@@ -30,6 +31,9 @@ export function Scene01Welcome({
   onGoRecognizedSecret,
   onGoCommunity,
 }: Scene01WelcomeProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === 'en';
+  const copy = resolveLocalizedEventCopy(event, locale);
   const pct = stats.total > 0 ? Math.round((stats.drawn / stats.total) * 100) : 0;
   const featured = selectFeaturedHeroParticipants(participants);
   const isClosedOrArchived = event.status === 'closed' || event.status === 'archived';
@@ -38,21 +42,23 @@ export function Scene01Welcome({
     <section className="card-paper relative mx-auto w-full max-w-3xl overflow-hidden rounded-[2rem] px-5 py-8 text-center sm:px-10 sm:py-12">
       <div className="mx-auto mb-3 inline-flex items-center gap-2 rounded-full border border-[#C7A66B]/45 bg-[#FAF6EF] px-4 py-1 text-xs font-medium text-[#6B5144]">
         <Sparkles className="h-3.5 w-3.5 text-[#C7A66B]" />
-        <span>{event.eventName}</span>
+        <span>{copy.eventName}</span>
       </div>
 
       <p className="font-editorial text-xl italic text-[#9E3545] sm:text-2xl">
-        {event.welcomeHeadline}
+        {copy.welcomeHeadline}
       </p>
       <h1 className="font-editorial mt-1 text-3xl font-semibold tracking-tight text-[#234D3C] sm:text-5xl">
-        {event.siteTitle}
+        {copy.siteTitle}
       </h1>
 
       <p className="mx-auto mt-3 max-w-lg text-base leading-relaxed text-[#2B2420] sm:text-lg">
-        “{event.welcomeSubtext}”
+        “{copy.welcomeSubtext}”
       </p>
       <p className="mt-1.5 text-sm font-medium text-[#6B5144]">
-        {stats.total} người. {stats.total} món quà. {stats.total} bí mật nhỏ.
+        {isEn
+          ? `${stats.total} people. ${stats.total} gifts. ${stats.total} little secrets.`
+          : `${stats.total} người. ${stats.total} món quà. ${stats.total} bí mật nhỏ.`}
       </p>
 
       {/* Living animated characters vignette */}
@@ -90,7 +96,7 @@ export function Scene01Welcome({
             <strong className="text-[#234D3C]">
               {stats.drawn}/{stats.total}
             </strong>{' '}
-            thành viên đã bốc thăm
+            {isEn ? 'members have drawn' : 'thành viên đã bốc thăm'}
           </span>
           <span className="text-[#9E3545]">{pct}%</span>
         </div>
@@ -107,7 +113,8 @@ export function Scene01Welcome({
       {/* Primary & Secondary CTAs */}
       {session.recognized ? (
         <div className="mx-auto mb-5 max-w-md rounded-2xl border border-[#234D3C]/20 bg-[#234D3C]/5 px-4 py-3 text-sm text-[#234D3C]">
-          Chào mừng trở lại, <span className="font-handwritten text-xl font-bold">{session.participantName}</span>!
+          {isEn ? 'Welcome back, ' : 'Chào mừng trở lại, '}
+          <span className="font-handwritten text-xl font-bold">{session.participantName}</span>!
         </div>
       ) : null}
 
@@ -119,7 +126,7 @@ export function Scene01Welcome({
             className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#234D3C] px-7 py-3.5 text-base font-semibold text-[#FAF6EF] shadow-[0_12px_24px_-10px_rgba(35,77,60,0.6)] transition hover:-translate-y-0.5 hover:bg-[#31644F] active:translate-y-0 sm:w-auto"
           >
             <Gift className="h-5 w-5 text-[#E2C78E]" />
-            <span>Xem lại bí mật của tôi</span>
+            <span>{isEn ? 'View my secret' : 'Xem lại bí mật của tôi'}</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         ) : !isClosedOrArchived ? (
@@ -129,12 +136,14 @@ export function Scene01Welcome({
             className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#234D3C] px-8 py-3.5 text-base font-semibold text-[#FAF6EF] shadow-[0_12px_24px_-10px_rgba(35,77,60,0.6)] transition hover:-translate-y-0.5 hover:bg-[#31644F] active:translate-y-0 sm:w-auto"
           >
             <Gift className="h-5 w-5 text-[#E2C78E]" />
-            <span>Bắt đầu nào!</span>
+            <span>{isEn ? "Let's begin!" : 'Bắt đầu nào!'}</span>
             <ArrowRight className="h-4 w-4" />
           </button>
         ) : (
           <div className="rounded-2xl border border-[#9E3545]/25 bg-[#9E3545]/8 px-5 py-3 text-sm font-medium text-[#9E3545]">
-            Vòng bốc thăm năm nay đã khép lại. Bạn vẫn có thể xem lại bí mật hoặc thông tin buổi tiệc bên dưới nhé!
+            {isEn
+              ? 'This year’s draw has closed. You can still view your secret or party details below!'
+              : 'Vòng bốc thăm năm nay đã khép lại. Bạn vẫn có thể xem lại bí mật hoặc thông tin buổi tiệc bên dưới nhé!'}
           </div>
         )}
 
@@ -144,7 +153,7 @@ export function Scene01Welcome({
           className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#6B5144]/30 bg-white/80 px-6 py-3.5 text-sm font-semibold text-[#6B5144] transition hover:border-[#9E3545]/45 hover:bg-white hover:text-[#9E3545] sm:w-auto"
         >
           <KeyRound className="h-4 w-4" />
-          <span>Tôi đã bốc thăm trước đó</span>
+          <span>{isEn ? 'I already drew before' : 'Tôi đã bốc thăm trước đó'}</span>
         </button>
       </div>
 
@@ -155,7 +164,11 @@ export function Scene01Welcome({
           className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B5144] underline decoration-[#C7A66B]/60 underline-offset-4 transition hover:text-[#234D3C]"
         >
           <Users className="h-3.5 w-3.5" />
-          <span>Ghé thăm Bảng thành viên Giáng sinh</span>
+          <span>
+            {isEn
+              ? 'Visit our Christmas Community'
+              : 'Ghé thăm Bảng thành viên Giáng sinh'}
+          </span>
         </button>
       </div>
     </section>

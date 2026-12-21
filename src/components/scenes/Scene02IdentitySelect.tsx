@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, Search, X } from 'lucide-rea
 import { CharacterSvg } from '@/components/characters/CharacterSvg';
 import { parseCharacterConfig } from '@/components/characters/presets';
 import { matchesVietnameseSearch } from '@/lib/vietnamese';
+import { useLanguage } from '@/lib/i18n';
 import type { PublicParticipantDto } from '@/server/queries';
 
 interface Scene02IdentitySelectProps {
@@ -24,6 +25,8 @@ export function Scene02IdentitySelect({
   onBack,
   onGoRecover,
 }: Scene02IdentitySelectProps) {
+  const { locale } = useLanguage();
+  const isEn = locale === 'en';
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -113,22 +116,24 @@ export function Scene02IdentitySelect({
         className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#6B5144] transition hover:text-[#234D3C]"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
-        <span>Quay lại</span>
+        <span>{isEn ? 'Back' : 'Quay lại'}</span>
       </button>
 
       <div className="text-center">
         <h2 className="font-editorial text-3xl font-semibold text-[#234D3C] sm:text-4xl">
-          Tôi là…
+          {isEn ? 'I am…' : 'Tôi là…'}
         </h2>
         <p className="mt-2 text-sm text-[#6B5144] sm:text-base">
-          Chọn tên của bạn để bắt đầu hành trình Giáng sinh.
+          {isEn
+            ? 'Pick your name to begin your Christmas journey.'
+            : 'Chọn tên của bạn để bắt đầu hành trình Giáng sinh.'}
         </p>
       </div>
 
       {/* Accessible Searchable Combobox */}
       <div ref={containerRef} className="relative mx-auto mt-6 max-w-md">
         <label htmlFor="mls-name-combobox" className="sr-only">
-          Tìm và chọn tên của bạn
+          {isEn ? 'Search and pick your name' : 'Tìm và chọn tên của bạn'}
         </label>
         <div className="relative flex items-center">
           <Search
@@ -161,7 +166,7 @@ export function Scene02IdentitySelect({
               }
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Nhập tên bạn, ví dụ: Đình Duy"
+            placeholder={isEn ? 'Type your name, e.g., Đình Duy' : 'Nhập tên bạn, ví dụ: Đình Duy'}
             className={`w-full rounded-2xl border border-[#C7A66B]/60 bg-white/95 py-3.5 pl-10 text-sm text-[#2B2420] placeholder:text-[#6B5144]/55 focus:border-[#234D3C] focus:outline-none focus:ring-2 focus:ring-[#234D3C]/20 sm:pl-11 sm:text-base ${
               query ? 'pr-20' : 'pr-11'
             }`}
@@ -172,7 +177,7 @@ export function Scene02IdentitySelect({
               <button
                 type="button"
                 onClick={handleClear}
-                aria-label="Xóa tên đang nhập"
+                aria-label={isEn ? 'Clear search' : 'Xóa tên đang nhập'}
                 className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B5144] transition hover:bg-[#F3ECE0]"
               >
                 <X className="h-4 w-4" />
@@ -181,7 +186,7 @@ export function Scene02IdentitySelect({
             <button
               type="button"
               onClick={() => setIsOpen((o) => !o)}
-              aria-label={isOpen ? 'Đóng danh sách tên' : 'Mở danh sách tên'}
+              aria-label={isOpen ? (isEn ? 'Close name list' : 'Đóng danh sách tên') : (isEn ? 'Open name list' : 'Mở danh sách tên')}
               className="flex h-8 w-8 items-center justify-center rounded-full text-[#6B5144] transition hover:bg-[#F3ECE0]"
             >
               <ChevronDown
@@ -199,7 +204,9 @@ export function Scene02IdentitySelect({
           >
             {filtered.length === 0 ? (
               <li className="px-4 py-5 text-center text-sm text-[#6B5144]">
-                Không tìm thấy tên phù hợp. Bạn thử gõ không dấu hoặc chỉ nhập tên riêng nhé!
+                {isEn
+                  ? 'No matching name found. Try typing without accents or just your first name!'
+                  : 'Không tìm thấy tên phù hợp. Bạn thử gõ không dấu hoặc chỉ nhập tên riêng nhé!'}
               </li>
             ) : (
               filtered.map((p, idx) => {
@@ -230,7 +237,7 @@ export function Scene02IdentitySelect({
                     </span>
                     {p.hasDrawn && (
                       <span className="rounded-full bg-[#E8C7C8]/50 px-2.5 py-0.5 text-[11px] font-medium text-[#9E3545]">
-                        Đã bốc thăm
+                        {isEn ? 'Drawn' : 'Đã bốc thăm'}
                       </span>
                     )}
                   </li>
@@ -262,12 +269,22 @@ export function Scene02IdentitySelect({
               {selectedParticipant.fullName}
             </p>
             <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-[#6B5144]">
-              Xin chào, <strong className="text-[#234D3C]">{selectedParticipant.fullName}</strong>! Một điều bất ngờ đang chờ bạn phía trước.
+              {isEn ? (
+                <>
+                  Hello, <strong className="text-[#234D3C]">{selectedParticipant.fullName}</strong>! A little surprise is waiting ahead.
+                </>
+              ) : (
+                <>
+                  Xin chào, <strong className="text-[#234D3C]">{selectedParticipant.fullName}</strong>! Một điều bất ngờ đang chờ bạn phía trước.
+                </>
+              )}
             </p>
           </div>
         ) : (
           <div className="rounded-2xl border border-dashed border-[#C7A66B]/45 bg-[#FAF6EF]/60 px-6 py-8 text-center text-sm text-[#6B5144]">
-            Hãy chạm vào ô tìm kiếm phía trên để chọn tên của bạn trong đại gia đình nhé.
+            {isEn
+              ? 'Tap the search box above to choose your name from the roster.'
+              : 'Hãy chạm vào ô tìm kiếm phía trên để chọn tên của bạn trong đại gia đình nhé.'}
           </div>
         )}
       </div>
@@ -279,7 +296,7 @@ export function Scene02IdentitySelect({
           onClick={onContinue}
           className="inline-flex w-full max-w-xs items-center justify-center gap-2 rounded-full bg-[#234D3C] px-7 py-3.5 text-base font-semibold text-[#FAF6EF] shadow-[0_12px_24px_-10px_rgba(35,77,60,0.5)] transition hover:bg-[#31644F] disabled:cursor-not-allowed disabled:bg-[#6B5144]/30 disabled:shadow-none"
         >
-          <span>Tiếp tục</span>
+          <span>{isEn ? 'Continue' : 'Tiếp tục'}</span>
           <ArrowRight className="h-4 w-4" />
         </button>
 
@@ -288,7 +305,9 @@ export function Scene02IdentitySelect({
           onClick={onGoRecover}
           className="text-xs font-medium text-[#6B5144] underline decoration-[#C7A66B]/55 underline-offset-4 transition hover:text-[#9E3545]"
         >
-          Bạn đã bốc thăm trước đó? Xem lại bí mật của tôi
+          {isEn
+            ? 'Already drew before? View my secret again'
+            : 'Bạn đã bốc thăm trước đó? Xem lại bí mật của tôi'}
         </button>
       </div>
     </section>
