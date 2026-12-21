@@ -44,6 +44,7 @@ const OUTFIT_COLORS: Record<OutfitColor, { main: string; dark: string; light: st
   warmBrown: { main: '#6B5144', dark: '#4E3A30', light: '#8A6B5C' },
   slatePine: { main: '#385758', dark: '#273E3F', light: '#4F7475' },
   oatmeal: { main: '#D8CCBA', dark: '#BCB09D', light: '#EAE1D2' },
+  jetBlack: { main: '#1B1E26', dark: '#101218', light: '#2E3340' },
 };
 
 const BACKDROP_COLORS: Record<BackdropTint, { fill: string; ring: string }> = {
@@ -702,60 +703,123 @@ export function CharacterSvg({
           <g>
             {/* Inner sporty navy tracksuit top with white collar & athletic chest stripes */}
             <path
-              d="M99 120 L141 120 L138 221 L102 221 Z"
+              d="M103 120 L137 120 L136 221 L104 221 Z"
               fill="#1E3A5F"
             />
             <rect x="108" y="118" width="24" height="7" rx="3" fill="#FAF6EF" />
             <line x1="120" y1="125" x2="120" y2="221" stroke="#93C5FD" strokeWidth="1.3" strokeOpacity="0.65" />
-            <path d="M101 154 L139 154" stroke="#FAF6EF" strokeWidth="2.6" />
-            <path d="M101 160 L139 160" stroke="#FAF6EF" strokeWidth="1.5" opacity="0.85" />
+            <path d="M104 154 L136 154" stroke="#FAF6EF" strokeWidth="2.6" />
+            <path d="M104 160 L136 160" stroke="#FAF6EF" strokeWidth="1.5" opacity="0.88" />
 
-            {/* Wide open Japanese Haori jacket draped over the tracksuit */}
+            {/* Open Japanese Haori front panels flush with torso (animated arms provide sleeves) */}
             <path
-              d="M74 134 C76 122 90 119 103 119 L105 222 L70 220 Z"
+              d="M75 135 C77 123 91 120 105 120 L105 222 L71 220 Z"
               fill={primary.main}
             />
             <path
-              d="M166 134 C164 122 150 119 137 119 L135 222 L170 220 Z"
+              d="M165 135 C163 123 149 120 135 120 L135 222 L169 220 Z"
               fill={primary.main}
             />
-            {/* Draped boxy Haori kimono side-sleeve hems */}
+
+            {/* Classic wide vertical Haori lapel bands (eri) with crisp white & crimson red trim */}
+            <path d="M98 120 L107 120 L107 222 L98 222 Z" fill={primary.dark} />
+            <path d="M142 120 L133 120 L133 222 L142 222 Z" fill={primary.dark} />
+            <line x1="107" y1="120" x2="107" y2="222" stroke="#FFFFFF" strokeWidth="1.8" />
+            <line x1="133" y1="120" x2="133" y2="222" stroke="#FFFFFF" strokeWidth="1.8" />
+            <line x1="103.5" y1="120" x2="103.5" y2="222" stroke="#DC2626" strokeWidth="1.5" />
+            <line x1="136.5" y1="120" x2="136.5" y2="222" stroke="#DC2626" strokeWidth="1.5" />
+
+            {/* Traditional braided red & white haori-himo tie cord across chest opening */}
+            <path d="M107 172 Q120 177 133 172" fill="none" stroke="#DC2626" strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="114.5" cy="174.5" r="2.6" fill="#FFFFFF" />
+            <circle cx="114.5" cy="174.5" r="1.2" fill="#DC2626" />
+            <circle cx="125.5" cy="174.5" r="2.6" fill="#FFFFFF" />
+            <circle cx="125.5" cy="174.5" r="1.2" fill="#DC2626" />
+
+            {/* Upper chest symmetrical Japanese diamond crest (hishi / kamon) — red & white */}
+            <polygon points="87,138 94,145 87,152 80,145" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1.4" strokeLinejoin="round" />
+            <circle cx="87" cy="145" r="1.4" fill="#FFFFFF" />
+            <polygon points="153,138 160,145 153,152 146,145" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1.4" strokeLinejoin="round" />
+            <circle cx="153" cy="145" r="1.4" fill="#FFFFFF" />
+
+            {/* Mid-panel red & white Japanese cloud / wave motifs */}
             <path
-              d="M74 135 L58 148 L60 189 L76 184 Z"
-              fill={primary.dark}
-              fillOpacity="0.88"
-            />
-            <path
-              d="M166 135 L182 148 L180 189 L164 184 Z"
-              fill={primary.dark}
-              fillOpacity="0.88"
-            />
-            {/* Classic wide vertical Haori lapel bands (eri) + champagne-gold inner trim */}
-            <path d="M97 119 L108 119 L108 222 L99 222 Z" fill={primary.dark} />
-            <path d="M143 119 L132 119 L132 222 L141 222 Z" fill={primary.dark} />
-            <line x1="108" y1="120" x2="108" y2="222" stroke={accent.main} strokeWidth="2" />
-            <line x1="132" y1="120" x2="132" y2="222" stroke={accent.main} strokeWidth="2" />
-            {/* Traditional braided haori-himo front tie cord */}
-            <path d="M108 172 Q120 177 132 172" fill="none" stroke={accent.light} strokeWidth="2.4" strokeLinecap="round" />
-            <circle cx="115" cy="174.5" r="2.1" fill={accent.main} />
-            <circle cx="125" cy="174.5" r="2.1" fill={accent.main} />
-            {/* Subtle Japanese wave / geometric trim near Haori hem */}
-            <path
-              d="M72 208 Q80 202 88 208 T104 208 M136 208 Q144 202 152 208 T168 208"
+              d="M77 173 Q82 168 87 173 T97 173"
               fill="none"
-              stroke={accent.light}
+              stroke="#FFFFFF"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M76 180 Q81 175 86 180 T97 180"
+              fill="none"
+              stroke="#DC2626"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+            <path
+              d="M143 173 Q148 168 153 173 T163 173"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M143 180 Q149 175 154 180 T164 180"
+              fill="none"
+              stroke="#DC2626"
+              strokeWidth="1.7"
+              strokeLinecap="round"
+            />
+
+            {/* Lower hem bold double seigaiha wave band — red & white */}
+            <path
+              d="M73 206 Q80 199 87 206 Q94 199 101 206"
+              fill="none"
+              stroke="#DC2626"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+            />
+            <path
+              d="M73 211.5 Q80 205.5 87 211.5 Q94 205.5 101 211.5"
+              fill="none"
+              stroke="#FFFFFF"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
+            <path
+              d="M73 216.5 Q80 212 87 216.5 Q94 212 101 216.5"
+              fill="none"
+              stroke="#DC2626"
               strokeWidth="1.5"
-              opacity="0.78"
+              strokeLinecap="round"
+            />
+            <circle cx="80" cy="204.5" r="1" fill="#FFFFFF" />
+            <circle cx="94" cy="204.5" r="1" fill="#FFFFFF" />
+
+            <path
+              d="M139 206 Q146 199 153 206 Q160 199 167 206"
+              fill="none"
+              stroke="#DC2626"
+              strokeWidth="2.1"
               strokeLinecap="round"
             />
             <path
-              d="M72 214 Q80 208 88 214 T104 214 M136 214 Q144 208 152 214 T168 214"
+              d="M139 211.5 Q146 205.5 153 211.5 Q160 205.5 167 211.5"
               fill="none"
-              stroke="#FAF6EF"
-              strokeWidth="1.1"
-              opacity="0.55"
+              stroke="#FFFFFF"
+              strokeWidth="1.6"
               strokeLinecap="round"
             />
+            <path
+              d="M139 216.5 Q146 212 153 216.5 Q160 212 167 216.5"
+              fill="none"
+              stroke="#DC2626"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+            />
+            <circle cx="146" cy="204.5" r="1" fill="#FFFFFF" />
+            <circle cx="160" cy="204.5" r="1" fill="#FFFFFF" />
           </g>
         )}
 

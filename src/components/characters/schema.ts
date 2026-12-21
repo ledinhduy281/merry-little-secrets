@@ -77,6 +77,7 @@ export const OUTFIT_COLORS: OutfitColor[] = [
   'warmBrown',
   'slatePine',
   'oatmeal',
+  'jetBlack',
 ];
 export const POSTURES: Posture[] = ['relaxed', 'cheerful', 'cozyLean', 'presenting'];
 export const HAT_STYLES: HatStyle[] = [

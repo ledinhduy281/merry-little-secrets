@@ -108,6 +108,7 @@ export const COLOR_OPTIONS: Array<OptionItem<OutfitColor>> = [
   { value: 'warmBrown', label: 'Nâu ấm (#6B5144)', labelEn: 'Warm brown' },
   { value: 'slatePine', label: 'Xanh xám thông', labelEn: 'Slate pine' },
   { value: 'oatmeal', label: 'Yến mạch', labelEn: 'Oatmeal' },
+  { value: 'jetBlack', label: 'Đen tuyền (#1B1E26)', labelEn: 'Jet black' },
 ];
 
 export const HAT_OPTIONS: Array<OptionItem<HatStyle>> = [

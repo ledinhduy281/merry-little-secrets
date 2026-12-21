@@ -56,7 +56,8 @@ export type OutfitColor =
   | 'skyBlue'
   | 'warmBrown'
   | 'slatePine'
-  | 'oatmeal';
+  | 'oatmeal'
+  | 'jetBlack';
 
 export type Posture = 'relaxed' | 'cheerful' | 'cozyLean' | 'presenting';
 
