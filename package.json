@@ -1,19 +1,33 @@
 {
   "name": "merry-little-secrets",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Interactive Secret Santa web app with bespoke animated SVG characters, encrypted recovery vault, ambient holiday audio, and isolated sandbox preview.",
+  "homepage": "https://merry-little-secrets.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ledinhduy281/merry-little-secrets.git"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:seed": "tsx --env-file=.env.local src/db/seed-cli.ts"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "secret-santa",
+    "christmas",
+    "nextjs",
+    "typescript",
+    "tailwindcss",
+    "drizzle-orm",
+    "turso",
+    "svg-animation"
+  ],
+  "author": "Le Dinh Duy",
+  "license": "MIT",
   "dependencies": {
     "@libsql/client": "^0.18.0",
     "clsx": "^2.1.1",

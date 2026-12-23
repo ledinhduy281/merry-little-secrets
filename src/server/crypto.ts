@@ -170,14 +170,14 @@ export function validateCustomRecoveryCode(
   if (code.length < 8 || code.length > 32) {
     return {
       ok: false,
-      error: 'Mã bí mật mới cần có độ dài từ 8 đến 32 ký tự nhé.',
+      error: 'Your new recovery code must be between 8 and 32 characters long.',
     };
   }
 
   if (/\s/.test(code)) {
     return {
       ok: false,
-      error: 'Mã bí mật không nên chứa khoảng trắng để bạn dễ nhập lại sau này.',
+      error: 'Recovery code cannot contain spaces.',
     };
   }
 
@@ -191,7 +191,7 @@ export function validateCustomRecoveryCode(
     return {
       ok: false,
       error:
-        'Mã bí mật cần kết hợp ít nhất 2 loại ký tự (ví dụ: chữ hoa, chữ thường, số hoặc ký tự đặc biệt).',
+        'Recovery code must combine at least 2 character types (uppercase, lowercase, numbers, or symbols).',
     };
   }
 
@@ -199,7 +199,7 @@ export function validateCustomRecoveryCode(
   if (/^(.)\1+$/.test(code)) {
     return {
       ok: false,
-      error: 'Mã bí mật quá đơn giản — hãy chọn một cụm ký tự khó đoán hơn nhé.',
+      error: 'Recovery code is too simple — please choose a harder-to-guess phrase.',
     };
   }
 
@@ -208,7 +208,7 @@ export function validateCustomRecoveryCode(
   if (normName.length >= 3 && normCode.includes(normName)) {
     return {
       ok: false,
-      error: 'Đừng dùng tên của chính bạn làm mã bí mật nhé!',
+      error: 'Please do not use your own name as your recovery code.',
     };
   }
 
@@ -219,7 +219,7 @@ export function validateCustomRecoveryCode(
     if (normCode.includes(token)) {
       return {
         ok: false,
-        error: 'Mã bí mật không nên chứa tên của bạn để tránh người khác đoán được.',
+        error: 'Recovery code should not contain your name so others cannot guess it.',
       };
     }
   }
@@ -228,7 +228,7 @@ export function validateCustomRecoveryCode(
     if (normCode.includes(weak)) {
       return {
         ok: false,
-        error: 'Mã bí mật này hơi dễ đoán — hãy thêm chữ cái hoặc ký tự riêng của bạn nhé.',
+        error: 'This recovery code is too predictable — add your own unique letters or symbols.',
       };
     }
   }

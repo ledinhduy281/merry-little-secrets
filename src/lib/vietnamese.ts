@@ -36,7 +36,7 @@ export function matchesVietnameseSearch(fullName: string, rawQuery: string): boo
 }
 
 /**
- * Compares two Vietnamese full names alphabetically by given name (tên — last token),
+ * Compares two Vietnamese full names alphabetically by given name (last token),
  * then by the preceding family/middle name tokens using Vietnamese locale rules.
  */
 export function compareVietnameseNames(a: string, b: string): number {

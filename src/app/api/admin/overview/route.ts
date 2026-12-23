@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
   await ensureDatabaseInitialized();
   const admin = await getAuthenticatedAdmin(req);
   if (!admin) {
-    return NextResponse.json({ error: 'Chưa đăng nhập quản trị viên.' }, { status: 401 });
+    return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
   const [liveEvent, liveParticipants, sandboxEvent, sandboxParticipants, auditLogs] =

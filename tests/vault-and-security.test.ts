@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createDbContext, type DbContext } from '@/db';
 import { initializeDatabase } from '@/db/init';
 import { normalizeVietnamese } from '@/lib/vietnamese';
-import { BA_CONG_CHARACTER_PRESET, DEFAULT_CHARACTER_PRESETS, parseCharacterConfig } from '@/components/characters/presets';
+import { LEETCODE_SWIMMER_PRESET, DEFAULT_CHARACTER_PRESETS, parseCharacterConfig } from '@/components/characters/presets';
 import { BACKDROP_PATTERNS, CharacterConfigSchema, EYE_STYLES, FOOTWEAR_STYLES, MOUTH_STYLES, PANTS_COLORS } from '@/components/characters/schema';
 import { resolveEyeStyle, resolveMouthStyle } from '@/components/characters/options';
 import { SEED_PARTICIPANT_NAMES, getSeedCharacterPreset } from '@/db/seed-data';
@@ -45,19 +45,19 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   });
 
-  it('seeds 22 Vietnamese participants in live Draft mode and open Sandbox mode with uniform fair skin', async () => {
+  it('seeds 22 demo participants in live Draft mode and open Sandbox mode with uniform fair skin', async () => {
     const liveParts = await ctx.client.execute({
       sql: 'SELECT full_name FROM participants WHERE mode = ? ORDER BY sort_order ASC',
       args: ['live'],
     });
     const names = liveParts.rows.map((r) => String(r.full_name));
     expect(names.length).toBe(22);
-    expect(names[0]).toBe('Thiên An');
-    expect(names[1]).toBe('Đình Duy');
-    expect(names[11]).toBe('Bình Minh');
-    expect(names[21]).toBe('Trường Vũ');
-    expect(names).not.toContain('Minh Hải');
-    expect(names).not.toContain('Văn Minh');
+    expect(names[0]).toBe('Alice Chen');
+    expect(names[1]).toBe('Ben Carter');
+    expect(names[11]).toBe('Liam Reed');
+    expect(names[21]).toBe('Zoe Harper');
+    expect(names).not.toContain('Legacy Removed A');
+    expect(names).not.toContain('Legacy Removed B');
     expect(SEED_PARTICIPANT_NAMES.length).toBe(22);
     expect(DEFAULT_CHARACTER_PRESETS.length).toBe(22);
     for (const preset of DEFAULT_CHARACTER_PRESETS) {
@@ -65,30 +65,30 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       expect(CharacterConfigSchema.safeParse(preset).success).toBe(true);
     }
     const idx = (name: string) => SEED_PARTICIPANT_NAMES.indexOf(name);
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Đức')].genderStyle).toBe('masculine');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Đức')].hairStyle).toBe('manBun');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Hiển')].accessory).toBe('gameController');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Hiển')].outfitStyle).toBe('dressShirt');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Hiển')].glassesStyle).toBe('tintedSunglasses');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Hường')].hairColor).toBe('jetBlack');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Hường')].outfitPrimary).toBe('softPink');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Hường')].accessory).toBe('bingsuBowl');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Việt')].outfitStyle).toBe('dressShirt');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Việt')].outfitPrimary).toBe('oatmeal');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Việt')].accessory).toBe('carryBackpack');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].outfitStyle).toBe('winterCoat');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].outfitPrimary).toBe('denimBlue');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].accessory).toBe('chageeTea');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Hiển')].footwear).toBe('whiteSneakers');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Phương Giang')].footwear).toBe('whiteSneakers');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Trọng Nhân')].footwear).toBe('sportSneakers');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Nam')].footwear).toBe('sportSneakers');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].footwear).toBe('sportSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Ethan Novak')].genderStyle).toBe('masculine');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Ethan Novak')].hairStyle).toBe('manBun');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Gabriel Kim')].accessory).toBe('gameController');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Gabriel Kim')].outfitStyle).toBe('dressShirt');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Gabriel Kim')].glassesStyle).toBe('tintedSunglasses');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Iris Lin')].hairColor).toBe('jetBlack');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Iris Lin')].outfitPrimary).toBe('softPink');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Iris Lin')].accessory).toBe('bingsuBowl');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Victor Patel')].outfitStyle).toBe('dressShirt');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Victor Patel')].outfitPrimary).toBe('oatmeal');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Victor Patel')].accessory).toBe('carryBackpack');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Zoe Harper')].outfitStyle).toBe('winterCoat');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Zoe Harper')].outfitPrimary).toBe('denimBlue');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Zoe Harper')].accessory).toBe('chageeTea');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Gabriel Kim')].footwear).toBe('whiteSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Fiona Grant')].footwear).toBe('whiteSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Nathan Scott')].footwear).toBe('sportSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Marcus Bell')].footwear).toBe('sportSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Liam Reed')].footwear).toBe('sportSneakers');
     expect(FOOTWEAR_STYLES.length).toBe(8);
     for (const fw of FOOTWEAR_STYLES) {
       expect(
         CharacterConfigSchema.safeParse({
-          ...DEFAULT_CHARACTER_PRESETS[idx('Thành Đạt')],
+          ...DEFAULT_CHARACTER_PRESETS[idx('David Ross')],
           footwear: fw,
         }).success
       ).toBe(true);
@@ -97,41 +97,41 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     for (const pc of PANTS_COLORS) {
       expect(
         CharacterConfigSchema.safeParse({
-          ...DEFAULT_CHARACTER_PRESETS[idx('Thành Đạt')],
+          ...DEFAULT_CHARACTER_PRESETS[idx('David Ross')],
           pantsColor: pc,
         }).success
       ).toBe(true);
     }
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Văn Lâm')].accessory).toBe('gundamModel');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].outfitStyle).toBe('collaredSweater');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Phúc')].hat).toBe('backwardCap');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')].outfitPrimary).toBe('burgundy');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')].hairStyle).toBe('shoulderSweep');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')].expression).toBe('squintSmile');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')].hasGlasses).toBe(true);
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Lan Hương')].hasGlasses).toBeFalsy();
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].hasGlasses).toBe(true);
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Tiến Duy')].hasGlasses).toBeFalsy();
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Thành Đạt')].accessory).toBe('dumbbell');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Thành Đạt')].footwear).toBe('missingOneSlipper');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Hường')].outfitPrimary).toBe('softPink');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Minh Hường')].accessory).toBe('bingsuBowl');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].outfitPrimary).toBe('crispWhite');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].pantsColor).toBe('beige');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].expression).toBe('singing');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].accessory).toBe('microphone');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')].hasGlasses).toBe(true);
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Trường Vũ')].accessory).toBe('chageeTea');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Thanh Hiển')].footwear).toBe('whiteSneakers');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Phương Giang')].footwear).toBe('whiteSneakers');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Trọng Nhân')].footwear).toBe('sportSneakers');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Hoàng Nam')].footwear).toBe('sportSneakers');
-    expect(DEFAULT_CHARACTER_PRESETS[idx('Bình Minh')].footwear).toBe('sportSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Kevin Wu')].accessory).toBe('gundamModel');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Liam Reed')].outfitStyle).toBe('collaredSweater');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Owen Park')].hat).toBe('backwardCap');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Rachel Hayes')].outfitPrimary).toBe('burgundy');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Rachel Hayes')].hairStyle).toBe('shoulderSweep');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Rachel Hayes')].expression).toBe('squintSmile');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Rachel Hayes')].hasGlasses).toBe(true);
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Hannah Stone')].hasGlasses).toBeFalsy();
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Liam Reed')].hasGlasses).toBe(true);
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Caleb Brooks')].hasGlasses).toBeFalsy();
+    expect(DEFAULT_CHARACTER_PRESETS[idx('David Ross')].accessory).toBe('dumbbell');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('David Ross')].footwear).toBe('missingOneSlipper');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Iris Lin')].outfitPrimary).toBe('softPink');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Iris Lin')].accessory).toBe('bingsuBowl');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Theo Walker')].outfitPrimary).toBe('crispWhite');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Theo Walker')].pantsColor).toBe('beige');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Theo Walker')].expression).toBe('singing');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Theo Walker')].accessory).toBe('microphone');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Theo Walker')].hasGlasses).toBe(true);
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Zoe Harper')].accessory).toBe('chageeTea');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Gabriel Kim')].footwear).toBe('whiteSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Fiona Grant')].footwear).toBe('whiteSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Nathan Scott')].footwear).toBe('sportSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Marcus Bell')].footwear).toBe('sportSneakers');
+    expect(DEFAULT_CHARACTER_PRESETS[idx('Liam Reed')].footwear).toBe('sportSneakers');
     expect(FOOTWEAR_STYLES.length).toBe(8);
     for (const fw of FOOTWEAR_STYLES) {
       expect(
         CharacterConfigSchema.safeParse({
-          ...DEFAULT_CHARACTER_PRESETS[idx('Thành Đạt')],
+          ...DEFAULT_CHARACTER_PRESETS[idx('David Ross')],
           footwear: fw,
         }).success
       ).toBe(true);
@@ -140,7 +140,7 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     for (const pc of PANTS_COLORS) {
       expect(
         CharacterConfigSchema.safeParse({
-          ...DEFAULT_CHARACTER_PRESETS[idx('Thành Đạt')],
+          ...DEFAULT_CHARACTER_PRESETS[idx('David Ross')],
           pantsColor: pc,
         }).success
       ).toBe(true);
@@ -149,7 +149,7 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     for (const es of EYE_STYLES) {
       expect(
         CharacterConfigSchema.safeParse({
-          ...DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')],
+          ...DEFAULT_CHARACTER_PRESETS[idx('Theo Walker')],
           eyeStyle: es,
         }).success
       ).toBe(true);
@@ -158,7 +158,7 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     for (const ms of MOUTH_STYLES) {
       expect(
         CharacterConfigSchema.safeParse({
-          ...DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')],
+          ...DEFAULT_CHARACTER_PRESETS[idx('Theo Walker')],
           mouthStyle: ms,
         }).success
       ).toBe(true);
@@ -167,7 +167,7 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     for (const bp of BACKDROP_PATTERNS) {
       expect(
         CharacterConfigSchema.safeParse({
-          ...DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')],
+          ...DEFAULT_CHARACTER_PRESETS[idx('Theo Walker')],
           backdropPattern: bp,
           rosyCheeks: true,
           hasFestivePin: true,
@@ -175,14 +175,14 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       ).toBe(true);
     }
 
-    // Legacy expression backward compatibility + independent eye/mouth switching for Cát Tường
-    const catTuongBase = DEFAULT_CHARACTER_PRESETS[idx('Cát Tường')];
+    // Legacy expression backward compatibility + independent eye/mouth switching for Theo Walker
+    const catTuongBase = DEFAULT_CHARACTER_PRESETS[idx('Theo Walker')];
     expect(resolveEyeStyle(catTuongBase)).toBe('happyClosed');
     expect(resolveMouthStyle(catTuongBase)).toBe('singing');
-    expect(resolveEyeStyle(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')])).toBe('happyClosed');
-    expect(resolveMouthStyle(DEFAULT_CHARACTER_PRESETS[idx('Bích Thảo')])).toBe('wideSmile');
-    expect(resolveEyeStyle(DEFAULT_CHARACTER_PRESETS[idx('Xuân Quang')])).toBe('happyClosed');
-    expect(resolveMouthStyle(DEFAULT_CHARACTER_PRESETS[idx('Xuân Quang')])).toBe('bigLaugh');
+    expect(resolveEyeStyle(DEFAULT_CHARACTER_PRESETS[idx('Rachel Hayes')])).toBe('happyClosed');
+    expect(resolveMouthStyle(DEFAULT_CHARACTER_PRESETS[idx('Rachel Hayes')])).toBe('wideSmile');
+    expect(resolveEyeStyle(DEFAULT_CHARACTER_PRESETS[idx('Paul Malik')])).toBe('happyClosed');
+    expect(resolveMouthStyle(DEFAULT_CHARACTER_PRESETS[idx('Paul Malik')])).toBe('bigLaugh');
 
     const catTuongEditedSmile = {
       ...catTuongBase,
@@ -203,7 +203,7 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       args: ['live'],
     });
     expect(String(cfg.rows[0].status)).toBe('draft');
-    expect(String(cfg.rows[0].event_name)).toBe('Tiệc Giáng Sinh ETE');
+    expect(String(cfg.rows[0].event_name)).toBe('Winter Holiday Gift Exchange');
     expect(Number(cfg.rows[0].gift_budget_vnd)).toBe(150000);
   });
 
@@ -274,7 +274,7 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       })
     ).toThrow();
 
-    // Idempotent retry with matching session & pending ticket before Hoàn tất
+    // Idempotent retry with matching session & pending ticket before completion
     const replay = await claimDraw(
       {
         mode: 'live',
@@ -288,7 +288,7 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     expect(replay.recipient.id).toBe(winner.recipient.id);
     expect(replay.recoveryCode).toBe(winner.recoveryCode);
 
-    // After confirmTicket (Hoàn tất), recovery code is permanently cleared from session inspection
+    // After confirmTicket, recovery code is permanently cleared from session inspection
     await confirmTicket('live', winner.sessionCookiePayload, ctx);
     const afterConfirm = await getRevealedRecipientForSession(
       {
@@ -335,13 +335,13 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     );
     expect(recovered.recipient.id).toBe(claim.recipient.id);
 
-    // Change recovery code: reject weak code containing participant's own name (index 0 = Thiên An)
+    // Change recovery code: reject weak code containing participant's own name (index 0 = Alice Chen)
     await expect(
       changeRecoveryCode(
         {
           mode: 'live',
           sessionPayload: claim.sessionCookiePayload,
-          newCode: 'ThienAn2026!',
+          newCode: 'AliceChen2026!',
         },
         ctx
       )
@@ -452,8 +452,8 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       'live',
       {
         id: latecomerId,
-        fullName: 'Khách Mời Mới',
-        normalizedName: normalizeVietnamese('Khách Mời Mới'),
+        fullName: 'Guest Latecomer',
+        normalizedName: normalizeVietnamese('Guest Latecomer'),
         sortOrder: 99,
         characterConfigJson: getSeedCharacterPreset(4),
       },
@@ -812,13 +812,13 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
   });
 
   it('does not leak optional preset traits (pets, muscles, earrings, expressions, scarf) across shifted indices after participant removal', () => {
-    const thanhHienIdx = SEED_PARTICIPANT_NAMES.indexOf('Thanh Hiển');
-    const phuongGiangIdx = SEED_PARTICIPANT_NAMES.indexOf('Phương Giang');
-    const hoangNamIdx = SEED_PARTICIPANT_NAMES.indexOf('Hoàng Nam');
-    const binhMinhIdx = SEED_PARTICIPANT_NAMES.indexOf('Bình Minh');
+    const thanhHienIdx = SEED_PARTICIPANT_NAMES.indexOf('Gabriel Kim');
+    const phuongGiangIdx = SEED_PARTICIPANT_NAMES.indexOf('Fiona Grant');
+    const hoangNamIdx = SEED_PARTICIPANT_NAMES.indexOf('Marcus Bell');
+    const binhMinhIdx = SEED_PARTICIPANT_NAMES.indexOf('Liam Reed');
 
-    // Simulate post-withdrawal shifted fallbackIndex: Thanh Hiển rendered at Phương Giang's preset index,
-    // and Hoàng Nam rendered at Bình Minh's preset index
+    // Simulate post-withdrawal shifted fallbackIndex: Gabriel Kim rendered at Fiona Grant's preset index,
+    // and Marcus Bell rendered at Liam Reed's preset index
     const parsedThanhHien = parseCharacterConfig(
       JSON.stringify(DEFAULT_CHARACTER_PRESETS[thanhHienIdx]),
       phuongGiangIdx
@@ -834,9 +834,9 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     expect(parsedHoangNam.hasGlasses).toBeUndefined();
     expect(parsedHoangNam.accessory).toBe('germanFlag');
 
-    // Check Dinh Duy rendered at Đăng Khoa's index doesn't inherit earring, or Tiến Duy at Thành Đạt's index doesn't inherit muscular
-    const tienDuyIdx = SEED_PARTICIPANT_NAMES.indexOf('Tiến Duy');
-    const thanhDatIdx = SEED_PARTICIPANT_NAMES.indexOf('Thành Đạt');
+    // Check Dinh Duy rendered at Jack Foster's index doesn't inherit earring, or Caleb Brooks at David Ross's index doesn't inherit muscular
+    const tienDuyIdx = SEED_PARTICIPANT_NAMES.indexOf('Caleb Brooks');
+    const thanhDatIdx = SEED_PARTICIPANT_NAMES.indexOf('David Ross');
     const parsedTienDuy = parseCharacterConfig(
       JSON.stringify(DEFAULT_CHARACTER_PRESETS[tienDuyIdx]),
       thanhDatIdx
@@ -845,12 +845,12 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
     expect(parsedTienDuy.petCompanion).toBe('threeCats');
   });
 
-  it('validates BA_CONG_CHARACTER_PRESET and splices Bá Công cleanly between a closed event pair while preserving all 20 others', async () => {
-    expect(CharacterConfigSchema.safeParse(BA_CONG_CHARACTER_PRESET).success).toBe(true);
-    expect(BA_CONG_CHARACTER_PRESET.outfitStyle).toBe('leetcodeJacket');
-    expect(BA_CONG_CHARACTER_PRESET.accessory).toBe('duckSwimRing');
-    expect(BA_CONG_CHARACTER_PRESET.footwear).toBe('sandals');
-    expect(BA_CONG_CHARACTER_PRESET.hat).toBe('swimGoggles');
+  it('validates LEETCODE_SWIMMER_PRESET and splices Jordan Lee cleanly between a closed event pair while preserving all 20 others', async () => {
+    expect(CharacterConfigSchema.safeParse(LEETCODE_SWIMMER_PRESET).success).toBe(true);
+    expect(LEETCODE_SWIMMER_PRESET.outfitStyle).toBe('leetcodeJacket');
+    expect(LEETCODE_SWIMMER_PRESET.accessory).toBe('duckSwimRing');
+    expect(LEETCODE_SWIMMER_PRESET.footwear).toBe('sandals');
+    expect(LEETCODE_SWIMMER_PRESET.hat).toBe('swimGoggles');
 
     await openEventAndGenerateDerangement('live', ctx);
     const pRes = await ctx.client.execute({
@@ -893,8 +893,8 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       spliceParticipantBetweenPair(
         'live',
         {
-          fullName: 'Bá Công',
-          characterConfigJson: JSON.stringify(BA_CONG_CHARACTER_PRESET),
+          fullName: 'Jordan Lee',
+          characterConfigJson: JSON.stringify(LEETCODE_SWIMMER_PRESET),
           giverId,
           recipientId: wrongRec,
           reopenEventIfClosed: true,
@@ -903,12 +903,12 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       )
     ).rejects.toMatchObject({ status: 409 });
 
-    // Valid splice reopens closed event -> open and creates giver -> Bá Công -> recipient
+    // Valid splice reopens closed event -> open and creates giver -> Jordan Lee -> recipient
     const spliceRes = await spliceParticipantBetweenPair(
       'live',
       {
-        fullName: 'Bá Công',
-        characterConfigJson: JSON.stringify(BA_CONG_CHARACTER_PRESET),
+        fullName: 'Jordan Lee',
+        characterConfigJson: JSON.stringify(LEETCODE_SWIMMER_PRESET),
         giverId,
         recipientId,
         reopenEventIfClosed: true,
@@ -932,13 +932,13 @@ describe('Assignments Vault, Concurrency, Sealing & Recovery', () => {
       expect(rec.recipient.id).toBe(prev.recipientId);
     }
 
-    // Both giver and Bá Công claim cleanly: giver -> Bá Công -> recipient
+    // Both giver and Jordan Lee claim cleanly: giver -> Jordan Lee -> recipient
     const giverClaim = await claimDraw(
       { mode: 'live', participantId: giverId, existingSession: null, existingPendingTicket: null },
       ctx
     );
     expect(giverClaim.recipient.id).toBe(spliceRes.participantId);
-    expect(giverClaim.recipient.fullName).toBe('Bá Công');
+    expect(giverClaim.recipient.fullName).toBe('Jordan Lee');
 
     const baCongClaim = await claimDraw(
       {

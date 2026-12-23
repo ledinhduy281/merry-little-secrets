@@ -11,12 +11,12 @@ export async function GET(req: NextRequest) {
 
   const mode = await resolveAuthorizedMode(req);
   if (!mode) {
-    return NextResponse.json({ error: 'Không có quyền truy cập.' }, { status: 403 });
+    return NextResponse.json({ error: 'Access denied.' }, { status: 403 });
   }
 
   const event = await getPublicEventConfig(mode);
   if (!event) {
-    return NextResponse.json({ error: 'Không tìm thấy sự kiện.' }, { status: 404 });
+    return NextResponse.json({ error: 'Event not found.' }, { status: 404 });
   }
 
   const ics = buildIcsContent(event);

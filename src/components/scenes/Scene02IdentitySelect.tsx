@@ -166,7 +166,11 @@ export function Scene02IdentitySelect({
               }
             }}
             onKeyDown={handleKeyDown}
-            placeholder={isEn ? 'Type your name, e.g., Đình Duy' : 'Nhập tên bạn, ví dụ: Đình Duy'}
+            placeholder={
+              isEn
+                ? `Type your name, e.g., ${participants[0]?.fullName ?? 'Alice Chen'}`
+                : `Nhập tên bạn, ví dụ: ${participants[0]?.fullName ?? 'Minh Anh'}`
+            }
             className={`w-full rounded-2xl border border-[#C7A66B]/60 bg-white/95 py-3.5 pl-10 text-sm text-[#2B2420] placeholder:text-[#6B5144]/55 focus:border-[#234D3C] focus:outline-none focus:ring-2 focus:ring-[#234D3C]/20 sm:pl-11 sm:text-base ${
               query ? 'pr-20' : 'pr-11'
             }`}

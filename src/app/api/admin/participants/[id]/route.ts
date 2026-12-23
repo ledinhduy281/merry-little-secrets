@@ -21,12 +21,12 @@ export async function PATCH(
 ) {
   await ensureDatabaseInitialized();
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const admin = await getAuthenticatedAdmin(req);
   if (!admin) {
-    return NextResponse.json({ error: 'Chưa đăng nhập quản trị viên.' }, { status: 401 });
+    return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
   const { id } = await context.params;
@@ -34,7 +34,7 @@ export async function PATCH(
   try {
     parsed = PatchParticipantSchema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Dữ liệu cập nhật thành viên không hợp lệ.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid participant update payload.' }, { status: 400 });
   }
 
   const { db } = getDbContext();
@@ -45,7 +45,7 @@ export async function PATCH(
     .limit(1);
 
   if (targetRows.length === 0) {
-    return NextResponse.json({ error: 'Không tìm thấy thành viên.' }, { status: 404 });
+    return NextResponse.json({ error: 'Participant not found.' }, { status: 404 });
   }
 
   const updateFields: Record<string, unknown> = { updatedAt: Date.now() };
@@ -58,7 +58,7 @@ export async function PATCH(
     try {
       JSON.parse(parsed.characterConfigJson);
     } catch {
-      return NextResponse.json({ error: 'Cấu hình nhân vật không hợp lệ.' }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid character configuration.' }, { status: 400 });
     }
     updateFields.characterConfigJson = parsed.characterConfigJson;
   }
@@ -70,7 +70,7 @@ export async function PATCH(
       .where(and(eq(participants.id, id), eq(participants.mode, 'live')));
   } catch {
     return NextResponse.json(
-      { error: 'Tên thành viên bị trùng với người khác trong danh sách.' },
+      { error: 'A participant with that name already exists.' },
       { status: 409 }
     );
   }
@@ -90,12 +90,12 @@ export async function DELETE(
 ) {
   await ensureDatabaseInitialized();
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const admin = await getAuthenticatedAdmin(req);
   if (!admin) {
-    return NextResponse.json({ error: 'Chưa đăng nhập quản trị viên.' }, { status: 401 });
+    return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
   const { id } = await context.params;
@@ -108,6 +108,6 @@ export async function DELETE(
     if (err instanceof VaultError) {
       return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
     }
-    return NextResponse.json({ error: 'Không thể xóa thành viên này.' }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to delete this participant.' }, { status: 500 });
   }
 }

@@ -178,7 +178,7 @@ class ChristmasAudioEngine {
 
     this.activeSourceKey = nextKey;
     this.playlist = clean
-      ? [{ src: clean, title: 'Nhạc nền sự kiện', artist: '' }]
+      ? [{ src: clean, title: 'Event Soundtrack', artist: '' }]
       : [...DEFAULT_PLAYLIST];
     this.playlistIndex = 0;
     this.useSynthFallback = false;

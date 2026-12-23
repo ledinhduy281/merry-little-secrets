@@ -19,19 +19,19 @@ export async function POST(req: NextRequest) {
   await ensureDatabaseInitialized();
 
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const mode = await resolveAuthorizedMode(req);
   if (!mode) {
-    return NextResponse.json({ error: 'Không có quyền truy cập chế độ thử nghiệm.' }, { status: 403 });
+    return NextResponse.json({ error: 'Sandbox preview access denied.' }, { status: 403 });
   }
 
   let parsed: z.infer<typeof BodySchema>;
   try {
     parsed = BodySchema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Vui lòng chọn tên của bạn trước khi mở quà.' }, { status: 400 });
+    return NextResponse.json({ error: 'Please select your name before opening your gift.' }, { status: 400 });
   }
 
   try {
@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
     }
     return NextResponse.json(
-      { error: 'Có chút trục trặc khi mở hộp quà. Bạn thử lại giúp mình nhé!' },
+      { error: 'Something went wrong while opening your gift. Please try again.' },
       { status: 500 }
     );
   }

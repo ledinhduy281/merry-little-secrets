@@ -2,7 +2,7 @@ import type { CharacterConfig } from './types';
 
 export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
   {
-    // 1. Thiên An - Nữ, tóc dài, đội mũ tốt nghiệp màu xanh dương
+    // 1. Alice Chen — winter scholar, long hair, blue graduation cap
     skinTone: 'ivory',
     genderStyle: 'feminine',
     hairStyle: 'longStraight',
@@ -19,7 +19,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'cream',
   },
   {
-    // 2. Đình Duy - Nam, tóc ngắn, đeo kính, 1 bé mèo mướp trắng
+    // 2. Ben Carter — short hair, glasses, gift box & white tabby cat
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
@@ -39,7 +39,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'cream',
   },
   {
-    // 3. Tiến Duy - Nam, tóc ngắn, không đeo kính, nuôi 3 con mèo
+    // 3. Caleb Brooks — relaxed cardigan & three cats
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
@@ -58,7 +58,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'sage',
   },
   {
-    // 4. Thành Đạt - Nam, tóc ngắn, cơ bắp to, cầm cục tạ, mất 1 chiếc dép đi tập gym
+    // 4. David Ross — muscular build, dumbbell & missing one gym slide
     skinTone: 'ivory',
     genderStyle: 'masculine',
     bodyBuild: 'muscular',
@@ -76,7 +76,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'cream',
   },
   {
-    // 5. Minh Đức - Nam, 1 búi tóc (man-bun)
+    // 5. Ethan Novak — man bun & slate-pine peacoat
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'manBun',
@@ -94,7 +94,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'pine',
   },
   {
-    // 6. Phương Giang - Nữ, tóc dài, đeo kính, đeo tai nghe màu cam, 2 bé chó Corgi
+    // 6. Fiona Grant — long hair, glasses, orange headphones & two Corgis
     skinTone: 'ivory',
     genderStyle: 'feminine',
     hairStyle: 'longStraight',
@@ -113,7 +113,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'gold',
   },
   {
-    // 7. Thanh Hiển - Nam, tóc ngắn, đeo kính râm mờ, mặc áo sơ mi, cầm tay cầm chơi game
+    // 7. Gabriel Kim — tinted sunglasses, sky-blue shirt & game controller
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'sidePart',
@@ -133,7 +133,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'pine',
   },
   {
-    // 8. Lan Hương - Nữ, không đeo kính, thích vẽ tranh
+    // 8. Hannah Stone — warm shawl & artist paint palette
     skinTone: 'ivory',
     genderStyle: 'feminine',
     hairStyle: 'shoulderSweep',
@@ -151,7 +151,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'rose',
   },
   {
-    // 9. Minh Hường - Nữ, tóc dài đen, thích màu hồng, cầm tô Bingsu xoài
+    // 9. Iris Lin — soft-pink cardigan & mango bingsu bowl
     skinTone: 'ivory',
     genderStyle: 'feminine',
     hairStyle: 'longStraight',
@@ -168,7 +168,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'rose',
   },
   {
-    // 10. Đăng Khoa - Nam, đầu nhuộm vàng, đeo khuyên tai
+    // 10. Jack Foster — bleached blonde quiff & earring
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'texturedQuiff',
@@ -186,7 +186,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'gold',
   },
   {
-    // 11. Văn Lâm - Nam, đầu đinh, mô hình Gundam dưới chân
+    // 11. Kevin Wu — buzz cut, puffer vest & Gundam figure
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'buzzFade',
@@ -203,7 +203,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'sage',
   },
   {
-    // 12. Bình Minh - Nam, tóc ngắn, đeo kính, thích câu cá, 1 mèo mướp trắng & 1 mèo bò sữa
+    // 12. Liam Reed — glasses, fishing rod, white tabby & cow-print cat
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
@@ -222,7 +222,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'pine',
   },
   {
-    // 13. Hoàng Nam - Nam, tóc xoăn, cầm cờ Đức
+    // 13. Marcus Bell — curly hair & German flag
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'curlyCloud',
@@ -239,7 +239,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'gold',
   },
   {
-    // 14. Trọng Nhân - Nam, tóc ngắn, cầm vợt cầu lông
+    // 14. Nathan Scott — collared sweater & badminton racket
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
@@ -256,7 +256,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'sage',
   },
   {
-    // 15. Quỳnh Như - Nữ, tóc ngắn màu nâu, cầm ly matcha latte
+    // 15. Olivia Diaz — wavy chestnut bob & iced matcha latte
     skinTone: 'ivory',
     genderStyle: 'feminine',
     hairStyle: 'wavyBob',
@@ -273,7 +273,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'sage',
   },
   {
-    // 16. Thanh Phúc - Nam, tóc ngắn, mặc áo hoodie, đội nón ngược
+    // 16. Owen Park — cozy hoodie & backward cap
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
@@ -290,7 +290,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'cocoa',
   },
   {
-    // 17. Xuân Quang - Nam, tóc ngắn, cười hết miệng, 2 bé mèo trắng có mái đầu màu đen
+    // 17. Paul Malik — big cheerful laugh & two white cats with dark bangs
     skinTone: 'ivory',
     genderStyle: 'masculine',
     expression: 'bigLaugh',
@@ -309,7 +309,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'gold',
   },
   {
-    // 18. Bích Thảo - Nữ, tóc ngắn ngang vai, đeo kính, cười tít mắt, mặc hoodie nổi bật
+    // 18. Rachel Hayes — shoulder-sweep hair, glasses, happy smile & burgundy hoodie
     skinTone: 'ivory',
     genderStyle: 'feminine',
     expression: 'squintSmile',
@@ -328,7 +328,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'gold',
   },
   {
-    // 19. Thu Thủy - Nữ, tóc dài, mặc áo khoác lạnh màu vàng
+    // 19. Sophia Clark — long hair, sunny yellow winter coat & scarf
     skinTone: 'ivory',
     genderStyle: 'feminine',
     hairStyle: 'longStraight',
@@ -346,7 +346,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'gold',
   },
   {
-    // 20. Cát Tường - Nam, đeo kính, áo trắng, quần be, cầm micro đang hát
+    // 20. Theo Walker — glasses, crisp white sweater, beige pants & singing mic
     skinTone: 'ivory',
     genderStyle: 'masculine',
     expression: 'singing',
@@ -366,7 +366,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'pine',
   },
   {
-    // 21. Hoàng Việt - Nam, đeo kính, mặc áo sơ mi màu be, xách ba lô như vali
+    // 21. Victor Patel — glasses, oatmeal shirt & carry-on backpack
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
@@ -384,7 +384,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
     backdropTint: 'pine',
   },
   {
-    // 22. Trường Vũ - Nam, đeo kính, tóc ngắn, mặc áo khoác xanh dương, uống trà sữa Chagee, 2 chó đen & 1 chó vàng
+    // 22. Zoe Harper — denim coat, Chagee milk tea, two black dogs & one golden dog
     skinTone: 'ivory',
     genderStyle: 'masculine',
     hairStyle: 'shortCrop',
@@ -404,7 +404,7 @@ export const DEFAULT_CHARACTER_PRESETS: CharacterConfig[] = [
   },
 ];
 
-export const BA_CONG_CHARACTER_PRESET: CharacterConfig = {
+export const LEETCODE_SWIMMER_PRESET: CharacterConfig = {
   skinTone: 'ivory',
   genderStyle: 'masculine',
   hairStyle: 'shortCrop',

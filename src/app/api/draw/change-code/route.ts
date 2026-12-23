@@ -19,24 +19,24 @@ export async function POST(req: NextRequest) {
   await ensureDatabaseInitialized();
 
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const mode = await resolveAuthorizedMode(req);
   if (!mode) {
-    return NextResponse.json({ error: 'Không có quyền truy cập chế độ thử nghiệm.' }, { status: 403 });
+    return NextResponse.json({ error: 'Sandbox preview access denied.' }, { status: 403 });
   }
 
   const sessionPayload = readParticipantSessionCookie(req, mode);
   if (!sessionPayload) {
-    return NextResponse.json({ error: 'Bạn cần mở lại bí mật trước khi đổi mã.' }, { status: 401 });
+    return NextResponse.json({ error: 'Please unlock your secret before changing your recovery code.' }, { status: 401 });
   }
 
   let parsed: z.infer<typeof BodySchema>;
   try {
     parsed = BodySchema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Dữ liệu đổi mã không hợp lệ.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid code rotation payload.' }, { status: 400 });
   }
 
   try {
@@ -60,6 +60,6 @@ export async function POST(req: NextRequest) {
     if (err instanceof VaultError) {
       return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
     }
-    return NextResponse.json({ error: 'Không thể cập nhật mã bí mật.' }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to update recovery code.' }, { status: 500 });
   }
 }

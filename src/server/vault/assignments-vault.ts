@@ -173,14 +173,14 @@ export async function openEventAndGenerateDerangement(
     });
     const cfg = cfgRes.rows[0];
     if (!cfg) {
-      throw new VaultError('INVALID_STATE', 400, 'Chưa khởi tạo cấu hình sự kiện.');
+      throw new VaultError('INVALID_STATE', 400, 'Event configuration is not initialized.');
     }
     const status = String(cfg.status);
     if (status !== 'draft') {
       throw new VaultError(
         'INVALID_STATE',
         409,
-        'Chỉ có thể mở sự kiện khi đang ở trạng thái Nháp (Draft).'
+        'Can only open an event while it is in Draft status.'
       );
     }
 
@@ -193,7 +193,7 @@ export async function openEventAndGenerateDerangement(
       throw new VaultError(
         'NEED_MORE_PARTICIPANTS',
         400,
-        'Cần ít nhất 2 thành viên trước khi mở sự kiện bốc thăm.'
+        'At least 2 participants are required before opening the event.'
       );
     }
 
@@ -247,7 +247,7 @@ export async function regenerateDerangementWhileZeroDraws(
     });
     const cfg = cfgRes.rows[0];
     if (!cfg || String(cfg.status) !== 'open') {
-      throw new VaultError('INVALID_STATE', 409, 'Sự kiện không ở trạng thái Đang mở.');
+      throw new VaultError('INVALID_STATE', 409, 'Event is not currently open.');
     }
 
     const drawnRes = await tx.execute({
@@ -258,7 +258,7 @@ export async function regenerateDerangementWhileZeroDraws(
       throw new VaultError(
         'INVALID_STATE',
         409,
-        'Đã có thành viên bốc thăm, không thể xáo trộn lại toàn bộ danh sách.'
+        'Cannot reshuffle the entire roster after participants have already drawn.'
       );
     }
 
@@ -271,7 +271,7 @@ export async function regenerateDerangementWhileZeroDraws(
       throw new VaultError(
         'NEED_MORE_PARTICIPANTS',
         400,
-        'Cần ít nhất 2 thành viên để duy trì ghép cặp Secret Santa.'
+        'At least 2 participants are required to maintain Secret Santa pairings.'
       );
     }
 
@@ -316,14 +316,14 @@ export async function addLatecomerWithZeroLeak(
     });
     const cfg = cfgRes.rows[0];
     if (!cfg) {
-      throw new VaultError('INVALID_STATE', 400, 'Không tìm thấy cấu hình sự kiện.');
+      throw new VaultError('INVALID_STATE', 400, 'Event configuration not found.');
     }
     const status = String(cfg.status);
     if (status === 'closed' || status === 'archived') {
       throw new VaultError(
         'INVALID_STATE',
         409,
-        'Sự kiện đã đóng hoặc lưu trữ, không thể thêm thành viên mới.'
+        'Cannot add new participants when the event is closed or archived.'
       );
     }
 
@@ -389,7 +389,7 @@ export async function addLatecomerWithZeroLeak(
       throw new VaultError(
         'NO_UNDRAWN_REMAINING',
         409,
-        'Tất cả thành viên hiện tại đã bốc thăm xong nên không thể ghép thêm người mới mà không làm lộ bí mật.'
+        'All existing participants have already drawn, so a latecomer cannot be inserted without breaking existing assignments.'
       );
     }
 
@@ -434,11 +434,11 @@ export async function removeParticipantBlindly(
     });
     const cfg = cfgRes.rows[0];
     if (!cfg) {
-      throw new VaultError('INVALID_STATE', 400, 'Không tìm thấy cấu hình sự kiện.');
+      throw new VaultError('INVALID_STATE', 400, 'Event configuration not found.');
     }
     const status = String(cfg.status);
     if (status === 'closed' || status === 'archived') {
-      throw new VaultError('INVALID_STATE', 409, 'Sự kiện đã đóng hoặc lưu trữ.');
+      throw new VaultError('INVALID_STATE', 409, 'Event is closed or archived.');
     }
 
     const existingRes = await tx.execute({
@@ -446,7 +446,7 @@ export async function removeParticipantBlindly(
       args: [participantId, mode],
     });
     if (existingRes.rows.length === 0) {
-      throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thành viên này.');
+      throw new VaultError('NOT_FOUND', 404, 'Participant not found.');
     }
 
     if (status === 'open') {
@@ -458,7 +458,7 @@ export async function removeParticipantBlindly(
         throw new VaultError(
           'REMOVAL_LOCKED',
           409,
-          'Đã có thành viên bốc thăm nên không thể xóa người khỏi danh sách để tránh hỏng lượt bốc và bảo vệ bí mật của mọi người.'
+          'Participants have already drawn, so direct deletion is blocked. Use Withdraw & Splice Cycle instead.'
         );
       }
 
@@ -470,7 +470,7 @@ export async function removeParticipantBlindly(
         throw new VaultError(
           'NEED_MORE_PARTICIPANTS',
           400,
-          'Cần giữ lại ít nhất 2 thành viên khi sự kiện đang mở.'
+          'At least 2 participants must remain while the event is open.'
         );
       }
     }
@@ -526,7 +526,7 @@ export async function withdrawParticipantAndSplice(
       throw new VaultError(
         'INVALID_STATE',
         409,
-        'Chỉ có thể rút lui & nối vòng khi sự kiện đang mở.'
+        'Can only withdraw and splice the cycle while the event is open.'
       );
     }
     const eventRound = Number(cfg.event_round);
@@ -554,14 +554,14 @@ export async function withdrawParticipantAndSplice(
 
     const withdrawn = partById.get(participantId);
     if (!withdrawn) {
-      throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thành viên này.');
+      throw new VaultError('NOT_FOUND', 404, 'Participant not found.');
     }
 
     if (partById.size < 3) {
       throw new VaultError(
         'NEED_MORE_PARTICIPANTS',
         400,
-        'Cần giữ lại ít nhất 2 thành viên khi sự kiện đang mở.'
+        'At least 2 participants must remain while the event is open.'
       );
     }
 
@@ -576,7 +576,7 @@ export async function withdrawParticipantAndSplice(
         throw new VaultError(
           'INVALID_STATE',
           500,
-          'Thiếu dữ liệu mã hóa ghép cặp để nối vòng tự động.'
+          'Missing encrypted pairing data required to splice the cycle automatically.'
         );
       }
       const recipientId = decryptCompact(appKey, String(cipher));
@@ -590,7 +590,7 @@ export async function withdrawParticipantAndSplice(
       throw new VaultError(
         'INVALID_STATE',
         500,
-        'Không tìm thấy mắt xích ghép cặp của thành viên này.'
+        'Could not locate pairing link for this participant.'
       );
     }
 
@@ -609,7 +609,7 @@ export async function withdrawParticipantAndSplice(
         throw new VaultError(
           'INVALID_STATE',
           500,
-          'Không tìm thấy thành viên phù hợp để nối vòng.'
+          'No eligible participant found to splice the cycle.'
         );
       }
       const undrawnOthers = others.filter((p) => !p.hasDrawn);
@@ -632,7 +632,7 @@ export async function withdrawParticipantAndSplice(
       const giverAssign = assignByGiver.get(giverId);
       const giverPart = partById.get(giverId);
       if (!giverAssign || !giverPart) {
-        throw new VaultError('INVALID_STATE', 500, 'Dữ liệu thành viên nối vòng không hợp lệ.');
+        throw new VaultError('INVALID_STATE', 500, 'Invalid participant data during cycle splice.');
       }
 
       const newEnc = encryptCompact(appKey, newRecipientId);
@@ -702,7 +702,7 @@ export async function redirectUndrawnRecipientByGender(
       throw new VaultError(
         'INVALID_STATE',
         409,
-        'Chỉ có thể điều hướng ghép cặp khi sự kiện đang mở.'
+        'Can only redirect pairings while the event is open.'
       );
     }
     const eventRound = Number(cfg.event_round);
@@ -744,13 +744,13 @@ export async function redirectUndrawnRecipientByGender(
 
     const targetA = partById.get(participantId);
     if (!targetA) {
-      throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thành viên này.');
+      throw new VaultError('NOT_FOUND', 404, 'Participant not found.');
     }
     if (targetA.hasDrawn) {
       throw new VaultError(
         'ALREADY_DRAWN',
         409,
-        'Thành viên này đã bốc thăm rồi nên không thể điều hướng người nhận.'
+        'This participant has already drawn, so their recipient cannot be redirected.'
       );
     }
 
@@ -768,7 +768,7 @@ export async function redirectUndrawnRecipientByGender(
         throw new VaultError(
           'INVALID_STATE',
           500,
-          'Thiếu dữ liệu mã hóa ghép cặp để kiểm tra và điều hướng.'
+          'Missing encrypted pairing data required to validate and redirect.'
         );
       }
       const recipientId = decryptCompact(appKey, String(enc));
@@ -787,7 +787,7 @@ export async function redirectUndrawnRecipientByGender(
       throw new VaultError(
         'ALREADY_DRAWN',
         409,
-        'Lượt bốc thăm của thành viên này không còn ở trạng thái chưa mở.'
+        'This participant draw is no longer unclaimed.'
       );
     }
 
@@ -810,17 +810,17 @@ export async function redirectUndrawnRecipientByGender(
         const gId = String(r.giver_id);
         const encAfter = r.admin_recipient_enc ?? r.unclaimed_recipient_enc;
         if (!encAfter) {
-          throw new VaultError('INVALID_STATE', 500, 'Thiếu dữ liệu ghép cặp sau điều hướng.');
+          throw new VaultError('INVALID_STATE', 500, 'Missing pairing data after redirect.');
         }
         const recId = decryptCompact(appKey, String(encAfter));
         if (r.unclaimed_recipient_enc && decryptCompact(appKey, String(r.unclaimed_recipient_enc)) !== recId) {
-          throw new VaultError('INVALID_STATE', 500, 'Dữ liệu unclaimed và admin không khớp sau điều hướng.');
+          throw new VaultError('INVALID_STATE', 500, 'Unclaimed and admin encrypted copies do not match after redirect.');
         }
         if (!partById.has(gId) || !partById.has(recId)) {
-          throw new VaultError('INVALID_STATE', 500, 'Phát hiện ID không hợp lệ sau điều hướng.');
+          throw new VaultError('INVALID_STATE', 500, 'Invalid participant ID detected after redirect.');
         }
         if (gId === recId) {
-          throw new VaultError('INVALID_STATE', 500, 'Phát hiện tự bốc trúng chính mình sau điều hướng.');
+          throw new VaultError('INVALID_STATE', 500, 'Self-assignment detected after redirect.');
         }
         givers.add(gId);
         recipients.add(recId);
@@ -830,20 +830,20 @@ export async function redirectUndrawnRecipientByGender(
         const prev = beforeAssignByGiver.get(gId);
         if (part?.hasDrawn) {
           if (!prev || prev.recipientId !== recId) {
-            throw new VaultError('INVALID_STATE', 500, 'Người đã bốc thăm bị thay đổi kết quả.');
+            throw new VaultError('INVALID_STATE', 500, "An already-drawn participant's assignment was unexpectedly modified.");
           }
           drawnPreservedCount += 1;
         }
       }
 
       if (givers.size !== partById.size || recipients.size !== partById.size) {
-        throw new VaultError('INVALID_STATE', 500, 'Song ánh 1-1 không còn nguyên vẹn sau điều hướng.');
+        throw new VaultError('INVALID_STATE', 500, 'One-to-one bijection violated after redirect.');
       }
 
       const aNewRecId = mapAfter.get(expectedParticipantAId);
       const aNewRec = aNewRecId ? partById.get(aNewRecId) : undefined;
       if (!aNewRec || aNewRec.genderStyle !== targetGender || aNewRec.id === expectedGiverOfAId) {
-        throw new VaultError('INVALID_STATE', 500, 'Người nhận mới của thành viên không đạt điều kiện.');
+        throw new VaultError('INVALID_STATE', 500, 'New recipient does not match redirect criteria.');
       }
 
       // Simulate post-withdrawal cycle splicing around expectedParticipantAId (X -> A -> F becomes X -> F)
@@ -855,14 +855,14 @@ export async function redirectUndrawnRecipientByGender(
       const simRecipients = new Set<string>();
       for (const [gId, rId] of simMap.entries()) {
         if (gId === rId || gId === expectedParticipantAId || rId === expectedParticipantAId) {
-          throw new VaultError('INVALID_STATE', 500, 'Vòng nối sau khi rút lui sẽ tạo tự bốc mình.');
+          throw new VaultError('INVALID_STATE', 500, 'Post-withdrawal splice would create a self-assignment.');
         }
         simRecipients.add(rId);
       }
       const postWithdrawalBijectionValid =
         simMap.size === partById.size - 1 && simRecipients.size === partById.size - 1;
       if (!postWithdrawalBijectionValid) {
-        throw new VaultError('INVALID_STATE', 500, 'Vòng nối sau khi rút lui không giữ được song ánh.');
+        throw new VaultError('INVALID_STATE', 500, 'Post-withdrawal splice would break bijection.');
       }
 
       return {
@@ -912,7 +912,7 @@ export async function redirectUndrawnRecipientByGender(
       throw new VaultError(
         'INVALID_STATE',
         409,
-        'Không còn ứng viên chưa được bốc phù hợp để điều hướng an toàn.'
+        'No eligible undrawn recipient remains for safe redirection.'
       );
     }
 
@@ -950,7 +950,7 @@ export async function redirectUndrawnRecipientByGender(
       throw new VaultError(
         'INVALID_STATE',
         409,
-        'Trạng thái bốc thăm vừa thay đổi trong lúc xử lý, vui lòng thử lại.'
+        'Draw state changed concurrently during operation. Please try again.'
       );
     }
 
@@ -978,14 +978,14 @@ export async function redirectUndrawnRecipientByGender(
 function alignWithoutSelfMatch(givers: string[], pool: string[]): string[] {
   const n = givers.length;
   if (n < 2 || n !== pool.length) {
-    throw new VaultError('INVALID_STATE', 409, 'Không đủ thành viên chưa bốc để xáo trộn.');
+    throw new VaultError('INVALID_STATE', 409, 'Not enough undrawn participants to reshuffle.');
   }
   if (n === 2) {
     const validOrders: Array<[string, string]> = [];
     if (pool[0] !== givers[0] && pool[1] !== givers[1]) validOrders.push([pool[0], pool[1]]);
     if (pool[1] !== givers[0] && pool[0] !== givers[1]) validOrders.push([pool[1], pool[0]]);
     if (validOrders.length === 0) {
-      throw new VaultError('INVALID_STATE', 409, 'Không thể xáo trộn mà không tự bốc trúng mình.');
+      throw new VaultError('INVALID_STATE', 409, 'Cannot reshuffle remaining participants without a self-assignment.');
     }
     return validOrders[crypto.randomInt(0, validOrders.length)];
   }
@@ -1001,7 +1001,7 @@ function alignWithoutSelfMatch(givers: string[], pool: string[]): string[] {
     }
   }
 
-  throw new VaultError('INVALID_STATE', 409, 'Không tìm được hoán vị hợp lệ cho danh sách còn lại.');
+  throw new VaultError('INVALID_STATE', 409, 'Could not find a valid derangement for the remaining participants.');
 }
 
 /**
@@ -1023,7 +1023,7 @@ export async function reshuffleUndrawnAssignments(
       throw new VaultError(
         'INVALID_STATE',
         409,
-        'Chỉ có thể xáo trộn lượt chưa bốc khi sự kiện đang mở.'
+        'Can only reshuffle undrawn assignments while the event is open.'
       );
     }
     const eventRound = Number(cfg.event_round);
@@ -1056,7 +1056,7 @@ export async function reshuffleUndrawnAssignments(
       const isClaimed = row.claimed_at !== null && row.claimed_at !== undefined;
       const enc = row.unclaimed_recipient_enc ?? row.admin_recipient_enc;
       if (!enc) {
-        throw new VaultError('INVALID_STATE', 500, 'Thiếu dữ liệu mã hóa ghép cặp.');
+        throw new VaultError('INVALID_STATE', 500, 'Missing encrypted pairing data.');
       }
       const rid = decryptCompact(appKey, String(enc));
       if (hasDrawn || isClaimed) {
@@ -1071,7 +1071,7 @@ export async function reshuffleUndrawnAssignments(
       throw new VaultError(
         'INVALID_STATE',
         409,
-        'Cần ít nhất 2 thành viên chưa bốc thăm để xáo trộn lại.'
+        'At least 2 undrawn participants are required to reshuffle.'
       );
     }
 
@@ -1101,7 +1101,7 @@ export async function reshuffleUndrawnAssignments(
         throw new VaultError(
           'INVALID_STATE',
           409,
-          'Trạng thái bốc thăm vừa thay đổi trong lúc xáo trộn, vui lòng thử lại.'
+          'Draw state changed concurrently during reshuffle. Please try again.'
         );
       }
     }
@@ -1120,31 +1120,31 @@ export async function reshuffleUndrawnAssignments(
       const gid = String(r.giver_id);
       const encAfter = r.admin_recipient_enc ?? r.unclaimed_recipient_enc;
       if (!encAfter) {
-        throw new VaultError('INVALID_STATE', 500, 'Thiếu dữ liệu ghép cặp sau khi xáo trộn.');
+        throw new VaultError('INVALID_STATE', 500, 'Missing pairing data after reshuffle.');
       }
       const rid = decryptCompact(appKey, String(encAfter));
       if (r.unclaimed_recipient_enc && decryptCompact(appKey, String(r.unclaimed_recipient_enc)) !== rid) {
-        throw new VaultError('INVALID_STATE', 500, 'Dữ liệu unclaimed và admin không khớp.');
+        throw new VaultError('INVALID_STATE', 500, 'Unclaimed and admin encrypted copies do not match.');
       }
       if (!partById.has(gid) || !partById.has(rid)) {
-        throw new VaultError('INVALID_STATE', 500, 'ID thành viên không hợp lệ sau khi xáo trộn.');
+        throw new VaultError('INVALID_STATE', 500, 'Invalid participant ID after reshuffle.');
       }
       if (gid === rid) {
-        throw new VaultError('INVALID_STATE', 500, 'Phát hiện tự bốc chính mình sau khi xáo trộn.');
+        throw new VaultError('INVALID_STATE', 500, 'Self-assignment detected after reshuffle.');
       }
       givers.add(gid);
       recipients.add(rid);
 
       if (drawnBefore.has(gid)) {
         if (drawnBefore.get(gid) !== rid) {
-          throw new VaultError('INVALID_STATE', 500, 'Người đã bốc bị thay đổi kết quả.');
+          throw new VaultError('INVALID_STATE', 500, "An already-drawn participant's assignment changed.");
         }
         drawnPreservedCount += 1;
       }
     }
 
     if (givers.size !== partById.size || recipients.size !== partById.size) {
-      throw new VaultError('INVALID_STATE', 500, 'Song ánh 1-1 không còn nguyên vẹn.');
+      throw new VaultError('INVALID_STATE', 500, 'One-to-one bijection invariant violated.');
     }
 
     return {
@@ -1179,10 +1179,10 @@ export async function spliceParticipantBetweenPair(
     params;
   const trimmedName = fullName.trim();
   if (!trimmedName) {
-    throw new VaultError('INVALID_STATE', 400, 'Tên thành viên mới không được để trống.');
+    throw new VaultError('INVALID_STATE', 400, 'New participant name cannot be empty.');
   }
   if (giverId === recipientId) {
-    throw new VaultError('INVALID_STATE', 400, 'Người tặng và người nhận phải khác nhau.');
+    throw new VaultError('INVALID_STATE', 400, 'Giver and recipient must be different participants.');
   }
 
   return runWriteTx(ctx, async (tx) => {
@@ -1196,7 +1196,7 @@ export async function spliceParticipantBetweenPair(
       throw new VaultError(
         'INVALID_STATE',
         409,
-        'Chỉ có thể chèn thành viên vào cặp khi sự kiện đang mở hoặc đã đóng.'
+        'Can only splice a participant between a pair when the event is open or closed.'
       );
     }
     const eventRound = Number(cfg.event_round);
@@ -1221,7 +1221,7 @@ export async function spliceParticipantBetweenPair(
     for (const row of partRes.rows) {
       const name = String(row.full_name);
       if (name.toLowerCase() === trimmedName.toLowerCase()) {
-        throw new VaultError('ALREADY_DRAWN', 409, 'Thành viên này đã có mặt trong danh sách.');
+        throw new VaultError('ALREADY_DRAWN', 409, 'This participant is already on the roster.');
       }
       partBefore.set(String(row.id), {
         id: String(row.id),
@@ -1233,7 +1233,7 @@ export async function spliceParticipantBetweenPair(
     }
 
     if (!partBefore.has(giverId) || !partBefore.has(recipientId)) {
-      throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy người tặng hoặc người nhận chỉ định.');
+      throw new VaultError('NOT_FOUND', 404, 'Specified giver or recipient not found.');
     }
 
     const appKey = getAppEncryptionKey();
@@ -1242,7 +1242,7 @@ export async function spliceParticipantBetweenPair(
       const gId = String(row.giver_id);
       const enc = row.admin_recipient_enc ?? row.unclaimed_recipient_enc;
       if (!enc) {
-        throw new VaultError('INVALID_STATE', 500, 'Thiếu dữ liệu mã hóa ghép cặp hiện tại.');
+        throw new VaultError('INVALID_STATE', 500, 'Missing encrypted pairing data for the target pair.');
       }
       assignBefore.set(gId, {
         recipientId: decryptCompact(appKey, String(enc)),
@@ -1255,7 +1255,7 @@ export async function spliceParticipantBetweenPair(
       throw new VaultError(
         'INVALID_STATE',
         409,
-        'Cặp ghép hiện tại của người tặng không khớp với người nhận đã chỉ định.'
+        "The giver's current assignment does not match the specified recipient."
       );
     }
 
@@ -1356,12 +1356,12 @@ export async function spliceParticipantBetweenPair(
       if (pid !== newId && pid !== giverId) {
         const prev = partBefore.get(pid);
         if (!prev || prev.hasDrawn !== hasDrawn || prev.characterConfigJson !== String(r.character_config_json)) {
-          throw new VaultError('INVALID_STATE', 500, 'Phát hiện thay đổi ngoài ý muốn ở thành viên khác.');
+          throw new VaultError('INVALID_STATE', 500, 'Unexpected modification detected on another participant.');
         }
       } else if (pid === giverId) {
         const prev = partBefore.get(pid);
         if (!prev || prev.characterConfigJson !== String(r.character_config_json)) {
-          throw new VaultError('INVALID_STATE', 500, 'Ảnh đại diện của người tặng bị thay đổi ngoài ý muốn.');
+          throw new VaultError('INVALID_STATE', 500, "The giver's avatar was unexpectedly modified.");
         }
       }
     }
@@ -1375,11 +1375,11 @@ export async function spliceParticipantBetweenPair(
       const gId = String(r.giver_id);
       const encAfter = r.admin_recipient_enc ?? r.unclaimed_recipient_enc;
       if (!encAfter) {
-        throw new VaultError('INVALID_STATE', 500, 'Thiếu dữ liệu mã hóa sau khi chèn.');
+        throw new VaultError('INVALID_STATE', 500, 'Missing encrypted pairing data after splice.');
       }
       const rId = decryptCompact(appKey, String(encAfter));
       if (!allAfterIds.has(gId) || !allAfterIds.has(rId) || gId === rId) {
-        throw new VaultError('INVALID_STATE', 500, 'Vòng ghép cặp không hợp lệ sau khi chèn.');
+        throw new VaultError('INVALID_STATE', 500, 'Invalid pairing cycle after splice.');
       }
       givers.add(gId);
       recipients.add(rId);
@@ -1388,7 +1388,7 @@ export async function spliceParticipantBetweenPair(
       if (gId !== giverId && gId !== newId) {
         const prev = assignBefore.get(gId);
         if (!prev || prev.recipientId !== rId) {
-          throw new VaultError('INVALID_STATE', 500, 'Kết quả của thành viên khác bị thay đổi.');
+          throw new VaultError('INVALID_STATE', 500, "Another participant's assignment was altered.");
         }
         othersPreservedCount += 1;
       }
@@ -1401,7 +1401,7 @@ export async function spliceParticipantBetweenPair(
       mapAfter.get(giverId) !== newId ||
       mapAfter.get(newId) !== recipientId
     ) {
-      throw new VaultError('INVALID_STATE', 500, 'Không thỏa điều kiện song ánh hoặc chuỗi chèn.');
+      throw new VaultError('INVALID_STATE', 500, 'Bijection or splice chain invariant failed.');
     }
 
     return {
@@ -1483,19 +1483,19 @@ export async function claimDraw(
     throw new VaultError(
       'EVENT_NOT_OPEN',
       409,
-      'Vòng bốc thăm Giáng sinh hiện chưa mở hoặc đã kết thúc.'
+      'The Secret Santa draw is not currently open or has already ended.'
     );
   }
   const eventRound = Number(row.event_round);
 
   if (!row.g_id) {
-    throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy tên thành viên trong danh sách.');
+    throw new VaultError('NOT_FOUND', 404, 'Participant name not found on the roster.');
   }
   if (!row.assign_id) {
     throw new VaultError(
       'INVALID_STATE',
       500,
-      'Không tìm thấy lượt ghép cặp cho thành viên này.'
+      'No pairing found for this participant.'
     );
   }
 
@@ -1543,7 +1543,7 @@ export async function claimDraw(
         });
         const recRow = recRes.rows[0];
         if (!recRow) {
-          throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thông tin người nhận quà.');
+          throw new VaultError('NOT_FOUND', 404, 'Recipient information not found.');
         }
 
         const hasPendingTicket =
@@ -1568,12 +1568,12 @@ export async function claimDraw(
     throw new VaultError(
       'ALREADY_DRAWN',
       409,
-      'Thành viên này đã bốc thăm rồi. Nếu bạn là người đó, hãy chọn “Xem lại bí mật của tôi” và nhập mã bí mật nhé!'
+      'This participant has already drawn. If this is you, choose "View My Secret" and enter your recovery code.'
     );
   }
 
   if (!row.unclaimed_recipient_enc) {
-    throw new VaultError('INVALID_STATE', 409, 'Lượt bốc thăm này đã được mở trước đó.');
+    throw new VaultError('INVALID_STATE', 409, 'This draw has already been claimed.');
   }
 
   const appKey = getAppEncryptionKey();
@@ -1590,7 +1590,7 @@ export async function claimDraw(
 
   const recRow = recRes.rows[0];
   if (!recRow) {
-    throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thông tin người nhận quà.');
+    throw new VaultError('NOT_FOUND', 404, 'Recipient information not found.');
   }
 
   const {
@@ -1672,7 +1672,7 @@ export async function claimDraw(
     throw new VaultError(
       'ALREADY_DRAWN',
       409,
-      'Thành viên này đã bốc thăm rồi. Nếu bạn là người đó, hãy chọn “Xem lại bí mật của tôi” và nhập mã bí mật nhé!'
+      'This participant has already drawn. If this is you, choose "View My Secret" and enter your recovery code.'
     );
   }
 
@@ -1802,7 +1802,7 @@ export async function confirmTicket(
   ctx: DbContext = getDbContext()
 ): Promise<void> {
   if (sessionPayload.mode !== mode) {
-    throw new VaultError('UNAUTHORIZED', 401, 'Phiên không hợp lệ.');
+    throw new VaultError('UNAUTHORIZED', 401, 'Invalid session.');
   }
 
   await runWriteTx(ctx, async (tx) => {
@@ -1819,7 +1819,7 @@ export async function confirmTicket(
     });
     const sessRow = sessRes.rows[0];
     if (!sessRow || Number(sessRow.expires_at) <= Date.now()) {
-      throw new VaultError('UNAUTHORIZED', 401, 'Phiên của bạn đã hết hạn.');
+      throw new VaultError('UNAUTHORIZED', 401, 'Your session has expired.');
     }
 
     await tx.execute({
@@ -1844,7 +1844,7 @@ export async function changeRecoveryCode(
 }> {
   const { mode, sessionPayload, newCode, generateRandom } = params;
   if (sessionPayload.mode !== mode) {
-    throw new VaultError('UNAUTHORIZED', 401, 'Phiên không hợp lệ.');
+    throw new VaultError('UNAUTHORIZED', 401, 'Invalid session.');
   }
 
   return runWriteTx(ctx, async (tx) => {
@@ -1861,7 +1861,7 @@ export async function changeRecoveryCode(
     });
     const sessRow = sessRes.rows[0];
     if (!sessRow || Number(sessRow.expires_at) <= Date.now()) {
-      throw new VaultError('UNAUTHORIZED', 401, 'Phiên của bạn đã hết hạn.');
+      throw new VaultError('UNAUTHORIZED', 401, 'Your session has expired.');
     }
 
     const giverRes = await tx.execute({
@@ -1870,7 +1870,7 @@ export async function changeRecoveryCode(
     });
     const giverRow = giverRes.rows[0];
     if (!giverRow) {
-      throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thành viên.');
+      throw new VaultError('NOT_FOUND', 404, 'Participant not found.');
     }
 
     let finalCode: string;
@@ -1891,7 +1891,7 @@ export async function changeRecoveryCode(
     });
     const assignRow = assignRes.rows[0];
     if (!assignRow || !assignRow.sealed_recipient_ct) {
-      throw new VaultError('INVALID_STATE', 409, 'Lượt bốc thăm chưa được niêm phong.');
+      throw new VaultError('INVALID_STATE', 409, 'This draw has not been sealed yet.');
     }
 
     const oldWrappingKey = Buffer.from(sessionPayload.wrappingKeyBase64, 'base64url');
@@ -1974,7 +1974,7 @@ export async function recoverWithCode(
     throw new VaultError(
       'RATE_LIMITED',
       429,
-      `Bạn đã nhập sai mã quá nhiều lần. Vui lòng thử lại sau khoảng ${Math.ceil(rateStatus.retryAfterSeconds / 60)} phút nhé.`
+      `Too many incorrect recovery code attempts. Please try again in about ${Math.ceil(rateStatus.retryAfterSeconds / 60)} minute(s).`
     );
   }
 
@@ -1984,7 +1984,7 @@ export async function recoverWithCode(
   });
   const cfg = cfgRes.rows[0];
   if (!cfg || String(cfg.status) === 'draft') {
-    throw new VaultError('INVALID_STATE', 409, 'Sự kiện chưa mở.');
+    throw new VaultError('INVALID_STATE', 409, 'Event is not open yet.');
   }
   const eventRound = Number(cfg.event_round);
 
@@ -1999,7 +1999,7 @@ export async function recoverWithCode(
     throw new VaultError(
       'INVALID_CODE',
       401,
-      'Tên hoặc mã bí mật chưa khớp. Bạn kiểm tra lại giúp mình nhé!'
+      'Name or recovery code does not match. Please double-check and try again.'
     );
   }
 
@@ -2014,7 +2014,7 @@ export async function recoverWithCode(
     throw new VaultError(
       'INVALID_CODE',
       401,
-      'Tên hoặc mã bí mật chưa khớp. Bạn kiểm tra lại giúp mình nhé!'
+      'Name or recovery code does not match. Please double-check and try again.'
     );
   }
 
@@ -2025,7 +2025,7 @@ export async function recoverWithCode(
     throw new VaultError(
       'INVALID_CODE',
       401,
-      'Mã bí mật chưa đúng. Bạn kiểm tra lại ký tự viết hoa/số giúp mình nhé!'
+      'Incorrect recovery code. Please check uppercase letters and numbers.'
     );
   }
 
@@ -2045,7 +2045,7 @@ export async function recoverWithCode(
   });
   const recRow = recRes.rows[0];
   if (!recRow) {
-    throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thông tin người nhận quà.');
+    throw new VaultError('NOT_FOUND', 404, 'Recipient information not found.');
   }
 
   await resetRateLimit(rateKey, ctx);
@@ -2127,7 +2127,7 @@ export async function resetSandboxFromLive(ctx: DbContext = getDbContext()): Pro
 
   const liveCfg = liveCfgRes.rows[0];
   if (!liveCfg) {
-    throw new VaultError('INVALID_STATE', 400, 'Chưa có dữ liệu sự kiện chính.');
+    throw new VaultError('INVALID_STATE', 400, 'Live event data has not been initialized yet.');
   }
 
   const nextRound = Number(sbCfgRes.rows[0]?.event_round ?? 0) + 1;
@@ -2256,7 +2256,7 @@ export async function revealSingleAssignmentForAdmin(
     throw new VaultError(
       'EVENT_NOT_OPEN',
       409,
-      'Sự kiện đang ở trạng thái Nháp nên chưa có kết quả ghép cặp.'
+      'Event is in Draft mode so pairings have not been generated yet.'
     );
   }
 
@@ -2267,7 +2267,7 @@ export async function revealSingleAssignmentForAdmin(
   });
   const giverRow = giverRes.rows[0];
   if (!giverRow) {
-    throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thành viên này trong danh sách.');
+    throw new VaultError('NOT_FOUND', 404, 'Participant not found on the roster.');
   }
 
   const assignRes = await ctx.client.execute({
@@ -2281,7 +2281,7 @@ export async function revealSingleAssignmentForAdmin(
     throw new VaultError(
       'INVALID_STATE',
       409,
-      'Lượt bốc thăm cũ này chưa có bản lưu cho Ban tổ chức (hãy đồng bộ lại Sandbox hoặc mở vòng mới).'
+      'This legacy draw does not have an admin-encrypted backup copy (resync Sandbox or open a new round).'
     );
   }
 
@@ -2293,7 +2293,7 @@ export async function revealSingleAssignmentForAdmin(
   });
   const recRow = recRes.rows[0];
   if (!recRow) {
-    throw new VaultError('NOT_FOUND', 404, 'Không tìm thấy thông tin người nhận quà.');
+    throw new VaultError('NOT_FOUND', 404, 'Recipient information not found.');
   }
 
   return {

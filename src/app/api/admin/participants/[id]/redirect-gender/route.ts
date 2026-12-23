@@ -21,19 +21,19 @@ export async function POST(
 ) {
   await ensureDatabaseInitialized();
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const admin = await getAuthenticatedAdmin(req);
   if (!admin) {
-    return NextResponse.json({ error: 'Chưa đăng nhập quản trị viên.' }, { status: 401 });
+    return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
   let parsed: z.infer<typeof RedirectGenderSchema>;
   try {
     parsed = RedirectGenderSchema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Thông tin điều hướng không hợp lệ.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid redirect request.' }, { status: 400 });
   }
 
   const { id } = await context.params;
@@ -56,7 +56,7 @@ export async function POST(
       return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
     }
     return NextResponse.json(
-      { error: 'Không thể điều hướng ghép cặp lúc này.' },
+      { error: 'Unable to redirect pairing right now.' },
       { status: 500 }
     );
   }

@@ -78,7 +78,7 @@ export default function OpenGraphImage() {
               color: '#6B5144',
             }}
           >
-            Tiệc Giáng Sinh ETE · 22 người · 22 món quà · 22 bí mật nhỏ
+            Interactive Secret Santa · Animated Characters · Festive Gift Exchange
           </div>
         </div>
       </div>

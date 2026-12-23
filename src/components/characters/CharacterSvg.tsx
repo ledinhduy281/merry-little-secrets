@@ -528,7 +528,7 @@ export function CharacterSvg({
           )}
         </g>
 
-        {/* Torso / Outfit Base (wider muscular silhouette for Thành Đạt) */}
+        {/* Torso / Outfit Base (wider silhouette for muscular build) */}
         {isMuscular ? (
           <path
             d="M65 135 C68 120 90 116 120 116 C150 116 172 120 175 135 L166 220 C145 226 95 226 74 220 Z"
@@ -970,7 +970,7 @@ export function CharacterSvg({
           <circle cx="91" cy="88" r="7" fill={skin.shadow} />
           <circle cx="149" cy="88" r="7" fill={skin.shadow} />
 
-          {/* Optional earring (Đăng Khoa) */}
+          {/* Optional stud earring */}
           {config.hasEarring && (
             <g fill="none" stroke="#E2C78E" strokeWidth="2.2">
               <circle cx="89" cy="96" r="4" />
@@ -1895,12 +1895,12 @@ export function CharacterSvg({
           )}
         </g>
 
-        {/* Three Cute Cats sitting around feet (Tiến Duy: 1 orange cat, 1 grey tabby cat, 1 grey British Longhair cat) */}
+        {/* Three cute cats sitting around feet (orange, grey tabby, and fluffy grey British Longhair) */}
         {(config.petCompanion === 'threeCats' ||
           (config.accessory === 'threeCats' &&
             (!config.petCompanion || config.petCompanion === 'none'))) && (
           <g>
-            {/* Cat 1 (Left): Ginger / Orange Cat (Mèo cam) */}
+            {/* Cat 1 (Left): Ginger / Orange Cat */}
             <g transform="translate(36, 212)">
               <ellipse cx="22" cy="43" rx="13.5" ry="3.4" fill="#6B5144" fillOpacity="0.15" />
               {/* Ginger tail */}
@@ -1936,7 +1936,7 @@ export function CharacterSvg({
               </g>
             </g>
 
-            {/* Cat 2 (Center-front): Grey Tabby Cat (Mèo mướp màu xám) */}
+            {/* Cat 2 (Center-front): Grey Tabby Cat */}
             <g transform="translate(99, 224)">
               <ellipse cx="21" cy="36" rx="11.5" ry="2.9" fill="#6B5144" fillOpacity="0.16" />
               {/* Ringed grey tabby tail */}
@@ -1972,7 +1972,7 @@ export function CharacterSvg({
               </g>
             </g>
 
-            {/* Cat 3 (Right): Fluffy Grey British Longhair (Mèo Anh lông dài màu xám) */}
+            {/* Cat 3 (Right): Fluffy Grey British Longhair */}
             <g transform="translate(152, 210)">
               <ellipse cx="25" cy="45" rx="16" ry="3.8" fill="#6B5144" fillOpacity="0.16" />
               {/* Extra-fluffy blue-grey longhair plume tail */}
@@ -2025,7 +2025,7 @@ export function CharacterSvg({
             </g>
           </g>
         )}
-        {/* Pet Companions: 1 White Tabby Cat (Đình Duy), 2 White Cats (Xuân Quang), 2 Corgis (Phương Giang), 2 Black + 1 Yellow Dogs (Trường Vũ) */}
+        {/* Pet companions: white tabby cat, two white cats, two Corgis, and three dogs */}
         {config.petCompanion === 'whiteTabbyCat' && (
           <g transform="translate(154, 210)">
             {/* Ground shadow */}
@@ -2116,7 +2116,7 @@ export function CharacterSvg({
 
         {config.petCompanion === 'whiteTabbyAndCowCat' && (
           <g>
-            {/* Left: 1 White Tabby Cat (Mèo mướp trắng) */}
+            {/* Left: 1 White Tabby Cat */}
             <g transform="translate(34, 212)">
               <ellipse cx="24" cy="43" rx="14" ry="3.5" fill="#6B5144" fillOpacity="0.14" />
               {/* Ringed grey-and-white tabby tail */}
@@ -2181,7 +2181,7 @@ export function CharacterSvg({
               </g>
             </g>
 
-            {/* Right: 1 Cow-Print Cat (Mèo bò sữa) */}
+            {/* Right: 1 Cow-Print Cat */}
             <g transform="translate(156, 214)">
               <ellipse cx="22" cy="41" rx="13.5" ry="3.4" fill="#6B5144" fillOpacity="0.14" />
               {/* White tail with black cow patches */}
@@ -2270,7 +2270,7 @@ export function CharacterSvg({
               <polygon points="25.5,9 31.5,2 33,12" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.1" strokeLinejoin="round" />
               <polygon points="16.8,10.5 17.5,4.8 21,9" fill="#F9A8D4" />
               <polygon points="27,9 30.5,4.8 31.2,10.5" fill="#F9A8D4" />
-              {/* Head + Black forehead bangs (mái đầu màu đen) */}
+              {/* Head + dark forehead bangs */}
               <circle cx="24" cy="15.5" r="9.5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
               <path
                 d="M15 13 C16.5 6.8 31.5 6.8 33 13 C29.5 10.6 26.2 10.8 24 12.6 C21.8 10.8 18.5 10.6 15 13 Z"
@@ -2320,7 +2320,7 @@ export function CharacterSvg({
               <polygon points="14.2,10 15,4.6 18.2,8.5" fill="#F9A8D4" />
               <polygon points="23.8,8.5 27,4.6 27.8,10" fill="#F9A8D4" />
               <circle cx="21" cy="15" r="9" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.2" />
-              {/* Black forehead bangs (mái đầu màu đen) */}
+              {/* Dark forehead bangs */}
               <path
                 d="M12.5 12.6 C14 6.8 28 6.8 29.5 12.6 C26 10.3 23 10.5 21 12.2 C19 10.5 16 10.3 12.5 12.6 Z"
                 fill="#1E242B"
@@ -2485,7 +2485,7 @@ export function CharacterSvg({
             </g>
           </g>
         )}
-        {/* RX-78-2 Gundam Model Figure at Feet (Văn Lâm) */}
+        {/* RX-78-2 Gundam model figure at feet */}
         {config.accessory === 'gundamModel' && (
           <g transform="translate(154, 182)">
             {/* Shadow */}

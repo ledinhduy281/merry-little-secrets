@@ -26,7 +26,7 @@ const beVietnamPro = Be_Vietnam_Pro({
 
 export const metadata: Metadata = {
   title: 'Merry Little Secrets',
-  description: 'Giáng sinh này, bạn sẽ mang niềm vui đến cho ai?',
+  description: 'Who will you bring holiday joy to this Christmas?',
 };
 
 export const viewport: Viewport = {
@@ -43,7 +43,7 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="vi"
+      lang="en"
       className={`${playfair.variable} ${dancingScript.variable} ${beVietnamPro.variable}`}
     >
       <body className="min-h-dvh bg-[#FAF6EF] text-[#2B2420] antialiased selection:bg-[#E8C7C8]/60 selection:text-[#234D3C]">

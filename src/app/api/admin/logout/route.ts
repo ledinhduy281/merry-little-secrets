@@ -13,7 +13,7 @@ import {
 export async function POST(req: NextRequest) {
   await ensureDatabaseInitialized();
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const admin = await getAuthenticatedAdmin(req);

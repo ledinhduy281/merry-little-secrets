@@ -17,19 +17,19 @@ const BodySchema = z.object({
 export async function POST(req: NextRequest) {
   await ensureDatabaseInitialized();
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const admin = await getAuthenticatedAdmin(req);
   if (!admin) {
-    return NextResponse.json({ error: 'Chưa đăng nhập quản trị viên.' }, { status: 401 });
+    return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
   let parsed: z.infer<typeof BodySchema>;
   try {
     parsed = BodySchema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Dữ liệu yêu cầu không hợp lệ.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid request payload.' }, { status: 400 });
   }
 
   try {
@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
     }
     return NextResponse.json(
-      { error: 'Không thể xáo trộn lại danh sách chưa bốc lúc này.' },
+      { error: 'Unable to reshuffle undrawn assignments right now.' },
       { status: 500 }
     );
   }

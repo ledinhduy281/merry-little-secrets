@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
 
   const mode = await resolveAuthorizedMode(req);
   if (!mode) {
-    return NextResponse.json({ error: 'Không có quyền truy cập chế độ thử nghiệm.' }, { status: 403 });
+    return NextResponse.json({ error: 'Sandbox preview access denied.' }, { status: 403 });
   }
 
   const sessionPayload = readParticipantSessionCookie(req, mode);

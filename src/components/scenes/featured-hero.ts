@@ -1,11 +1,11 @@
 import { normalizeVietnamese } from '@/lib/vietnamese';
 import type { PublicParticipantDto } from '@/server/queries';
 
-const FEATURED_HERO_NAMES = ['Trọng Nhân', 'Thu Thủy', 'Phương Giang'];
+const FEATURED_HERO_NAMES = ['Nathan Scott', 'Sophia Clark', 'Fiona Grant'];
 
 /**
- * Picks the 3 featured hero characters shown on the welcome & draft teaser cards:
- * Trọng Nhân (left), Thu Thủy (center), Phương Giang (right), filling any
+ * Picks the 3 featured hero characters shown on the welcome and draft teaser cards:
+ * Nathan Scott (left), Sophia Clark (center), Fiona Grant (right), filling any
  * missing slots from the remaining roster without duplicates.
  */
 export function selectFeaturedHeroParticipants(

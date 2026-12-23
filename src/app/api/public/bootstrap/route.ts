@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
 
   const mode = await resolveAuthorizedMode(req);
   if (!mode) {
-    return NextResponse.json({ error: 'Không có quyền truy cập chế độ thử nghiệm.' }, { status: 403 });
+    return NextResponse.json({ error: 'Sandbox preview access denied.' }, { status: 403 });
   }
 
   const [event, participantList] = await Promise.all([
@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
   ]);
 
   if (!event) {
-    return NextResponse.json({ error: 'Chưa khởi tạo sự kiện.' }, { status: 500 });
+    return NextResponse.json({ error: 'Event has not been initialized.' }, { status: 500 });
   }
 
   const drawnCount = participantList.filter((p) => p.hasDrawn).length;

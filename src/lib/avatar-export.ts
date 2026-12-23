@@ -60,7 +60,7 @@ export async function exportCharacterSvgToPng(
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error('Không thể dựng ảnh PNG từ SVG.'));
+      image.onerror = () => reject(new Error('Unable to render PNG from SVG.'));
       image.src = svgUrl;
     });
 
@@ -70,7 +70,7 @@ export async function exportCharacterSvgToPng(
     canvas.height = size;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
-      throw new Error('Trình duyệt không hỗ trợ xuất ảnh Canvas.');
+      throw new Error('Browser does not support Canvas image export.');
     }
 
     // Warm Ivory card backdrop
@@ -104,7 +104,7 @@ export async function exportCharacterSvgToPng(
       canvas.toBlob((b) => resolve(b), 'image/png', 1)
     );
     if (!pngBlob) {
-      throw new Error('Không thể tạo file ảnh PNG.');
+      throw new Error('Unable to generate PNG file.');
     }
 
     triggerDownload(pngBlob, `merry-avatar-${buildAvatarFileSlug(participantName)}.png`);

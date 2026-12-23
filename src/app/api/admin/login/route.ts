@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
   await ensureDatabaseInitialized();
 
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const ipHash = getClientIpHash(req);
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
   const rateStatus = await checkRateLimit(rateKey, ADMIN_MAX_ATTEMPTS, ADMIN_WINDOW_MS);
   if (!rateStatus.allowed) {
     return NextResponse.json(
-      { error: 'Bạn đã đăng nhập sai quá nhiều lần. Vui lòng thử lại sau ít phút.' },
+      { error: 'Too many failed login attempts. Please try again in a few minutes.' },
       { status: 429 }
     );
   }
@@ -41,14 +41,14 @@ export async function POST(req: NextRequest) {
   try {
     parsed = LoginSchema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.' }, { status: 400 });
+    return NextResponse.json({ error: 'Please enter both username and password.' }, { status: 400 });
   }
 
   const expectedUser = process.env.ADMIN_USERNAME?.trim() || 'admin';
   const passwordOk = await verifyAdminPassword(parsed.password);
   if (parsed.username.trim() !== expectedUser || !passwordOk) {
     await incrementRateLimit(rateKey, ADMIN_WINDOW_MS);
-    return NextResponse.json({ error: 'Tên đăng nhập hoặc mật khẩu chưa đúng.' }, { status: 401 });
+    return NextResponse.json({ error: 'Invalid username or password.' }, { status: 401 });
   }
 
   await resetRateLimit(rateKey);

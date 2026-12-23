@@ -15,13 +15,13 @@ interface LanguageContextValue {
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
-  locale: 'vi',
+  locale: 'en',
   setLocale: () => undefined,
   toggleLocale: () => undefined,
 });
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>('vi');
+  const [locale, setLocaleState] = useState<Locale>('en');
 
   useEffect(() => {
     try {
@@ -30,7 +30,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         setLocaleState(saved);
       }
     } catch {
-      // Ignore restricted storage errors
+      // Ignore restricted storage errors.
     }
   }, []);
 
@@ -46,12 +46,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem(LANG_PREF_KEY, next);
     } catch {
-      // Ignore
+      // Ignore restricted storage errors.
     }
   };
 
   const toggleLocale = () => {
-    setLocale(locale === 'vi' ? 'en' : 'vi');
+    setLocale(locale === 'en' ? 'vi' : 'en');
   };
 
   return (
@@ -77,18 +77,6 @@ export function LanguageToggle() {
       <Globe className="ml-2 mr-0.5 h-3.5 w-3.5 shrink-0 text-[#B08A45]" aria-hidden="true" />
       <button
         type="button"
-        onClick={() => setLocale('vi')}
-        aria-pressed={locale === 'vi'}
-        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide transition ${
-          locale === 'vi'
-            ? 'bg-[#234D3C] text-[#FAF6EF] shadow-xs'
-            : 'text-[#6B5144] hover:text-[#234D3C]'
-        }`}
-      >
-        VI
-      </button>
-      <button
-        type="button"
         onClick={() => setLocale('en')}
         aria-pressed={locale === 'en'}
         className={`rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide transition ${
@@ -98,6 +86,18 @@ export function LanguageToggle() {
         }`}
       >
         EN
+      </button>
+      <button
+        type="button"
+        onClick={() => setLocale('vi')}
+        aria-pressed={locale === 'vi'}
+        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide transition ${
+          locale === 'vi'
+            ? 'bg-[#234D3C] text-[#FAF6EF] shadow-xs'
+            : 'text-[#6B5144] hover:text-[#234D3C]'
+        }`}
+      >
+        VI
       </button>
     </div>
   );
@@ -121,8 +121,14 @@ export function resolveLocalizedEventCopy(
         titleLower === 'merry little secrets'
           ? 'Ông Già Noel Bí Mật'
           : event.siteTitle,
-      welcomeSubtext: event.welcomeSubtext,
-      eventName: event.eventName,
+      welcomeSubtext:
+        subtextTrim === 'Who will you bring holiday joy to this Christmas?'
+          ? 'Giáng sinh này, bạn sẽ mang niềm vui đến cho ai?'
+          : event.welcomeSubtext,
+      eventName:
+        event.eventName === 'Winter Holiday Gift Exchange'
+          ? 'Tiệc Giáng Sinh Ấm Áp'
+          : event.eventName,
     };
   }
 
@@ -140,8 +146,8 @@ export function resolveLocalizedEventCopy(
         ? 'Who will you bring holiday joy to this Christmas?'
         : event.welcomeSubtext,
     eventName:
-      event.eventName === 'Tiệc Giáng Sinh ETE'
-        ? 'ETE Christmas Party'
+      event.eventName === 'Winter Holiday Gift Exchange'
+        ? event.eventName
         : event.eventName,
   };
 }

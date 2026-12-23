@@ -13,7 +13,7 @@ import { getPublicParticipants } from '@/server/queries';
 import { addLatecomerWithZeroLeak, VaultError } from '@/server/vault/assignments-vault';
 
 const CreateParticipantSchema = z.object({
-  fullName: z.string().trim().min(1, 'Vui lòng nhập tên thành viên.').max(80),
+  fullName: z.string().trim().min(1, 'Please enter a participant name.').max(80),
   characterConfigJson: z.string().optional(),
 });
 
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   await ensureDatabaseInitialized();
   const admin = await getAuthenticatedAdmin(req);
   if (!admin) {
-    return NextResponse.json({ error: 'Chưa đăng nhập quản trị viên.' }, { status: 401 });
+    return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
   const list = await getPublicParticipants('live');
@@ -31,19 +31,19 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   await ensureDatabaseInitialized();
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const admin = await getAuthenticatedAdmin(req);
   if (!admin) {
-    return NextResponse.json({ error: 'Chưa đăng nhập quản trị viên.' }, { status: 401 });
+    return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
   let parsed: z.infer<typeof CreateParticipantSchema>;
   try {
     parsed = CreateParticipantSchema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Tên thành viên chưa hợp lệ.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid participant name.' }, { status: 400 });
   }
 
   const { db } = getDbContext();
@@ -57,7 +57,7 @@ export async function POST(req: NextRequest) {
   );
   if (duplicate) {
     return NextResponse.json(
-      { error: `Thành viên “${parsed.fullName}” đã có trong danh sách rồi.` },
+      { error: `Participant "${parsed.fullName}" is already on the roster.` },
       { status: 409 }
     );
   }
@@ -87,6 +87,6 @@ export async function POST(req: NextRequest) {
     if (err instanceof VaultError) {
       return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
     }
-    return NextResponse.json({ error: 'Không thể thêm thành viên mới.' }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to add new participant.' }, { status: 500 });
   }
 }

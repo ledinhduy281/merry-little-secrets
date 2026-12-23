@@ -27,24 +27,24 @@ function buildCalendarDescription(event: PublicEventCalendarData): string {
   if (event.description.trim()) {
     lines.push(event.description.trim());
   }
-  lines.push(`Thời gian: ${event.startTime} – ${event.endTime}, ngày ${formatVietnameseDate(event.eventDate)}`);
+  lines.push(`Time: ${event.startTime} - ${event.endTime}, ${formatVietnameseDate(event.eventDate)}`);
   if (event.venueName.trim()) {
-    lines.push(`Địa điểm: ${event.venueName.trim()}`);
+    lines.push(`Venue: ${event.venueName.trim()}`);
   }
   if (event.venueAddress.trim()) {
-    lines.push(`Địa chỉ: ${event.venueAddress.trim()}`);
+    lines.push(`Address: ${event.venueAddress.trim()}`);
   }
   if (event.giftBudgetVnd > 0) {
-    lines.push(`Ngân sách quà: ${formatVnd(event.giftBudgetVnd)}`);
+    lines.push(`Gift budget: ${formatVnd(event.giftBudgetVnd)}`);
   }
   if (event.dressCode.trim()) {
-    lines.push(`Trang phục: ${event.dressCode.trim()}`);
+    lines.push(`Dress code: ${event.dressCode.trim()}`);
   }
   if (event.notes.trim()) {
-    lines.push(`Ghi chú: ${event.notes.trim()}`);
+    lines.push(`Notes: ${event.notes.trim()}`);
   }
   if (event.mapsUrl.trim()) {
-    lines.push(`Bản đồ: ${event.mapsUrl.trim()}`);
+    lines.push(`Map: ${event.mapsUrl.trim()}`);
   }
   return lines.join('\n');
 }
@@ -104,7 +104,7 @@ export function buildIcsContent(event: PublicEventCalendarData): string {
   const lines = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Merry Little Secrets//Secret Santa Gathering//VI',
+    'PRODID:-//Merry Little Secrets//Secret Santa Gathering//EN',
     'CALSCALE:GREGORIAN',
     'METHOD:PUBLISH',
     'BEGIN:VTIMEZONE',

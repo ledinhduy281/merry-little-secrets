@@ -6,7 +6,7 @@ export function cn(...inputs: ClassValue[]): string {
 }
 
 export function formatVnd(amount: number): string {
-  return new Intl.NumberFormat('vi-VN').format(amount) + ' VNĐ';
+  return new Intl.NumberFormat('en-US').format(amount) + ' VND';
 }
 
 export function formatVietnameseDate(isoDate: string): string {

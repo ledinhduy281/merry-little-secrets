@@ -33,19 +33,19 @@ const UpdateEventSchema = z.object({
 export async function PATCH(req: NextRequest) {
   await ensureDatabaseInitialized();
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const admin = await getAuthenticatedAdmin(req);
   if (!admin) {
-    return NextResponse.json({ error: 'Chưa đăng nhập quản trị viên.' }, { status: 401 });
+    return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
   let parsed: z.infer<typeof UpdateEventSchema>;
   try {
     parsed = UpdateEventSchema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Thông tin cấu hình sự kiện chưa hợp lệ.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid event configuration.' }, { status: 400 });
   }
 
   const { db } = getDbContext();

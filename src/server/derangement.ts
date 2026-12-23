@@ -6,12 +6,12 @@ import crypto from 'node:crypto';
  */
 export function generateDerangement(ids: string[]): Map<string, string> {
   if (ids.length < 2) {
-    throw new Error('Cần ít nhất 2 thành viên để tạo danh sách ghép cặp Secret Santa.');
+    throw new Error('At least 2 participants are required to generate Secret Santa pairings.');
   }
 
   const unique = new Set(ids);
   if (unique.size !== ids.length) {
-    throw new Error('Danh sách thành viên chứa ID trùng lặp.');
+    throw new Error('Participant list contains duplicate IDs.');
   }
 
   const n = ids.length;

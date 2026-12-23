@@ -16,14 +16,14 @@ export async function POST(req: NextRequest) {
 
   const mode = await resolveAuthorizedMode(req);
   if (!mode) {
-    return NextResponse.json({ error: 'Không có quyền truy cập chế độ thử nghiệm.' }, { status: 403 });
+    return NextResponse.json({ error: 'Sandbox preview access denied.' }, { status: 403 });
   }
 
   let parsed: z.infer<typeof BodySchema>;
   try {
     parsed = BodySchema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Thông tin thành viên không hợp lệ.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid participant information.' }, { status: 400 });
   }
 
   const event = await getPublicEventConfig(mode);
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
       {
         eligible: false,
         reason: 'EVENT_NOT_OPEN',
-        message: 'Vòng bốc thăm Giáng sinh hiện chưa mở hoặc đã đóng.',
+        message: 'The Secret Santa draw is not currently open.',
       },
       { status: 409 }
     );
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
   const row = rows[0];
   if (!row) {
     return NextResponse.json(
-      { eligible: false, reason: 'NOT_FOUND', message: 'Không tìm thấy tên thành viên.' },
+      { eligible: false, reason: 'NOT_FOUND', message: 'Participant not found.' },
       { status: 404 }
     );
   }
@@ -70,8 +70,8 @@ export async function POST(req: NextRequest) {
       alreadyDrawn: true,
       sameSession,
       message: sameSession
-        ? 'Bạn đã mở quà trước đó trên trình duyệt này rồi.'
-        : 'Tên này đã hoàn tất bốc thăm. Nếu bạn là người đó, hãy chọn “Xem lại bí mật của tôi” và nhập mã bí mật nhé!',
+        ? 'You have already opened your gift in this browser.'
+        : 'This participant has already drawn. If this is you, choose "View My Secret" and enter your recovery code.',
     });
   }
 

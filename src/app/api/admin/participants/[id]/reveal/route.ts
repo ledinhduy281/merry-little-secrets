@@ -18,12 +18,12 @@ export async function POST(
 ) {
   await ensureDatabaseInitialized();
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const admin = await getAuthenticatedAdmin(req);
   if (!admin) {
-    return NextResponse.json({ error: 'Chưa đăng nhập quản trị viên.' }, { status: 401 });
+    return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
   let parsed: z.infer<typeof RevealBodySchema>;
@@ -31,7 +31,7 @@ export async function POST(
     parsed = RevealBodySchema.parse(await req.json());
   } catch {
     return NextResponse.json(
-      { error: 'Cần xác nhận rõ ràng trước khi mở xem kết quả ghép cặp.' },
+      { error: 'Explicit confirmation is required before revealing a pairing.' },
       { status: 400 }
     );
   }
@@ -50,7 +50,7 @@ export async function POST(
       return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
     }
     return NextResponse.json(
-      { error: 'Không thể tra cứu kết quả ghép cặp lúc này.' },
+      { error: 'Unable to look up pairing right now.' },
       { status: 500 }
     );
   }

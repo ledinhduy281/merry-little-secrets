@@ -87,16 +87,16 @@ export function CharacterCustomizerModal({
         <div className="flex items-center justify-between border-b border-[#C7A66B]/30 px-6 py-4">
           <div>
             <h3 id="char-modal-title" className="font-editorial text-xl font-semibold text-[#234D3C]">
-              Tùy chỉnh thành viên & Nhân vật
+              Customize Participant & Avatar
             </h3>
             <p className="text-xs text-[#6B5144]">
-              Xem trước chuyển động thực tế ngay bên trái
+              Live animated preview on the left
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng"
+            aria-label="Close"
             className="rounded-full p-2 text-[#6B5144] hover:bg-[#F3ECE0]"
           >
             <X className="h-5 w-5" />
@@ -112,7 +112,7 @@ export function CharacterCustomizerModal({
             </p>
             <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#234D3C]/10 px-3 py-1 text-[11px] font-medium text-[#234D3C]">
               <Sparkles className="h-3 w-3" />
-              <span>Đang chuyển động trực tiếp</span>
+              <span>Live animated preview</span>
             </span>
           </div>
 
@@ -120,7 +120,7 @@ export function CharacterCustomizerModal({
           <div className="space-y-4 text-sm">
             <div>
               <label className="block text-xs font-semibold text-[#2B2420]">
-                Tên hiển thị (tiếng Việt có dấu)
+                Display name
               </label>
               <input
                 type="text"
@@ -133,7 +133,7 @@ export function CharacterCustomizerModal({
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <SelectField
-                label="Phong cách"
+                label="Style"
                 value={config.genderStyle ?? 'neutral'}
                 onChange={(v) =>
                   update('genderStyle', v as 'masculine' | 'feminine' | 'neutral')
@@ -141,25 +141,25 @@ export function CharacterCustomizerModal({
                 options={GENDER_STYLE_OPTIONS}
               />
               <SelectField
-                label="Tông da"
+                label="Skin tone"
                 value={config.skinTone}
                 onChange={(v) => update('skinTone', v as SkinTone)}
                 options={SKIN_OPTIONS}
               />
               <SelectField
-                label="Kiểu tóc"
+                label="Hairstyle"
                 value={config.hairStyle}
                 onChange={(v) => update('hairStyle', v as HairStyle)}
                 options={HAIR_STYLE_OPTIONS}
               />
               <SelectField
-                label="Màu tóc"
+                label="Hair color"
                 value={config.hairColor}
                 onChange={(v) => update('hairColor', v as HairColor)}
                 options={HAIR_COLOR_OPTIONS}
               />
               <SelectField
-                label="Kiểu mắt"
+                label="Eyes"
                 value={resolveEyeStyle(config)}
                 onChange={(v) =>
                   setConfig((prev) => ({
@@ -171,7 +171,7 @@ export function CharacterCustomizerModal({
                 options={EYE_STYLE_OPTIONS}
               />
               <SelectField
-                label="Khuôn miệng"
+                label="Mouth"
                 value={resolveMouthStyle(config)}
                 onChange={(v) =>
                   setConfig((prev) => ({
@@ -183,68 +183,68 @@ export function CharacterCustomizerModal({
                 options={MOUTH_STYLE_OPTIONS}
               />
               <SelectField
-                label="Trang phục"
+                label="Outfit"
                 value={config.outfitStyle}
                 onChange={(v) => update('outfitStyle', v as OutfitStyle)}
                 options={OUTFIT_STYLE_OPTIONS}
               />
               <SelectField
-                label="Màu áo chính"
+                label="Primary color"
                 value={config.outfitPrimary}
                 onChange={(v) => update('outfitPrimary', v as OutfitColor)}
                 options={COLOR_OPTIONS}
               />
               <SelectField
-                label="Màu điểm nhấn / khăn"
+                label="Accent / scarf color"
                 value={config.outfitAccent}
                 onChange={(v) => update('outfitAccent', v as OutfitColor)}
                 options={COLOR_OPTIONS}
               />
               <SelectField
-                label="Giày / Dép"
+                label="Footwear"
                 value={config.footwear ?? 'boots'}
                 onChange={(v) => update('footwear', v as FootwearStyle)}
                 options={FOOTWEAR_OPTIONS}
               />
               <SelectField
-                label="Màu quần"
+                label="Pants color"
                 value={config.pantsColor ?? 'charcoal'}
                 onChange={(v) => update('pantsColor', v as PantsColor)}
                 options={PANTS_COLOR_OPTIONS}
               />
               <SelectField
-                label="Mũ / Băng đô"
+                label="Headwear"
                 value={config.hat}
                 onChange={(v) => update('hat', v as HatStyle)}
                 options={HAT_OPTIONS}
               />
               <SelectField
-                label="Phụ kiện Giáng sinh"
+                label="Accessory"
                 value={config.accessory}
                 onChange={(v) => update('accessory', v as Accessory)}
                 options={ACCESSORY_OPTIONS}
               />
               <SelectField
-                label="Chuyển động"
+                label="Idle motion"
                 value={resolveVisibleIdleMotion(config.idleMotion)}
                 onChange={(v) => update('idleMotion', v as IdleMotion)}
                 options={IDLE_MOTION_OPTIONS}
               />
               <SelectField
-                label="Nền vòng tròn"
+                label="Backdrop tint"
                 value={config.backdropTint}
                 onChange={(v) => update('backdropTint', v as BackdropTint)}
                 options={BACKDROP_OPTIONS}
               />
               <SelectField
-                label="Họa tiết nền"
+                label="Backdrop pattern"
                 value={config.backdropPattern ?? 'sparkles'}
                 onChange={(v) => update('backdropPattern', v as BackdropPattern)}
                 options={BACKDROP_PATTERN_OPTIONS}
               />
               <div className="sm:col-span-2">
                 <SelectField
-                  label="Thú cưng đi cùng"
+                  label="Pet companion"
                   value={config.petCompanion ?? 'none'}
                   onChange={(v) => update('petCompanion', v as PetCompanion)}
                   options={PET_COMPANION_OPTIONS}
@@ -260,7 +260,7 @@ export function CharacterCustomizerModal({
                   onChange={(e) => update('scarfVisible', e.target.checked)}
                   className="h-4 w-4 accent-[#234D3C]"
                 />
-                <span>Quàng khăn ấm</span>
+                <span>Cozy scarf</span>
               </label>
 
               <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
@@ -279,7 +279,7 @@ export function CharacterCustomizerModal({
                   }
                   className="h-4 w-4 accent-[#234D3C]"
                 />
-                <span>Đeo kính tròn</span>
+                <span>Round glasses</span>
               </label>
 
               <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
@@ -298,7 +298,7 @@ export function CharacterCustomizerModal({
                   }
                   className="h-4 w-4 accent-[#234D3C]"
                 />
-                <span>Kính râm mờ</span>
+                <span>Tinted shades</span>
               </label>
 
               <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
@@ -308,7 +308,7 @@ export function CharacterCustomizerModal({
                   onChange={(e) => update('hasEarring', e.target.checked)}
                   className="h-4 w-4 accent-[#234D3C]"
                 />
-                <span>Đeo khuyên tai</span>
+                <span>Stud earring</span>
               </label>
 
               <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
@@ -320,7 +320,7 @@ export function CharacterCustomizerModal({
                   }
                   className="h-4 w-4 accent-[#234D3C]"
                 />
-                <span>Dáng cơ bắp</span>
+                <span>Muscular build</span>
               </label>
 
               <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
@@ -330,7 +330,7 @@ export function CharacterCustomizerModal({
                   onChange={(e) => update('hasFreckles', e.target.checked)}
                   className="h-4 w-4 accent-[#234D3C]"
                 />
-                <span>Tàn nhang nhẹ</span>
+                <span>Soft freckles</span>
               </label>
 
               <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
@@ -340,7 +340,7 @@ export function CharacterCustomizerModal({
                   onChange={(e) => update('rosyCheeks', e.target.checked)}
                   className="h-4 w-4 accent-[#234D3C]"
                 />
-                <span>Má hồng rạng rỡ</span>
+                <span>Rosy cheeks</span>
               </label>
 
               <label className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap text-xs font-medium text-[#2B2420]">
@@ -350,7 +350,7 @@ export function CharacterCustomizerModal({
                   onChange={(e) => update('hasFestivePin', e.target.checked)}
                   className="h-4 w-4 accent-[#234D3C]"
                 />
-                <span>Ghim cài Noel</span>
+                <span>Festive pin</span>
               </label>
             </div>
 
@@ -360,14 +360,14 @@ export function CharacterCustomizerModal({
                 onClick={onClose}
                 className="rounded-full border border-[#6B5144]/30 px-5 py-2 text-xs font-semibold text-[#6B5144]"
               >
-                Hủy
+                Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
                 className="rounded-full bg-[#234D3C] px-6 py-2 text-xs font-semibold text-[#FAF6EF] hover:bg-[#31644F] disabled:opacity-60"
               >
-                {saving ? 'Đang lưu…' : 'Lưu thay đổi'}
+                {saving ? 'Saving…' : 'Save Changes'}
               </button>
             </div>
           </div>
@@ -386,7 +386,7 @@ function SelectField({
   label: string;
   value: string;
   onChange: (val: string) => void;
-  options: Array<{ value: string; label: string }>;
+  options: Array<{ value: string; label: string; labelEn?: string }>;
 }) {
   return (
     <label className="block">
@@ -398,7 +398,7 @@ function SelectField({
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
-            {opt.label}
+            {opt.labelEn ?? opt.label}
           </option>
         ))}
       </select>

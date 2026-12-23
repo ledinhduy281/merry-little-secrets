@@ -174,7 +174,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok) {
-        setLoginError(json.error ?? 'Đăng nhập thất bại.');
+        setLoginError(json.error ?? 'Sign in failed.');
         return;
       }
       setPassword('');
@@ -201,14 +201,14 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
     });
     const json = (await res.json()) as { ok?: boolean; error?: string };
     if (!res.ok) {
-      showToast('err', json.error ?? 'Không thể cập nhật trạng thái sự kiện.');
+      showToast('err', json.error ?? 'Unable to update event status.');
       return;
     }
     setShowResetModal(false);
     setResetConfirmText('');
     setRevealedRow(null);
     setPendingReveal(null);
-    showToast('ok', 'Đã cập nhật trạng thái sự kiện thành công.');
+    showToast('ok', 'Event status updated successfully.');
     await loadOverview();
   };
 
@@ -217,10 +217,10 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
     if (res.ok) {
       setRevealedRow(null);
       setPendingReveal(null);
-      showToast('ok', 'Đã đồng bộ và tạo mới vòng bốc thăm thử nghiệm (Sandbox).');
+      showToast('ok', 'Sandbox synced and new test draw round generated.');
       await loadOverview();
     } else {
-      showToast('err', 'Không thể đặt lại dữ liệu thử nghiệm.');
+      showToast('err', 'Unable to reset sandbox data.');
     }
   };
 
@@ -246,7 +246,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
         error?: string;
       };
       if (!res.ok || !json.mode || !json.giver || !json.recipient) {
-        showToast('err', json.error ?? 'Không thể mở xem kết quả ghép cặp.');
+        showToast('err', json.error ?? 'Unable to reveal pairing.');
         setPendingReveal(null);
         return;
       }
@@ -275,11 +275,11 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
       });
       const json = (await res.json()) as { error?: string };
       if (!res.ok) {
-        showToast('err', json.error ?? 'Không thể thêm thành viên.');
+        showToast('err', json.error ?? 'Unable to add participant.');
         return;
       }
       setNewName('');
-      showToast('ok', 'Đã thêm thành viên mới vào danh sách.');
+      showToast('ok', 'New participant added to the roster.');
       await loadOverview();
     } finally {
       setAddingParticipant(false);
@@ -301,11 +301,11 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
     });
     const json = (await res.json()) as { error?: string };
     if (!res.ok) {
-      showToast('err', json.error ?? 'Không thể cập nhật thành viên.');
+      showToast('err', json.error ?? 'Unable to update participant.');
       return;
     }
     setEditingParticipant(null);
-    showToast('ok', 'Đã cập nhật thông tin & nhân vật.');
+    showToast('ok', 'Participant details & avatar updated.');
     await loadOverview();
   };
 
@@ -315,10 +315,10 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
     });
     const json = (await res.json()) as { error?: string };
     if (!res.ok) {
-      showToast('err', json.error ?? 'Không thể xóa thành viên này.');
+      showToast('err', json.error ?? 'Unable to delete this participant.');
       return;
     }
-    showToast('ok', `Đã xóa “${p.fullName}” khỏi danh sách.`);
+    showToast('ok', `Removed "${p.fullName}" from the roster.`);
     await loadOverview();
   };
 
@@ -337,7 +337,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
         reopenedParticipants?: Array<{ id: string; fullName: string }>;
       };
       if (!res.ok) {
-        showToast('err', json.error ?? 'Không thể thực hiện rút lui & nối vòng.');
+        showToast('err', json.error ?? 'Unable to withdraw and splice the cycle.');
         return;
       }
       setWithdrawReport({
@@ -345,7 +345,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
         reopenedParticipants: json.reopenedParticipants ?? [],
       });
       setPendingWithdraw(null);
-      showToast('ok', `Đã cho “${pendingWithdraw.fullName}” rút lui và tự động nối lại vòng!`);
+      showToast('ok', `Withdrew "${pendingWithdraw.fullName}" and spliced the cycle automatically.`);
       await loadOverview();
     } finally {
       setWithdrawing(false);
@@ -384,10 +384,10 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
       });
       const json = (await res.json()) as { error?: string };
       if (!res.ok) {
-        showToast('err', json.error ?? 'Không thể lưu cấu hình sự kiện.');
+        showToast('err', json.error ?? 'Unable to save event settings.');
         return;
       }
-      showToast('ok', 'Đã lưu cấu hình sự kiện! Màn hình người tham gia sẽ cập nhật ngay.');
+      showToast('ok', 'Event settings saved! Participant screens now reflect the changes.');
       await loadOverview();
     } finally {
       setSavingEvent(false);
@@ -421,17 +421,17 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
               <ShieldCheck className="h-6 w-6" />
             </div>
             <h1 className="font-editorial text-2xl font-semibold text-[#234D3C]">
-              Khu vực Ban tổ chức
+              Admin Dashboard
             </h1>
             <p className="mt-1 text-xs text-[#6B5144]">
-              Merry Little Secrets · Đăng nhập để quản lý sự kiện (mã hóa bảo mật, mặc định che kết quả)
+              Merry Little Secrets · Sign in to manage the event (encrypted vault, pairings hidden by default)
             </p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label htmlFor="admin-username" className="block text-xs font-semibold text-[#2B2420]">
-                Tên đăng nhập
+                Username
               </label>
               <input
                 id="admin-username"
@@ -445,7 +445,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
 
             <div>
               <label htmlFor="admin-password" className="block text-xs font-semibold text-[#2B2420]">
-                Mật khẩu
+                Password
               </label>
               <input
                 id="admin-password"
@@ -468,13 +468,13 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
               disabled={loginLoading}
               className="w-full rounded-full bg-[#234D3C] px-6 py-3 text-sm font-semibold text-[#FAF6EF] transition hover:bg-[#31644F] disabled:opacity-60"
             >
-              {loginLoading ? 'Đang đăng nhập…' : 'Đăng nhập Quản trị'}
+              {loginLoading ? 'Signing in…' : 'Sign In'}
             </button>
           </form>
 
           <div className="mt-6 text-center">
             <Link href="/" className="text-xs font-medium text-[#6B5144] underline underline-offset-4">
-              ← Quay về trang người tham gia
+              ← Back to participant app
             </Link>
           </div>
         </section>
@@ -485,7 +485,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
   if (!overview || !eventForm) {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-[#FAF6EF] text-sm text-[#6B5144]">
-        Đang tải bảng điều khiển…
+        Loading dashboard…
       </main>
     );
   }
@@ -512,14 +512,14 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
               className="inline-flex items-center gap-1.5 rounded-full bg-[#C7A66B] px-4 py-2 text-xs font-semibold text-[#234D3C] transition hover:bg-[#E2C78E]"
             >
               <FlaskConical className="h-3.5 w-3.5" />
-              <span>Mở Sandbox thử nghiệm</span>
+              <span>Open Sandbox Preview</span>
             </Link>
 
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 rounded-full border border-[#6B5144]/30 bg-white px-4 py-2 text-xs font-semibold text-[#6B5144] hover:text-[#234D3C]"
             >
-              <span>Trang chính</span>
+              <span>Home</span>
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
 
@@ -529,7 +529,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
               className="inline-flex items-center gap-1 rounded-full border border-[#9E3545]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#9E3545] hover:bg-[#9E3545]/10"
             >
               <LogOut className="h-3.5 w-3.5" />
-              <span>Đăng xuất</span>
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
@@ -537,11 +537,11 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
         {/* Navigation Tabs */}
         <nav className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 sm:px-6">
           {[
-            { id: 'overview', label: 'Tổng quan & Trạng thái', icon: ShieldCheck },
-            { id: 'participants', label: `Thành viên (${stats.total})`, icon: Users },
-            { id: 'results', label: 'Kết quả ghép cặp', icon: EyeOff },
-            { id: 'event', label: 'Thông tin sự kiện', icon: Calendar },
-            { id: 'audit', label: 'Nhật ký hoạt động', icon: History },
+            { id: 'overview', label: 'Overview & Status', icon: ShieldCheck },
+            { id: 'participants', label: `Participants (${stats.total})`, icon: Users },
+            { id: 'results', label: 'Pairings', icon: EyeOff },
+            { id: 'event', label: 'Event Settings', icon: Calendar },
+            { id: 'audit', label: 'Activity Log', icon: History },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -585,17 +585,17 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
             <div className="flex items-start gap-3 rounded-2xl border border-[#234D3C]/20 bg-[#234D3C]/5 p-4 text-xs leading-relaxed text-[#234D3C] sm:text-sm">
               <Lock className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                <strong>Chế độ Bảo mật Kết quả (Ẩn mặc định):</strong> Mọi kết quả ghép cặp được mã hóa trong cơ sở dữ liệu và luôn được che đi ở trang công khai lẫn màn hình chính Ban tổ chức. Khi thực sự cần hỗ trợ, bạn chỉ có thể mở xem ở tab <strong>Kết quả ghép cặp</strong> sau khi xác nhận và hệ thống chỉ hiển thị <strong>tối đa 1 dòng mỗi lần</strong> (đồng thời ghi lại nhật ký).
+                <strong>Privacy-First Pairing View (Hidden by Default):</strong> All pairings are encrypted in the database and hidden across public pages and the main admin overview. When support is needed, you can reveal a single pairing in the <strong>Pairings</strong> tab after explicit confirmation — only <strong>one row is shown at a time</strong> and every reveal is logged.
               </div>
             </div>
 
             {/* KPI cards */}
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-              <KpiCard label="Tổng thành viên" value={String(stats.total)} accent="text-[#234D3C]" />
-              <KpiCard label="Đã bốc thăm" value={String(stats.drawn)} accent="text-[#9E3545]" />
-              <KpiCard label="Chưa bốc thăm" value={String(stats.remaining)} accent="text-[#6B5144]" />
+              <KpiCard label="Total Participants" value={String(stats.total)} accent="text-[#234D3C]" />
+              <KpiCard label="Drawn" value={String(stats.drawn)} accent="text-[#9E3545]" />
+              <KpiCard label="Remaining" value={String(stats.remaining)} accent="text-[#6B5144]" />
               <KpiCard
-                label="Tỷ lệ hoàn thành"
+                label="Completion"
                 value={`${stats.completionPercent}%`}
                 accent="text-[#C7A66B]"
               />
@@ -607,7 +607,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
               <section className="card-paper rounded-3xl p-6">
                 <div className="flex items-center justify-between">
                   <h2 className="font-editorial text-xl font-semibold text-[#234D3C]">
-                    Trạng thái sự kiện thực tế
+                    Live Event Status
                   </h2>
                   <StatusPill status={event.status} />
                 </div>
@@ -618,7 +618,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                     {event.startTime}–{event.endTime}, {formatVietnameseDate(event.eventDate)}
                   </p>
                   <p>{event.venueName}</p>
-                  <p>Ngân sách: {formatVnd(event.giftBudgetVnd)}</p>
+                  <p>Budget: {formatVnd(event.giftBudgetVnd)}</p>
                 </div>
 
                 <div className="mt-5 flex flex-wrap gap-2.5">
@@ -629,7 +629,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#234D3C] px-5 py-2.5 text-xs font-semibold text-[#FAF6EF] hover:bg-[#31644F]"
                     >
                       <Play className="h-3.5 w-3.5" />
-                      <span>Mở sự kiện & Tạo ghép cặp bí mật</span>
+                      <span>Open Event & Generate Pairings</span>
                     </button>
                   )}
 
@@ -640,7 +640,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                       className="inline-flex items-center gap-1.5 rounded-full border border-[#6B5144]/35 bg-white px-4 py-2.5 text-xs font-semibold text-[#6B5144] hover:text-[#234D3C]"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
-                      <span>Quay về Nháp (chưa ai bốc)</span>
+                      <span>Return to Draft (0 drawn)</span>
                     </button>
                   )}
 
@@ -651,7 +651,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                       className="inline-flex items-center gap-1.5 rounded-full border border-[#9E3545]/40 bg-white px-4 py-2.5 text-xs font-semibold text-[#9E3545] hover:bg-[#9E3545]/10"
                     >
                       <Square className="h-3.5 w-3.5" />
-                      <span>Đóng lượt bốc thăm</span>
+                      <span>Close Draw</span>
                     </button>
                   )}
 
@@ -663,7 +663,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                         className="inline-flex items-center gap-1.5 rounded-full bg-[#234D3C] px-4 py-2.5 text-xs font-semibold text-[#FAF6EF]"
                       >
                         <Play className="h-3.5 w-3.5" />
-                        <span>Mở lại bốc thăm</span>
+                        <span>Reopen Draw</span>
                       </button>
                       <button
                         type="button"
@@ -671,7 +671,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                         className="inline-flex items-center gap-1.5 rounded-full border border-[#6B5144]/35 bg-white px-4 py-2.5 text-xs font-semibold text-[#6B5144]"
                       >
                         <Archive className="h-3.5 w-3.5" />
-                        <span>Lưu trữ sự kiện</span>
+                        <span>Archive Event</span>
                       </button>
                     </>
                   )}
@@ -683,7 +683,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                       className="inline-flex items-center gap-1.5 rounded-full border border-[#9E3545] px-4 py-2.5 text-xs font-semibold text-[#9E3545] hover:bg-[#9E3545] hover:text-white"
                     >
                       <AlertTriangle className="h-3.5 w-3.5" />
-                      <span>Đặt lại / Bốc thăm lại từ đầu</span>
+                      <span>Reset / Start New Round</span>
                     </button>
                   )}
                 </div>
@@ -693,18 +693,18 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
               <section className="card-paper rounded-3xl p-6">
                 <div className="flex items-center justify-between">
                   <h2 className="font-editorial text-xl font-semibold text-[#234D3C]">
-                    Chế độ thử nghiệm (Isolated Sandbox)
+                    Isolated Sandbox Preview
                   </h2>
                   <span className="rounded-full bg-[#C7A66B]/25 px-3 py-1 text-xs font-semibold text-[#6B5144]">
-                    Tách biệt hoàn toàn
+                    Fully Isolated
                   </span>
                 </div>
                 <p className="mt-2 text-xs leading-relaxed text-[#6B5144] sm:text-sm">
-                  Dùng Sandbox để chạy thử toàn bộ 8 màn hình (bốc thăm, mở quà, vé bí mật, khôi phục mã) trước khi mở sự kiện thật cho mọi người. Mọi thao tác trong Sandbox không ảnh hưởng đến sự kiện chính.
+                  Use the Sandbox to test all 8 scenes (draw, gift reveal, recovery ticket, code recovery) before opening the live event. Sandbox actions never affect live data.
                 </p>
 
                 <div className="mt-4 rounded-2xl bg-[#FAF6EF] p-4 text-xs text-[#6B5144]">
-                  Sandbox hiện có <strong>{sandbox.stats.drawn}/{sandbox.stats.total}</strong> lượt bốc thử (Vòng #{sandbox.event.eventRound}).
+                  Sandbox currently has <strong>{sandbox.stats.drawn}/{sandbox.stats.total}</strong> test draws (Round #{sandbox.event.eventRound}).
                 </div>
 
                 <div className="mt-5 flex flex-wrap gap-2.5">
@@ -713,7 +713,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                     className="inline-flex items-center gap-1.5 rounded-full bg-[#234D3C] px-5 py-2.5 text-xs font-semibold text-[#FAF6EF] hover:bg-[#31644F]"
                   >
                     <FlaskConical className="h-3.5 w-3.5 text-[#E2C78E]" />
-                    <span>Vào trang thử nghiệm (/preview)</span>
+                    <span>Open Sandbox (/preview)</span>
                   </Link>
 
                   <button
@@ -722,7 +722,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                     className="inline-flex items-center gap-1.5 rounded-full border border-[#6B5144]/35 bg-white px-4 py-2.5 text-xs font-semibold text-[#6B5144] hover:text-[#234D3C]"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
-                    <span>Đồng bộ & Đặt lại Sandbox</span>
+                    <span>Sync & Reset Sandbox</span>
                   </button>
                 </div>
               </section>
@@ -740,7 +740,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                     type="text"
                     value={newName}
                     onChange={(e) => setNewName(e.target.value)}
-                    placeholder="Thêm tên thành viên mới (tiếng Việt)…"
+                    placeholder="Add new participant name…"
                     className="flex-1 rounded-xl border border-[#C7A66B]/60 bg-white px-4 py-2.5 text-sm focus:border-[#234D3C] focus:outline-none"
                   />
                   <button
@@ -749,7 +749,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                     className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#234D3C] px-4 py-2.5 text-xs font-semibold text-[#FAF6EF] hover:bg-[#31644F] disabled:opacity-50"
                   >
                     <Plus className="h-4 w-4" />
-                    <span>Thêm thành viên</span>
+                    <span>Add Participant</span>
                   </button>
                 </form>
 
@@ -760,7 +760,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Tìm tên…"
+                      placeholder="Search name…"
                       className="rounded-xl border border-[#C7A66B]/55 bg-white py-2 pl-9 pr-3 text-xs focus:border-[#234D3C] focus:outline-none"
                     />
                   </div>
@@ -769,16 +769,16 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                     onChange={(e) => setStatusFilter(e.target.value as 'all' | 'drawn' | 'pending')}
                     className="rounded-xl border border-[#C7A66B]/55 bg-white px-3 py-2 text-xs"
                   >
-                    <option value="all">Tất cả ({stats.total})</option>
-                    <option value="drawn">Đã bốc thăm ({stats.drawn})</option>
-                    <option value="pending">Chưa bốc ({stats.remaining})</option>
+                    <option value="all">All ({stats.total})</option>
+                    <option value="drawn">Drawn ({stats.drawn})</option>
+                    <option value="pending">Pending ({stats.remaining})</option>
                   </select>
                 </div>
               </div>
 
               {event.status === 'open' && stats.drawn > 0 && (
                 <p className="mt-3 text-xs text-[#6B5144]">
-                  Lưu ý: Sự kiện đã có người bốc thăm. Bạn vẫn có thể <strong>thêm người mới</strong> (nếu còn người chưa bốc), sửa tên/nhân vật, hoặc dùng <strong>Rút lui & Nối vòng</strong> để gỡ người nghỉ giữa chừng mà không làm ảnh hưởng người khác.
+                  Note: Some participants have already drawn. You can still <strong>add latecomers</strong> (while undrawn participants remain), edit names/avatars, or use <strong>Withdraw & Splice</strong> to remove a dropout without affecting others.
                 </p>
               )}
 
@@ -786,19 +786,19 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                 <div className="mt-3 flex items-start justify-between gap-3 rounded-2xl border border-[#234D3C]/25 bg-[#234D3C]/8 p-3.5 text-xs text-[#234D3C]">
                   <div>
                     <p className="font-semibold">
-                      Đã xử lý rút lui cho “{withdrawReport.withdrawnName}” & nối lại vòng thành công!
+                      Withdrew "{withdrawReport.withdrawnName}" and spliced the cycle successfully!
                     </p>
                     {withdrawReport.reopenedParticipants.length === 0 ? (
                       <p className="mt-1 text-[#6B5144]">
-                        Người giữ lượt tặng trước đó <strong>chưa bốc thăm</strong>, nên hệ thống đã tự chuyển âm thầm — không cần nhắn ai bốc lại.
+                        Their assigned giver had <strong>not drawn yet</strong>, so the pairing was redirected silently — no one needs to redraw.
                       </p>
                     ) : (
                       <p className="mt-1 text-[#9E3545]">
-                        Bạn chỉ cần nhắn riêng cho{' '}
+                        Please privately ask{' '}
                         <strong>
                           {withdrawReport.reopenedParticipants.map((r) => r.fullName).join(', ')}
                         </strong>{' '}
-                        vào lại trang chủ để mở hộp quà mới (vì trước đó người này đã bốc trúng {withdrawReport.withdrawnName}); mọi thành viên còn lại giữ nguyên 100%.
+                        to visit the home page and draw a new gift (they had previously drawn {withdrawReport.withdrawnName}); every other participant remains unchanged.
                       </p>
                     )}
                   </div>
@@ -807,7 +807,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                     onClick={() => setWithdrawReport(null)}
                     className="shrink-0 rounded-full border border-[#6B5144]/25 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#6B5144] hover:text-[#234D3C]"
                   >
-                    Đóng
+                    Close
                   </button>
                 </div>
               )}
@@ -846,7 +846,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                             : 'bg-[#6B5144]/10 text-[#6B5144]'
                         }`}
                       >
-                        {p.hasDrawn ? 'Đã bốc thăm' : 'Chưa bốc thăm'}
+                        {p.hasDrawn ? 'Drawn' : 'Pending'}
                       </span>
 
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -858,7 +858,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                           className="inline-flex items-center gap-1 rounded-full border border-[#C7A66B]/60 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#6B5144] hover:border-[#234D3C] hover:text-[#234D3C]"
                         >
                           <Palette className="h-3 w-3" />
-                          <span>Sửa / Nhân vật</span>
+                          <span>Edit / Avatar</span>
                         </button>
 
                         {canDelete && (
@@ -868,7 +868,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                             className="inline-flex items-center gap-1 rounded-full border border-[#9E3545]/30 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#9E3545] hover:bg-[#9E3545]/10"
                           >
                             <Trash2 className="h-3 w-3" />
-                            <span>Xóa</span>
+                            <span>Delete</span>
                           </button>
                         )}
 
@@ -879,7 +879,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                             className="inline-flex items-center gap-1 rounded-full border border-[#9E3545]/35 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#9E3545] hover:bg-[#9E3545]/10"
                           >
                             <UserMinus className="h-3 w-3" />
-                            <span>Rút lui & Nối vòng</span>
+                            <span>Withdraw & Splice</span>
                           </button>
                         )}
                       </div>
@@ -897,7 +897,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
             <div className="flex items-start gap-3 rounded-2xl border border-[#9E3545]/25 bg-[#9E3545]/5 p-4 text-xs leading-relaxed text-[#6B5144] sm:text-sm">
               <EyeOff className="mt-0.5 h-4 w-4 shrink-0 text-[#9E3545]" />
               <div>
-                <strong className="text-[#9E3545]">Bảo vệ bí mật ghép cặp:</strong> Toàn bộ danh sách người nhận được che mặc định để tránh vô tình nhìn thấy. Khi bấm <strong>Xem kết quả</strong> và xác nhận, hệ thống chỉ mở khóa <strong>duy nhất 1 dòng tại một thời điểm</strong> (dòng trước đó sẽ tự động bị che lại) và không bao giờ hiển thị mã bí mật cá nhân.
+                <strong className="text-[#9E3545]">Pairing Privacy Protection:</strong> All recipients are masked by default to prevent accidental spoilers. Clicking <strong>Reveal</strong> and confirming unlocks <strong>exactly one row at a time</strong> (any previously open row is automatically hidden) and never exposes personal recovery codes.
               </div>
             </div>
 
@@ -913,7 +913,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                         : 'text-[#6B5144] hover:text-[#234D3C]'
                     }`}
                   >
-                    Sự kiện chính ({event.status === 'draft' ? 'Nháp' : `${stats.drawn}/${stats.total}`})
+                    Live Event ({event.status === 'draft' ? 'Draft' : `${stats.drawn}/${stats.total}`})
                   </button>
                   <button
                     type="button"
@@ -924,7 +924,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                         : 'text-[#6B5144] hover:text-[#234D3C]'
                     }`}
                   >
-                    Thử nghiệm Sandbox ({sandbox.stats.drawn}/{sandbox.stats.total})
+                    Sandbox ({sandbox.stats.drawn}/{sandbox.stats.total})
                   </button>
                 </div>
 
@@ -934,7 +934,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                     type="text"
                     value={resultsSearch}
                     onChange={(e) => setResultsSearch(e.target.value)}
-                    placeholder="Tìm tên người tặng…"
+                    placeholder="Search giver name…"
                     className="w-full rounded-xl border border-[#C7A66B]/55 bg-white py-2 pl-9 pr-3 text-xs focus:border-[#234D3C] focus:outline-none sm:w-64"
                   />
                 </div>
@@ -945,10 +945,10 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
               <div className="card-paper rounded-3xl p-8 text-center">
                 <Gift className="mx-auto h-8 w-8 text-[#C7A66B]" />
                 <h3 className="font-editorial mt-3 text-xl font-semibold text-[#234D3C]">
-                  Sự kiện chính đang ở trạng thái Nháp
+                  Live event is currently in Draft mode
                 </h3>
                 <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#6B5144] sm:text-sm">
-                  Kết quả ghép cặp chỉ được tạo khi bạn bấm <strong>“Mở sự kiện &amp; Tạo ghép cặp bí mật”</strong> ở tab Tổng quan. Bạn có thể chuyển sang xem thử trên dữ liệu Sandbox bên dưới.
+                  Pairings are generated once you click <strong>“Open Event &amp; Generate Pairings”</strong> in the Overview tab. Switch to Sandbox below to test right now.
                 </p>
                 <button
                   type="button"
@@ -956,7 +956,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                   className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#234D3C] px-5 py-2 text-xs font-semibold text-[#FAF6EF] hover:bg-[#31644F]"
                 >
                   <FlaskConical className="h-3.5 w-3.5 text-[#E2C78E]" />
-                  <span>Xem thử ở chế độ Sandbox</span>
+                  <span>Preview Sandbox Data</span>
                 </button>
               </div>
             ) : (
@@ -964,7 +964,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                 <div className="divide-y divide-[#C7A66B]/20">
                   {activeResultsList.length === 0 ? (
                     <p className="py-8 text-center text-sm text-[#6B5144]">
-                      Không tìm thấy thành viên nào khớp từ khóa.
+                      No participants match your search.
                     </p>
                   ) : (
                     activeResultsList.map((p) => {
@@ -1011,7 +1011,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                                     : 'bg-[#6B5144]/10 text-[#6B5144]'
                                 }`}
                               >
-                                {p.hasDrawn ? 'Đã bốc thăm' : 'Chưa bốc thăm'}
+                                {p.hasDrawn ? 'Drawn' : 'Pending'}
                               </span>
                             </div>
                           </div>
@@ -1031,7 +1031,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                                 />
                                 <div>
                                   <p className="text-[10px] font-medium uppercase tracking-wider text-[#6B5144]">
-                                    Tặng quà cho
+                                    Gifting to
                                   </p>
                                   <p className="font-handwritten text-xl font-bold leading-tight text-[#9E3545]">
                                     {revealedRow.recipient.fullName}
@@ -1044,7 +1044,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                                 <span className="font-mono tracking-widest select-none">
                                   ••••••••
                                 </span>
-                                <span className="text-[11px] text-[#6B5144]/80">(Đang che)</span>
+                                <span className="text-[11px] text-[#6B5144]/80">(Hidden)</span>
                               </div>
                             )}
                           </div>
@@ -1058,7 +1058,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                                 className="inline-flex items-center gap-1.5 rounded-full border border-[#6B5144]/35 bg-white px-4 py-2 text-xs font-semibold text-[#6B5144] hover:border-[#234D3C] hover:text-[#234D3C]"
                               >
                                 <EyeOff className="h-3.5 w-3.5" />
-                                <span>Ẩn lại</span>
+                                <span>Hide</span>
                               </button>
                             ) : (
                               <button
@@ -1069,7 +1069,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                                 className="inline-flex items-center gap-1.5 rounded-full border border-[#C7A66B]/60 bg-white px-4 py-2 text-xs font-semibold text-[#234D3C] hover:border-[#234D3C] hover:bg-[#234D3C] hover:text-[#FAF6EF]"
                               >
                                 <Eye className="h-3.5 w-3.5" />
-                                <span>Xem kết quả</span>
+                                <span>Reveal</span>
                               </button>
                             )}
                           </div>
@@ -1087,35 +1087,35 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
         {activeTab === 'event' && (
           <form onSubmit={handleSaveEvent} className="card-paper space-y-5 rounded-3xl p-6">
             <h2 className="font-editorial text-2xl font-semibold text-[#234D3C]">
-              Cấu hình sự kiện & Lời chào
+              Event Settings & Greeting
             </h2>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <TextInput
-                label="Tên website"
+                label="Site Title"
                 value={eventForm.siteTitle}
                 onChange={(v) => setEventForm({ ...eventForm, siteTitle: v })}
               />
               <TextInput
-                label="Lời chúc mở đầu (English)"
+                label="Welcome Headline"
                 value={eventForm.welcomeHeadline}
                 onChange={(v) => setEventForm({ ...eventForm, welcomeHeadline: v })}
               />
               <div className="sm:col-span-2">
                 <TextInput
-                  label="Câu dẫn trang chủ"
+                  label="Welcome Subtext"
                   value={eventForm.welcomeSubtext}
                   onChange={(v) => setEventForm({ ...eventForm, welcomeSubtext: v })}
                 />
               </div>
 
               <TextInput
-                label="Tên sự kiện (Christmas Gathering)"
+                label="Event Name"
                 value={eventForm.eventName}
                 onChange={(v) => setEventForm({ ...eventForm, eventName: v })}
               />
               <TextInput
-                label="Ngân sách quà (VNĐ)"
+                label="Gift Budget (VND)"
                 type="number"
                 value={String(eventForm.giftBudgetVnd)}
                 onChange={(v) =>
@@ -1124,20 +1124,20 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
               />
 
               <TextInput
-                label="Ngày tổ chức (YYYY-MM-DD)"
+                label="Event Date (YYYY-MM-DD)"
                 type="date"
                 value={eventForm.eventDate}
                 onChange={(v) => setEventForm({ ...eventForm, eventDate: v })}
               />
               <div className="grid grid-cols-2 gap-3">
                 <TextInput
-                  label="Giờ bắt đầu"
+                  label="Start Time"
                   type="time"
                   value={eventForm.startTime}
                   onChange={(v) => setEventForm({ ...eventForm, startTime: v })}
                 />
                 <TextInput
-                  label="Giờ kết thúc"
+                  label="End Time"
                   type="time"
                   value={eventForm.endTime}
                   onChange={(v) => setEventForm({ ...eventForm, endTime: v })}
@@ -1145,12 +1145,12 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
               </div>
 
               <TextInput
-                label="Tên địa điểm"
+                label="Venue Name"
                 value={eventForm.venueName}
                 onChange={(v) => setEventForm({ ...eventForm, venueName: v })}
               />
               <TextInput
-                label="Địa chỉ chi tiết (tùy chọn)"
+                label="Street Address (optional)"
                 value={eventForm.venueAddress}
                 onChange={(v) => setEventForm({ ...eventForm, venueAddress: v })}
               />
@@ -1161,25 +1161,25 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                 onChange={(v) => setEventForm({ ...eventForm, mapsUrl: v })}
               />
               <TextInput
-                label="Từ khóa nhúng bản đồ Google Maps"
+                label="Google Maps Embed Query"
                 value={eventForm.mapsEmbedQuery}
                 onChange={(v) => setEventForm({ ...eventForm, mapsEmbedQuery: v })}
               />
 
               <TextInput
-                label="Dress code (tùy chọn)"
+                label="Dress Code (optional)"
                 value={eventForm.dressCode}
                 onChange={(v) => setEventForm({ ...eventForm, dressCode: v })}
               />
               <TextInput
-                label="URL nhạc nền tùy chỉnh (tùy chọn, để trống để dùng nhạc có sẵn)"
+                label="Custom Audio URL (optional, leave blank for default playlist)"
                 value={eventForm.customAudioUrl ?? ''}
                 onChange={(v) => setEventForm({ ...eventForm, customAudioUrl: v })}
               />
 
               <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-[#6B5144]">
-                  Mô tả / Ghi chú thêm
+                  Description / Additional Notes
                 </label>
                 <textarea
                   rows={3}
@@ -1200,7 +1200,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                   }
                   className="h-4 w-4 accent-[#234D3C]"
                 />
-                <span>Bật nhạc Giáng sinh mặc định sau chạm đầu tiên</span>
+                <span>Enable background music by default after first gesture</span>
               </label>
 
               <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#2B2420]">
@@ -1212,7 +1212,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                   }
                   className="h-4 w-4 accent-[#234D3C]"
                 />
-                <span>Bật hiệu ứng tuyết rơi & hoạt ảnh mặc định</span>
+                <span>Enable snow & ambient animations by default</span>
               </label>
             </div>
 
@@ -1223,7 +1223,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                 className="inline-flex items-center gap-2 rounded-full bg-[#234D3C] px-7 py-3 text-sm font-semibold text-[#FAF6EF] hover:bg-[#31644F] disabled:opacity-60"
               >
                 <Save className="h-4 w-4" />
-                <span>{savingEvent ? 'Đang lưu…' : 'Lưu cấu hình sự kiện'}</span>
+                <span>{savingEvent ? 'Saving…' : 'Save Event Settings'}</span>
               </button>
             </div>
           </form>
@@ -1233,11 +1233,11 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
         {activeTab === 'audit' && (
           <section className="card-paper rounded-3xl p-6">
             <h2 className="font-editorial text-xl font-semibold text-[#234D3C]">
-              Nhật ký hoạt động (Không chứa thông tin bí mật)
+              Activity Log (Non-Sensitive)
             </h2>
             <div className="mt-4 divide-y divide-[#C7A66B]/20">
               {auditLogs.length === 0 ? (
-                <p className="py-6 text-center text-sm text-[#6B5144]">Chưa có nhật ký nào.</p>
+                <p className="py-6 text-center text-sm text-[#6B5144]">No activity logs yet.</p>
               ) : (
                 auditLogs.map((log) => (
                   <div
@@ -1285,21 +1285,21 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
             <div className="flex items-center gap-2 text-[#234D3C]">
               <Eye className="h-5 w-5 text-[#9E3545]" />
               <h3 className="font-editorial text-xl font-semibold">
-                Xác nhận xem kết quả ghép cặp
+                Confirm Single-Row Pairing Reveal
               </h3>
             </div>
             <p className="mt-2.5 text-sm leading-relaxed text-[#6B5144]">
-              Bạn chắc chắn muốn mở xem người mà{' '}
-              <strong className="text-[#234D3C]">{pendingReveal.participant.fullName}</strong> sẽ
-              tặng quà trong{' '}
+              Are you sure you want to reveal who{' '}
+              <strong className="text-[#234D3C]">{pendingReveal.participant.fullName}</strong>{' '}
+              is gifting to in{' '}
               <strong>
-                {pendingReveal.mode === 'sandbox' ? 'Chế độ thử nghiệm (Sandbox)' : 'Sự kiện chính'}
+                {pendingReveal.mode === 'sandbox' ? 'Sandbox Mode' : 'Live Event'}
               </strong>
               ?
             </p>
             <p className="mt-2 rounded-2xl bg-[#FAF6EF] p-3 text-xs leading-relaxed text-[#6B5144]">
-              Hệ thống chỉ hiện <strong>duy nhất 1 dòng này</strong> (nếu trước đó đang mở dòng
-              khác thì sẽ tự động che lại) và ghi nhận lượt tra cứu vào Nhật ký hoạt động.
+              Only <strong>this single row</strong> will be visible (any previously revealed
+              row will be masked automatically), and this lookup will be recorded in the Activity Log.
             </p>
             <div className="mt-5 flex justify-end gap-2">
               <button
@@ -1308,7 +1308,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                 onClick={() => setPendingReveal(null)}
                 className="rounded-full border border-[#6B5144]/30 px-4 py-2 text-xs font-semibold text-[#6B5144]"
               >
-                Hủy
+                Cancel
               </button>
               <button
                 type="button"
@@ -1317,7 +1317,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#234D3C] px-5 py-2 text-xs font-semibold text-[#FAF6EF] hover:bg-[#31644F] disabled:opacity-50"
               >
                 <Eye className="h-3.5 w-3.5" />
-                <span>{revealing ? 'Đang mở…' : 'Xác nhận xem 1 dòng này'}</span>
+                <span>{revealing ? 'Revealing…' : 'Confirm Reveal'}</span>
               </button>
             </div>
           </div>
@@ -1335,15 +1335,15 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
             <div className="flex items-center gap-2 text-[#9E3545]">
               <UserMinus className="h-5 w-5" />
               <h3 className="font-editorial text-xl font-semibold">
-                Rút lui & Nối vòng tự động?
+                Withdraw & Splice Cycle?
               </h3>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-[#6B5144]">
-              Bạn sắp gỡ <strong>{pendingWithdraw.fullName}</strong> khỏi sự kiện đang mở:
+              You are about to remove <strong>{pendingWithdraw.fullName}</strong> from the open event:
             </p>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-[#6B5144]">
-              <li>Nếu người tặng quà cho {pendingWithdraw.fullName} <strong>chưa bốc</strong>, hệ thống tự chuyển sang người nhận tiếp theo trong im lặng.</li>
-              <li>Nếu người đó <strong>đã bốc trúng {pendingWithdraw.fullName}</strong>, hệ thống mở lại đúng 1 lượt bốc mới cho họ (tất cả những người khác giữ nguyên 100%).</li>
+              <li>If {pendingWithdraw.fullName}'s giver has <strong>not drawn yet</strong>, their assignment is silently redirected to the next recipient.</li>
+              <li>If that giver has <strong>already drawn {pendingWithdraw.fullName}</strong>, only their draw is reopened (everyone else remains untouched).</li>
             </ul>
             <div className="mt-5 flex justify-end gap-2">
               <button
@@ -1351,7 +1351,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                 onClick={() => setPendingWithdraw(null)}
                 className="rounded-full border border-[#6B5144]/30 px-4 py-2 text-xs font-semibold text-[#6B5144]"
               >
-                Hủy
+                Cancel
               </button>
               <button
                 type="button"
@@ -1359,7 +1359,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                 onClick={handleConfirmWithdraw}
                 className="rounded-full bg-[#9E3545] px-5 py-2 text-xs font-semibold text-white hover:bg-[#B5495A] disabled:opacity-50"
               >
-                {withdrawing ? 'Đang nối vòng…' : 'Xác nhận rút lui & Nối vòng'}
+                {withdrawing ? 'Splicing…' : 'Confirm Withdraw & Splice'}
               </button>
             </div>
           </div>
@@ -1377,15 +1377,15 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
             <div className="flex items-center gap-2 text-[#9E3545]">
               <AlertTriangle className="h-5 w-5" />
               <h3 className="font-editorial text-xl font-semibold">
-                Xác nhận đặt lại toàn bộ sự kiện
+                Confirm Full Event Reset
               </h3>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-[#6B5144]">
-              Hành động này sẽ <strong>xóa toàn bộ kết quả ghép cặp hiện tại</strong>, hủy hiệu lực mọi mã bí mật đã phát, và đưa sự kiện về trạng thái <strong>Nháp (Draft)</strong>. Những người đã bốc trước đó sẽ phải bốc lại từ đầu.
+              This will <strong>delete all current pairings</strong>, invalidate every issued recovery code, and return the event to <strong>Draft</strong> mode. Everyone will have to draw again.
             </p>
             <div className="mt-4">
               <label className="block text-xs font-semibold text-[#2B2420]">
-                Nhập chữ <code className="font-mono text-[#9E3545]">RESET</code> để xác nhận:
+                Type <code className="font-mono text-[#9E3545]">RESET</code> to confirm:
               </label>
               <input
                 type="text"
@@ -1404,7 +1404,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                 }}
                 className="rounded-full border border-[#6B5144]/30 px-4 py-2 text-xs font-semibold text-[#6B5144]"
               >
-                Hủy
+                Cancel
               </button>
               <button
                 type="button"
@@ -1412,7 +1412,7 @@ export function AdminDashboard({ initialAuthenticated }: { initialAuthenticated:
                 onClick={() => handleLifecycleAction('reset', resetConfirmText)}
                 className="rounded-full bg-[#9E3545] px-5 py-2 text-xs font-semibold text-white disabled:opacity-40"
               >
-                Xác nhận đặt lại
+                Confirm Reset
               </button>
             </div>
           </div>
@@ -1433,10 +1433,10 @@ function KpiCard({ label, value, accent }: { label: string; value: string; accen
 
 function StatusPill({ status }: { status: string }) {
   const map: Record<string, { text: string; cls: string }> = {
-    draft: { text: 'Nháp (Chưa mở)', cls: 'bg-[#6B5144]/15 text-[#6B5144]' },
-    open: { text: 'Đang mở bốc thăm', cls: 'bg-[#234D3C]/15 text-[#234D3C]' },
-    closed: { text: 'Đã đóng bốc thăm', cls: 'bg-[#9E3545]/15 text-[#9E3545]' },
-    archived: { text: 'Đã lưu trữ', cls: 'bg-[#2B2420]/15 text-[#2B2420]' },
+    draft: { text: 'Draft (Inactive)', cls: 'bg-[#6B5144]/15 text-[#6B5144]' },
+    open: { text: 'Open', cls: 'bg-[#234D3C]/15 text-[#234D3C]' },
+    closed: { text: 'Closed', cls: 'bg-[#9E3545]/15 text-[#9E3545]' },
+    archived: { text: 'Archived', cls: 'bg-[#2B2420]/15 text-[#2B2420]' },
   };
   const info = map[status] ?? map.draft;
   return (

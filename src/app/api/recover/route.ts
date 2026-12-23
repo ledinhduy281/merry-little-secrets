@@ -19,12 +19,12 @@ export async function POST(req: NextRequest) {
   await ensureDatabaseInitialized();
 
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const mode = await resolveAuthorizedMode(req);
   if (!mode) {
-    return NextResponse.json({ error: 'Không có quyền truy cập chế độ thử nghiệm.' }, { status: 403 });
+    return NextResponse.json({ error: 'Sandbox preview access denied.' }, { status: 403 });
   }
 
   let parsed: z.infer<typeof BodySchema>;
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest) {
     parsed = BodySchema.parse(await req.json());
   } catch {
     return NextResponse.json(
-      { error: 'Vui lòng chọn tên của bạn và nhập mã bí mật nhé.' },
+      { error: 'Please select your name and enter your recovery code.' },
       { status: 400 }
     );
   }
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
     }
     return NextResponse.json(
-      { error: 'Chưa thể mở khóa bí mật lúc này. Bạn thử lại giúp mình nhé!' },
+      { error: 'Unable to unlock your secret right now. Please try again.' },
       { status: 500 }
     );
   }

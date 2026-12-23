@@ -21,18 +21,18 @@ export async function PATCH(req: NextRequest) {
   await ensureDatabaseInitialized();
 
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const mode = await resolveAuthorizedMode(req);
   if (!mode) {
-    return NextResponse.json({ error: 'Không có quyền truy cập chế độ thử nghiệm.' }, { status: 403 });
+    return NextResponse.json({ error: 'Sandbox preview access denied.' }, { status: 403 });
   }
 
   const sessionPayload = readParticipantSessionCookie(req, mode);
   if (!sessionPayload || sessionPayload.mode !== mode) {
     return NextResponse.json(
-      { error: 'Bạn cần hoàn tất bốc thăm hoặc mở khóa bí mật trước khi chỉnh hình đại diện.' },
+      { error: 'Please complete your draw or unlock your secret before customizing your avatar.' },
       { status: 401 }
     );
   }
@@ -42,7 +42,7 @@ export async function PATCH(req: NextRequest) {
     parsed = BodySchema.parse(await req.json());
   } catch {
     return NextResponse.json(
-      { error: 'Cấu hình hình đại diện không hợp lệ.' },
+      { error: 'Invalid avatar configuration.' },
       { status: 400 }
     );
   }
@@ -56,11 +56,11 @@ export async function PATCH(req: NextRequest) {
 
   const cfg = cfgRows[0];
   if (!cfg || cfg.eventRound !== sessionPayload.eventRound) {
-    return NextResponse.json({ error: 'Phiên của bạn không còn hợp lệ.' }, { status: 401 });
+    return NextResponse.json({ error: 'Your session is no longer valid.' }, { status: 401 });
   }
   if (cfg.status === 'archived') {
     return NextResponse.json(
-      { error: 'Sự kiện đã lưu trữ nên không thể chỉnh sửa hình đại diện nữa.' },
+      { error: 'This event is archived and avatars can no longer be edited.' },
       { status: 409 }
     );
   }
@@ -81,7 +81,7 @@ export async function PATCH(req: NextRequest) {
 
   const sessRow = sessRows[0];
   if (!sessRow || sessRow.expiresAt <= Date.now()) {
-    return NextResponse.json({ error: 'Phiên của bạn đã hết hạn.' }, { status: 401 });
+    return NextResponse.json({ error: 'Your session has expired.' }, { status: 401 });
   }
 
   const serialized = JSON.stringify(parsed.characterConfig);

@@ -21,25 +21,25 @@ const LifecycleSchema = z.object({
 export async function POST(req: NextRequest) {
   await ensureDatabaseInitialized();
   if (!checkSameOrigin(req)) {
-    return NextResponse.json({ error: 'Yêu cầu không hợp lệ.' }, { status: 403 });
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
 
   const admin = await getAuthenticatedAdmin(req);
   if (!admin) {
-    return NextResponse.json({ error: 'Chưa đăng nhập quản trị viên.' }, { status: 401 });
+    return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
   let parsed: z.infer<typeof LifecycleSchema>;
   try {
     parsed = LifecycleSchema.parse(await req.json());
   } catch {
-    return NextResponse.json({ error: 'Thao tác trạng thái không hợp lệ.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid lifecycle action.' }, { status: 400 });
   }
 
   const { db } = getDbContext();
   const current = await getPublicEventConfig('live');
   if (!current) {
-    return NextResponse.json({ error: 'Không tìm thấy cấu hình sự kiện.' }, { status: 500 });
+    return NextResponse.json({ error: 'Event configuration not found.' }, { status: 500 });
   }
 
   try {
@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     } else if (parsed.action === 'revert_to_draft') {
       if (current.status !== 'open') {
         return NextResponse.json(
-          { error: 'Chỉ có thể quay về Nháp khi sự kiện đang mở.' },
+          { error: 'Can only return to Draft while the event is open.' },
           { status: 409 }
         );
       }
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
           {
             error:
-              'Đã có thành viên bốc thăm nên không thể quay về Nháp. Nếu muốn làm lại từ đầu, hãy dùng nút Đặt lại sự kiện.',
+              'Participants have already drawn, so the event cannot return to Draft. Use Reset Event to start a new round.',
           },
           { status: 409 }
         );
@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
     } else if (parsed.action === 'close') {
       if (current.status !== 'open') {
         return NextResponse.json(
-          { error: 'Chỉ có thể đóng sự kiện khi đang ở trạng thái Đang mở.' },
+          { error: 'Can only close an event that is currently open.' },
           { status: 409 }
         );
       }
@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
     } else if (parsed.action === 'reopen') {
       if (current.status !== 'closed') {
         return NextResponse.json(
-          { error: 'Chỉ có thể mở lại khi sự kiện đang ở trạng thái Đã đóng.' },
+          { error: 'Can only reopen an event that is currently closed.' },
           { status: 409 }
         );
       }
@@ -108,7 +108,7 @@ export async function POST(req: NextRequest) {
     } else if (parsed.action === 'reset') {
       if (parsed.confirmText?.trim().toUpperCase() !== 'RESET') {
         return NextResponse.json(
-          { error: 'Vui lòng nhập chính xác chữ RESET để xác nhận đặt lại toàn bộ lượt bốc thăm.' },
+          { error: 'Please type RESET exactly to confirm resetting all draws.' },
           { status: 400 }
         );
       }
@@ -122,6 +122,6 @@ export async function POST(req: NextRequest) {
     if (err instanceof VaultError) {
       return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
     }
-    return NextResponse.json({ error: 'Không thể cập nhật trạng thái sự kiện.' }, { status: 500 });
+    return NextResponse.json({ error: 'Unable to update event status.' }, { status: 500 });
   }
 }

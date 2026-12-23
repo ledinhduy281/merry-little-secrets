@@ -12,6 +12,17 @@ import {
   normalizeVietnamese,
 } from '@/lib/vietnamese';
 
+const VIETNAMESE_FIXTURE_NAMES = [
+  'Thiên An',
+  'Đình Duy',
+  'Tiến Duy',
+  'Thành Đạt',
+  'Lan Hương',
+  'Minh Hường',
+  'Cát Tường',
+  'Trường Vũ',
+] as const;
+
 describe('Vietnamese search normalization', () => {
   it('handles đ/Đ and full Vietnamese diacritics accurately', () => {
     expect(normalizeVietnamese('Đình Duy')).toBe('dinh duy');
@@ -21,40 +32,40 @@ describe('Vietnamese search normalization', () => {
 
   it('matches with and without diacritics and supports partial tokens', () => {
     const matches = (q: string) =>
-      SEED_PARTICIPANT_NAMES.filter((name) => matchesVietnameseSearch(name, q));
+      VIETNAMESE_FIXTURE_NAMES.filter((name) => matchesVietnameseSearch(name, q));
 
     expect(matches('Đình Duy')).toEqual(['Đình Duy']);
     expect(matches('Dinh Duy')).toEqual(['Đình Duy']);
     expect(matches('dinh duy')).toEqual(['Đình Duy']);
     expect(matches('Duy')).toEqual(['Đình Duy', 'Tiến Duy']);
     expect(matches('Huong')).toEqual(['Lan Hương', 'Minh Hường']);
-    expect(matches('KhongCoAi')).toEqual([]);
+    expect(matches('NobodyHere')).toEqual([]);
   });
 
-  it('sorts Vietnamese names alphabetically by given name (tên)', () => {
-    const sorted = [...SEED_PARTICIPANT_NAMES].sort(compareVietnameseNames);
+  it('sorts Vietnamese names alphabetically by given name', () => {
+    const sorted = [...VIETNAMESE_FIXTURE_NAMES].sort(compareVietnameseNames);
     expect(sorted[0]).toBe('Thiên An');
     expect(sorted[1]).toBe('Đình Duy');
     expect(sorted[2]).toBe('Tiến Duy');
     expect(sorted[3]).toBe('Thành Đạt');
-    expect(sorted[21]).toBe('Trường Vũ');
-    expect(sorted).toEqual([...SEED_PARTICIPANT_NAMES]);
+    expect(sorted[sorted.length - 1]).toBe('Trường Vũ');
+    expect(sorted).toEqual([...VIETNAMESE_FIXTURE_NAMES]);
   });
 });
 
 describe('Calendar & ICS generation', () => {
   const sampleEvent = {
-    eventName: 'Tiệc Giáng Sinh ETE',
+    eventName: 'Winter Holiday Gift Exchange',
     eventDate: '2026-12-23',
-    startTime: '11:00',
-    endTime: '14:00',
+    startTime: '18:00',
+    endTime: '21:00',
     timezone: 'Asia/Ho_Chi_Minh',
-    venueName: 'Cửu Vân Long Premium - Vincom Thủ Đức',
-    venueAddress: '',
-    mapsUrl: 'https://maps.app.goo.gl/Wi5r87wztgiFonkT7',
-    mapsEmbedQuery: 'Cửu Vân Long Premium - Vincom Thủ Đức',
+    venueName: 'Pinewood Winter Bistro',
+    venueAddress: '123 Evergreen Lane',
+    mapsUrl: 'https://maps.google.com/?q=Pinewood+Winter+Bistro',
+    mapsEmbedQuery: 'Pinewood Winter Bistro',
     giftBudgetVnd: 150000,
-    dressCode: '',
+    dressCode: 'Cozy Festive Sweater',
     description: '',
     notes: '',
   };
@@ -62,26 +73,27 @@ describe('Calendar & ICS generation', () => {
   it('builds Google, Outlook, and ICS payloads with Asia/Ho_Chi_Minh and zero secret data', () => {
     const gUrl = buildGoogleCalendarUrl(sampleEvent);
     expect(gUrl).toContain('ctz=Asia%2FHo_Chi_Minh');
-    expect(gUrl).toContain('20261223T110000%2F20261223T140000');
-    expect(gUrl).toContain('150.000');
+    expect(gUrl).toContain('20261223T180000%2F20261223T210000');
+    expect(gUrl).toContain('150%2C000');
 
     const oUrl = buildOutlookCalendarUrl(sampleEvent);
-    expect(oUrl).toContain('2026-12-23T11%3A00%3A00%2B07%3A00');
-    expect(oUrl).toContain('2026-12-23T14%3A00%3A00%2B07%3A00');
+    expect(oUrl).toContain('2026-12-23T18%3A00%3A00%2B07%3A00');
+    expect(oUrl).toContain('2026-12-23T21%3A00%3A00%2B07%3A00');
 
     const ics = buildIcsContent(sampleEvent);
     expect(ics).toContain('BEGIN:VCALENDAR');
     expect(ics).toContain('TZID:Asia/Ho_Chi_Minh');
-    expect(ics).toContain('DTSTART;TZID=Asia/Ho_Chi_Minh:20261223T110000');
-    expect(ics).toContain('DTEND;TZID=Asia/Ho_Chi_Minh:20261223T140000');
-    expect(ics).toContain('SUMMARY:Tiệc Giáng Sinh ETE');
+    expect(ics).toContain('DTSTART;TZID=Asia/Ho_Chi_Minh:20261223T180000');
+    expect(ics).toContain('DTEND;TZID=Asia/Ho_Chi_Minh:20261223T210000');
+    expect(ics).toContain('SUMMARY:Winter Holiday Gift Exchange');
+    expect(ics).toContain('Time: 18:00 - 21:00');
     expect(ics).not.toContain('Secret Santa Recipient');
     expect(ics).not.toContain('MERRY-');
   });
 });
 
 describe('Featured hero selection', () => {
-  it('selects Trọng Nhân, Thu Thủy, and Phương Giang in order regardless of roster sorting', () => {
+  it('selects Nathan Scott, Sophia Clark, and Fiona Grant in order regardless of roster sorting', () => {
     const roster = SEED_PARTICIPANT_NAMES.map((fullName, idx) => ({
       id: `p-${idx + 1}`,
       fullName,
@@ -93,9 +105,9 @@ describe('Featured hero selection', () => {
 
     const featured = selectFeaturedHeroParticipants(roster);
     expect(featured.map((p) => p.fullName)).toEqual([
-      'Trọng Nhân',
-      'Thu Thủy',
-      'Phương Giang',
+      'Nathan Scott',
+      'Sophia Clark',
+      'Fiona Grant',
     ]);
   });
 });

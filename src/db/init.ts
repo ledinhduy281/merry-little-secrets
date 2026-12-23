@@ -1,5 +1,4 @@
 import crypto from 'node:crypto';
-import { DEFAULT_CHARACTER_PRESETS } from '@/components/characters/presets';
 import { getDbContext, type DbContext } from '@/db';
 import {
   DEFAULT_REAL_EVENT_CONFIG,
@@ -16,18 +15,18 @@ const SCHEMA_STATEMENTS = [
     event_round INTEGER NOT NULL DEFAULT 1,
     site_title TEXT NOT NULL DEFAULT 'Merry Little Secrets',
     welcome_headline TEXT NOT NULL DEFAULT 'Merry Christmas',
-    welcome_subtext TEXT NOT NULL DEFAULT 'Giáng sinh này, bạn sẽ mang niềm vui đến cho ai?',
-    event_name TEXT NOT NULL DEFAULT 'Tiệc Giáng Sinh ETE',
+    welcome_subtext TEXT NOT NULL DEFAULT 'Who will you bring holiday joy to this Christmas?',
+    event_name TEXT NOT NULL DEFAULT 'Winter Holiday Gift Exchange',
     event_date TEXT NOT NULL DEFAULT '2026-12-23',
-    start_time TEXT NOT NULL DEFAULT '11:00',
-    end_time TEXT NOT NULL DEFAULT '14:00',
+    start_time TEXT NOT NULL DEFAULT '18:00',
+    end_time TEXT NOT NULL DEFAULT '21:00',
     timezone TEXT NOT NULL DEFAULT 'Asia/Ho_Chi_Minh',
-    venue_name TEXT NOT NULL DEFAULT 'Cửu Vân Long Premium - Vincom Thủ Đức',
-    venue_address TEXT NOT NULL DEFAULT '',
-    maps_url TEXT NOT NULL DEFAULT 'https://maps.app.goo.gl/Wi5r87wztgiFonkT7',
-    maps_embed_query TEXT NOT NULL DEFAULT 'Cửu Vân Long Premium - Vincom Thủ Đức',
+    venue_name TEXT NOT NULL DEFAULT 'Pinewood Winter Bistro',
+    venue_address TEXT NOT NULL DEFAULT '123 Evergreen Lane',
+    maps_url TEXT NOT NULL DEFAULT 'https://maps.google.com/?q=Pinewood+Winter+Bistro',
+    maps_embed_query TEXT NOT NULL DEFAULT 'Pinewood Winter Bistro',
     gift_budget_vnd INTEGER NOT NULL DEFAULT 150000,
-    dress_code TEXT NOT NULL DEFAULT '',
+    dress_code TEXT NOT NULL DEFAULT 'Cozy Festive Sweater',
     description TEXT NOT NULL DEFAULT '',
     notes TEXT NOT NULL DEFAULT '',
     music_enabled_default INTEGER NOT NULL DEFAULT 1,
@@ -104,27 +103,24 @@ const globalForInit = globalThis as unknown as {
 };
 
 export async function initializeDatabase(ctx: DbContext = getDbContext()): Promise<void> {
-  const LATEST_MIGRATION_MARKER = 'migration_char_presets_2026_12_v10';
+  // Fast-path: existing databases with both live and sandbox config rows are never modified.
   try {
     const fastCheck = await ctx.client.execute({
-      sql: `SELECT
-              (SELECT COUNT(*) FROM event_config WHERE mode IN ('live', 'sandbox')) AS cfg_count,
-              (SELECT COUNT(*) FROM audit_logs WHERE mode = 'live' AND action = ?) AS mig_count`,
-      args: [LATEST_MIGRATION_MARKER],
+      sql: `SELECT COUNT(*) AS cfg_count FROM event_config WHERE mode IN ('live', 'sandbox')`,
+      args: [],
     });
-    const row = fastCheck.rows[0];
-    if (row && Number(row.cfg_count) >= 2 && Number(row.mig_count) >= 1) {
+    if (fastCheck.rows[0] && Number(fastCheck.rows[0].cfg_count) >= 2) {
       return;
     }
   } catch {
-    // Tables not yet initialized — fall through to full setup
+    // Tables not yet initialized — fall through to full setup.
   }
 
   try {
     await ctx.client.execute('PRAGMA foreign_keys = ON');
     await ctx.client.execute('PRAGMA journal_mode = WAL');
   } catch {
-    // Remote libsql/Turso may ignore PRAGMA journal_mode
+    // Remote libsql/Turso may ignore PRAGMA journal_mode.
   }
 
   for (const sql of SCHEMA_STATEMENTS) {
@@ -134,7 +130,7 @@ export async function initializeDatabase(ctx: DbContext = getDbContext()): Promi
   try {
     await ctx.client.execute('ALTER TABLE assignments ADD COLUMN admin_recipient_enc TEXT');
   } catch {
-    // Column already exists
+    // Column already exists.
   }
   await ctx.client.execute(
     'UPDATE assignments SET admin_recipient_enc = unclaimed_recipient_enc WHERE admin_recipient_enc IS NULL AND unclaimed_recipient_enc IS NOT NULL'
@@ -205,334 +201,6 @@ export async function initializeDatabase(ctx: DbContext = getDbContext()): Promi
 
   if (sbCfgRes.rows.length === 0) {
     await resetSandboxFromLive(ctx);
-  }
-
-  const presetMigrationMarker = 'migration_char_presets_2026_12_v2';
-  const migRes = await ctx.client.execute({
-    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
-    args: ['live', presetMigrationMarker],
-  });
-  if (migRes.rows.length === 0) {
-    const targets = ['Tiến Duy', 'Thành Đạt', 'Lan Hương', 'Bình Minh', 'Bích Thảo'];
-    const migratedAt = Date.now();
-    for (const fullName of targets) {
-      const idx = SEED_PARTICIPANT_NAMES.indexOf(fullName);
-      if (idx >= 0) {
-        await ctx.client.execute({
-          sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE full_name = ?',
-          args: [getSeedCharacterPreset(idx), migratedAt, fullName],
-        });
-      }
-    }
-    await ctx.client.execute({
-      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      args: [
-        crypto.randomUUID(),
-        'live',
-        'system',
-        presetMigrationMarker,
-        JSON.stringify({ updated: targets }),
-        migratedAt,
-      ],
-    });
-  }
-
-  const presetMigrationMarkerV3 = 'migration_char_presets_2026_12_v3';
-  const migResV3 = await ctx.client.execute({
-    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
-    args: ['live', presetMigrationMarkerV3],
-  });
-  if (migResV3.rows.length === 0) {
-    const idx = SEED_PARTICIPANT_NAMES.indexOf('Cát Tường');
-    const migratedAt = Date.now();
-    if (idx >= 0) {
-      await ctx.client.execute({
-        sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE full_name = ?',
-        args: [getSeedCharacterPreset(idx), migratedAt, 'Cát Tường'],
-      });
-    }
-    await ctx.client.execute({
-      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      args: [
-        crypto.randomUUID(),
-        'live',
-        'system',
-        presetMigrationMarkerV3,
-        JSON.stringify({ updated: ['Cát Tường'] }),
-        migratedAt,
-      ],
-    });
-  }
-
-  const presetMigrationMarkerV4 = 'migration_char_presets_2026_12_v4';
-  const migResV4 = await ctx.client.execute({
-    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
-    args: ['live', presetMigrationMarkerV4],
-  });
-  if (migResV4.rows.length === 0) {
-    const idx = SEED_PARTICIPANT_NAMES.indexOf('Thành Đạt');
-    const migratedAt = Date.now();
-    if (idx >= 0) {
-      await ctx.client.execute({
-        sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE full_name = ?',
-        args: [getSeedCharacterPreset(idx), migratedAt, 'Thành Đạt'],
-      });
-    }
-    await ctx.client.execute({
-      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      args: [
-        crypto.randomUUID(),
-        'live',
-        'system',
-        presetMigrationMarkerV4,
-        JSON.stringify({ updated: ['Thành Đạt'] }),
-        migratedAt,
-      ],
-    });
-  }
-
-  const presetMigrationMarkerV5 = 'migration_char_presets_2026_12_v5';
-  const migResV5 = await ctx.client.execute({
-    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
-    args: ['live', presetMigrationMarkerV5],
-  });
-  if (migResV5.rows.length === 0) {
-    const targets = ['Thành Đạt', 'Minh Hường', 'Thanh Hiển', 'Trường Vũ', 'Hoàng Việt'];
-    const migratedAt = Date.now();
-    for (const fullName of targets) {
-      const idx = SEED_PARTICIPANT_NAMES.indexOf(fullName);
-      if (idx >= 0) {
-        await ctx.client.execute({
-          sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE full_name = ?',
-          args: [getSeedCharacterPreset(idx), migratedAt, fullName],
-        });
-      }
-    }
-    await ctx.client.execute({
-      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      args: [
-        crypto.randomUUID(),
-        'live',
-        'system',
-        presetMigrationMarkerV5,
-        JSON.stringify({ updated: targets }),
-        migratedAt,
-      ],
-    });
-  }
-
-  const presetMigrationMarkerV6 = 'migration_char_presets_2026_12_v6';
-  const migResV6 = await ctx.client.execute({
-    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
-    args: ['live', presetMigrationMarkerV6],
-  });
-  if (migResV6.rows.length === 0) {
-    const idx = SEED_PARTICIPANT_NAMES.indexOf('Hoàng Việt');
-    const migratedAt = Date.now();
-    if (idx >= 0) {
-      await ctx.client.execute({
-        sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE full_name = ?',
-        args: [getSeedCharacterPreset(idx), migratedAt, 'Hoàng Việt'],
-      });
-    }
-    await ctx.client.execute({
-      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      args: [
-        crypto.randomUUID(),
-        'live',
-        'system',
-        presetMigrationMarkerV6,
-        JSON.stringify({ updated: ['Hoàng Việt'] }),
-        migratedAt,
-      ],
-    });
-  }
-
-  const presetMigrationMarkerV7 = 'migration_char_presets_2026_12_v7';
-  const migResV7 = await ctx.client.execute({
-    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
-    args: ['live', presetMigrationMarkerV7],
-  });
-  if (migResV7.rows.length === 0) {
-    const rowsRes = await ctx.client.execute({
-      sql: 'SELECT id, full_name, character_config_json FROM participants',
-      args: [],
-    });
-    const migratedAt = Date.now();
-    for (const row of rowsRes.rows) {
-      const fullName = String(row.full_name);
-      const idx = SEED_PARTICIPANT_NAMES.indexOf(fullName);
-      if (idx < 0) continue;
-      const targetFootwear = DEFAULT_CHARACTER_PRESETS[idx]?.footwear;
-      if (!targetFootwear) continue;
-      try {
-        const parsed = JSON.parse(String(row.character_config_json)) as Record<string, unknown>;
-        parsed.footwear = targetFootwear;
-        await ctx.client.execute({
-          sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE id = ?',
-          args: [JSON.stringify(parsed), migratedAt, String(row.id)],
-        });
-      } catch {
-        await ctx.client.execute({
-          sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE id = ?',
-          args: [getSeedCharacterPreset(idx), migratedAt, String(row.id)],
-        });
-      }
-    }
-    await ctx.client.execute({
-      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      args: [
-        crypto.randomUUID(),
-        'live',
-        'system',
-        presetMigrationMarkerV7,
-        JSON.stringify({ updated: 'footwear_presets' }),
-        migratedAt,
-      ],
-    });
-  }
-
-  const presetMigrationMarkerV8 = 'migration_char_presets_2026_12_v8';
-  const migResV8 = await ctx.client.execute({
-    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
-    args: ['live', presetMigrationMarkerV8],
-  });
-  if (migResV8.rows.length === 0) {
-    const petTargets = ['Xuân Quang', 'Phương Giang', 'Trường Vũ'];
-    const rowsRes = await ctx.client.execute({
-      sql: `SELECT id, full_name, character_config_json FROM participants WHERE full_name IN (${petTargets.map(() => '?').join(', ')})`,
-      args: petTargets,
-    });
-    const migratedAt = Date.now();
-    const stmts: Array<{ sql: string; args: Array<string | number> }> = [];
-    for (const row of rowsRes.rows) {
-      const fullName = String(row.full_name);
-      const idx = SEED_PARTICIPANT_NAMES.indexOf(fullName);
-      if (idx < 0) continue;
-      const targetPet = DEFAULT_CHARACTER_PRESETS[idx]?.petCompanion;
-      if (!targetPet) continue;
-      try {
-        const parsed = JSON.parse(String(row.character_config_json)) as Record<string, unknown>;
-        parsed.petCompanion = targetPet;
-        stmts.push({
-          sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE id = ?',
-          args: [JSON.stringify(parsed), migratedAt, String(row.id)],
-        });
-      } catch {
-        stmts.push({
-          sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE id = ?',
-          args: [getSeedCharacterPreset(idx), migratedAt, String(row.id)],
-        });
-      }
-    }
-    stmts.push({
-      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      args: [
-        crypto.randomUUID(),
-        'live',
-        'system',
-        presetMigrationMarkerV8,
-        JSON.stringify({ updated: petTargets }),
-        migratedAt,
-      ],
-    });
-    await ctx.client.batch(stmts, 'write');
-  }
-
-  const presetMigrationMarkerV9 = 'migration_char_presets_2026_12_v9';
-  const migResV9 = await ctx.client.execute({
-    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
-    args: ['live', presetMigrationMarkerV9],
-  });
-  if (migResV9.rows.length === 0) {
-    const targetName = 'Đình Duy';
-    const rowsRes = await ctx.client.execute({
-      sql: 'SELECT id, full_name, character_config_json FROM participants WHERE full_name = ?',
-      args: [targetName],
-    });
-    const migratedAt = Date.now();
-    const idx = SEED_PARTICIPANT_NAMES.indexOf(targetName);
-    const stmts: Array<{ sql: string; args: Array<string | number> }> = [];
-    if (idx >= 0) {
-      const targetPet = DEFAULT_CHARACTER_PRESETS[idx]?.petCompanion ?? 'whiteTabbyCat';
-      for (const row of rowsRes.rows) {
-        try {
-          const parsed = JSON.parse(String(row.character_config_json)) as Record<string, unknown>;
-          parsed.petCompanion = targetPet;
-          stmts.push({
-            sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE id = ?',
-            args: [JSON.stringify(parsed), migratedAt, String(row.id)],
-          });
-        } catch {
-          stmts.push({
-            sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE id = ?',
-            args: [getSeedCharacterPreset(idx), migratedAt, String(row.id)],
-          });
-        }
-      }
-    }
-    stmts.push({
-      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      args: [
-        crypto.randomUUID(),
-        'live',
-        'system',
-        presetMigrationMarkerV9,
-        JSON.stringify({ updated: [targetName] }),
-        migratedAt,
-      ],
-    });
-    await ctx.client.batch(stmts, 'write');
-  }
-
-  const presetMigrationMarkerV10 = 'migration_char_presets_2026_12_v10';
-  const migResV10 = await ctx.client.execute({
-    sql: 'SELECT id FROM audit_logs WHERE mode = ? AND action = ? LIMIT 1',
-    args: ['live', presetMigrationMarkerV10],
-  });
-  if (migResV10.rows.length === 0) {
-    const targets = ['Tiến Duy', 'Bình Minh'];
-    const rowsRes = await ctx.client.execute({
-      sql: `SELECT id, full_name, character_config_json FROM participants WHERE full_name IN (${targets.map(() => '?').join(', ')})`,
-      args: targets,
-    });
-    const migratedAt = Date.now();
-    const stmts: Array<{ sql: string; args: Array<string | number> }> = [];
-    for (const row of rowsRes.rows) {
-      const fullName = String(row.full_name);
-      const idx = SEED_PARTICIPANT_NAMES.indexOf(fullName);
-      if (idx < 0) continue;
-      const preset = DEFAULT_CHARACTER_PRESETS[idx];
-      if (!preset) continue;
-      try {
-        const parsed = JSON.parse(String(row.character_config_json)) as Record<string, unknown>;
-        parsed.petCompanion = preset.petCompanion;
-        if (fullName === 'Tiến Duy' && parsed.accessory === 'threeCats') {
-          parsed.accessory = 'none';
-        }
-        stmts.push({
-          sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE id = ?',
-          args: [JSON.stringify(parsed), migratedAt, String(row.id)],
-        });
-      } catch {
-        stmts.push({
-          sql: 'UPDATE participants SET character_config_json = ?, updated_at = ? WHERE id = ?',
-          args: [getSeedCharacterPreset(idx), migratedAt, String(row.id)],
-        });
-      }
-    }
-    stmts.push({
-      sql: 'INSERT INTO audit_logs (id, mode, actor_type, action, metadata_json, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-      args: [
-        crypto.randomUUID(),
-        'live',
-        'system',
-        presetMigrationMarkerV10,
-        JSON.stringify({ updated: targets }),
-        migratedAt,
-      ],
-    });
-    await ctx.client.batch(stmts, 'write');
   }
 }
 
