@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { and, eq } from 'drizzle-orm';
+import { CharacterConfigSchema } from '@/components/characters/schema';
 import { getDbContext } from '@/db';
 import { ensureDatabaseInitialized } from '@/db/init';
 import { participants } from '@/db/schema';
@@ -8,11 +9,12 @@ import { normalizeVietnamese } from '@/lib/vietnamese';
 import { logAudit } from '@/server/audit';
 import { checkSameOrigin, getAuthenticatedAdmin } from '@/server/auth';
 import { getPublicParticipants } from '@/server/queries';
+import { parseJsonBody } from '@/server/request-guard';
 import { removeParticipantBlindly, VaultError } from '@/server/vault/assignments-vault';
 
 const PatchParticipantSchema = z.object({
   fullName: z.string().trim().min(1).max(80).optional(),
-  characterConfigJson: z.string().min(2).optional(),
+  characterConfigJson: z.string().min(2).max(4096).optional(),
 });
 
 export async function PATCH(
@@ -30,12 +32,14 @@ export async function PATCH(
   }
 
   const { id } = await context.params;
-  let parsed: z.infer<typeof PatchParticipantSchema>;
-  try {
-    parsed = PatchParticipantSchema.parse(await req.json());
-  } catch {
-    return NextResponse.json({ error: 'Invalid participant update payload.' }, { status: 400 });
+  const body = await parseJsonBody(req, PatchParticipantSchema, {
+    maxBytes: 16384,
+    errorMessage: 'Invalid participant update payload.',
+  });
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
   }
+  const parsed = body.data;
 
   const { db } = getDbContext();
   const targetRows = await db
@@ -54,13 +58,12 @@ export async function PATCH(
     updateFields.normalizedName = normalizeVietnamese(parsed.fullName);
   }
   if (parsed.characterConfigJson !== undefined) {
-    // Validate JSON
     try {
-      JSON.parse(parsed.characterConfigJson);
+      const validated = CharacterConfigSchema.parse(JSON.parse(parsed.characterConfigJson));
+      updateFields.characterConfigJson = JSON.stringify(validated);
     } catch {
       return NextResponse.json({ error: 'Invalid character configuration.' }, { status: 400 });
     }
-    updateFields.characterConfigJson = parsed.characterConfigJson;
   }
 
   try {

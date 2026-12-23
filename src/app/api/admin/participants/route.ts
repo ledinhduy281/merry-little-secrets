@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
+import { CharacterConfigSchema } from '@/components/characters/schema';
 import { getDbContext } from '@/db';
 import { ensureDatabaseInitialized } from '@/db/init';
 import { participants } from '@/db/schema';
@@ -10,11 +11,12 @@ import { normalizeVietnamese } from '@/lib/vietnamese';
 import { logAudit } from '@/server/audit';
 import { checkSameOrigin, getAuthenticatedAdmin } from '@/server/auth';
 import { getPublicParticipants } from '@/server/queries';
+import { parseJsonBody } from '@/server/request-guard';
 import { addLatecomerWithZeroLeak, VaultError } from '@/server/vault/assignments-vault';
 
 const CreateParticipantSchema = z.object({
   fullName: z.string().trim().min(1, 'Please enter a participant name.').max(80),
-  characterConfigJson: z.string().optional(),
+  characterConfigJson: z.string().max(4096).optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -39,11 +41,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
-  let parsed: z.infer<typeof CreateParticipantSchema>;
-  try {
-    parsed = CreateParticipantSchema.parse(await req.json());
-  } catch {
-    return NextResponse.json({ error: 'Invalid participant name.' }, { status: 400 });
+  const body = await parseJsonBody(req, CreateParticipantSchema, {
+    maxBytes: 16384,
+    errorMessage: 'Invalid participant name.',
+  });
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
+  }
+  const parsed = body.data;
+
+  if (parsed.characterConfigJson !== undefined) {
+    try {
+      CharacterConfigSchema.parse(JSON.parse(parsed.characterConfigJson));
+    } catch {
+      return NextResponse.json({ error: 'Invalid character configuration.' }, { status: 400 });
+    }
   }
 
   const { db } = getDbContext();

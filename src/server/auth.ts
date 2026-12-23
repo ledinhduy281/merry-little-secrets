@@ -2,7 +2,13 @@ import crypto from 'node:crypto';
 import type { NextRequest, NextResponse } from 'next/server';
 import { getDbContext, type DbContext } from '@/db';
 import type { AppMode } from '@/db/schema';
-import { openCookiePayload, sealCookiePayload, sha256Hex } from '@/server/crypto';
+import {
+  getCookieSigningSecret,
+  hmacSha256Hex,
+  openCookiePayload,
+  sealCookiePayload,
+  sha256Hex,
+} from '@/server/crypto';
 import type {
   ParticipantSessionCookiePayload,
   PendingTicketCookiePayload,
@@ -24,17 +30,48 @@ export interface AdminSessionCookiePayload {
   token: string;
 }
 
+function getRightmostHeaderIp(headerValue: string | null): string | null {
+  if (!headerValue) return null;
+  const parts = headerValue
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return parts.length > 0 ? parts[parts.length - 1] : null;
+}
+
+/**
+ * Extracts a proxy-trusted client IP and hashes it with HMAC-SHA256 so rate-limit
+ * and audit logs resist both X-Forwarded-For left-hop spoofing and IP rainbow tables.
+ */
 export function getClientIpHash(req: NextRequest): string {
-  const fwd = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  const realIp = req.headers.get('x-real-ip')?.trim();
-  const ip = fwd || realIp || 'local';
-  return sha256Hex(ip).slice(0, 16);
+  const ip =
+    getRightmostHeaderIp(req.headers.get('x-vercel-forwarded-for')) ||
+    req.headers.get('cf-connecting-ip')?.trim() ||
+    req.headers.get('x-real-ip')?.trim() ||
+    getRightmostHeaderIp(req.headers.get('x-forwarded-for')) ||
+    'local';
+
+  try {
+    return hmacSha256Hex(getCookieSigningSecret(), ip).slice(0, 24);
+  } catch {
+    return sha256Hex(ip).slice(0, 24);
+  }
 }
 
 export function cookieOptions(maxAgeSeconds: number) {
   return {
     httpOnly: true,
     sameSite: 'lax' as const,
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: maxAgeSeconds,
+  };
+}
+
+export function adminCookieOptions(maxAgeSeconds: number) {
+  return {
+    httpOnly: true,
+    sameSite: 'strict' as const,
     secure: process.env.NODE_ENV === 'production',
     path: '/',
     maxAge: maxAgeSeconds,
@@ -111,7 +148,13 @@ export async function createAdminSession(
   const sid = crypto.randomUUID();
   const token = crypto.randomBytes(32).toString('hex');
   const now = Date.now();
-  const expiresAt = now + 1000 * 60 * 60 * 24 * 7;
+  const expiresAt = now + 1000 * 60 * 60 * 24; // 24-hour TTL
+
+  // Opportunistically clean up expired admin sessions
+  await ctx.client.execute({
+    sql: 'DELETE FROM admin_sessions WHERE expires_at <= ?',
+    args: [now],
+  });
 
   await ctx.client.execute({
     sql: 'INSERT INTO admin_sessions (id, token_hash, username, created_at, expires_at) VALUES (?, ?, ?, ?, ?)',
@@ -136,14 +179,41 @@ export async function resolveAuthorizedMode(
 }
 
 export function checkSameOrigin(req: NextRequest): boolean {
-  const origin = req.headers.get('origin');
-  if (!origin) return true; // non-browser / same-site curl or server call
-  const host = req.headers.get('host');
-  if (!host) return true;
-  try {
-    const originHost = new URL(origin).host;
-    return originHost === host;
-  } catch {
+  const secFetchSite = req.headers.get('sec-fetch-site')?.trim().toLowerCase();
+  if (secFetchSite && secFetchSite !== 'same-origin' && secFetchSite !== 'none') {
     return false;
   }
+
+  const expectedHost =
+    req.headers.get('x-forwarded-host')?.split(',')[0]?.trim() ||
+    req.headers.get('host')?.trim();
+  const expectedProto = req.headers.get('x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase();
+
+  const origin = req.headers.get('origin')?.trim();
+  if (origin) {
+    if (origin === 'null') return false;
+    if (!expectedHost) return false;
+    try {
+      const parsed = new URL(origin);
+      if (parsed.host !== expectedHost) return false;
+      if (expectedProto === 'https' && parsed.protocol !== 'https:') return false;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  const referer = req.headers.get('referer')?.trim();
+  if (referer && expectedHost) {
+    try {
+      const parsed = new URL(referer);
+      if (parsed.host !== expectedHost) return false;
+      if (expectedProto === 'https' && parsed.protocol !== 'https:') return false;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  return true;
 }

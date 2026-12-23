@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { CharacterConfigSchema } from '@/components/characters/schema';
 import { ensureDatabaseInitialized } from '@/db/init';
 import { logAudit } from '@/server/audit';
 import { checkSameOrigin, getAuthenticatedAdmin } from '@/server/auth';
+import { parseJsonBody } from '@/server/request-guard';
 import {
   spliceParticipantBetweenPair,
   VaultError,
@@ -13,7 +15,7 @@ export const dynamic = 'force-dynamic';
 const BodySchema = z.object({
   mode: z.enum(['live', 'sandbox']).default('live'),
   fullName: z.string().trim().min(1).max(80),
-  characterConfigJson: z.string().min(2),
+  characterConfigJson: z.string().min(2).max(4096),
   giverId: z.string().uuid(),
   recipientId: z.string().uuid(),
   reopenEventIfClosed: z.boolean().optional(),
@@ -30,12 +32,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
-  let parsed: z.infer<typeof BodySchema>;
+  const body = await parseJsonBody(req, BodySchema, {
+    maxBytes: 16384,
+    errorMessage: 'Invalid splice-in payload.',
+  });
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
+  }
+  const parsed = body.data;
   try {
-    parsed = BodySchema.parse(await req.json());
-    JSON.parse(parsed.characterConfigJson);
+    const validated = CharacterConfigSchema.parse(JSON.parse(parsed.characterConfigJson));
+    parsed.characterConfigJson = JSON.stringify(validated);
   } catch {
-    return NextResponse.json({ error: 'Invalid splice-in payload.' }, { status: 400 });
+    return NextResponse.json({ error: 'Invalid character configuration.' }, { status: 400 });
   }
 
   try {

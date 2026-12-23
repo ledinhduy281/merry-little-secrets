@@ -4,27 +4,52 @@ import { and, eq } from 'drizzle-orm';
 import { getDbContext } from '@/db';
 import { ensureDatabaseInitialized } from '@/db/init';
 import { participants } from '@/db/schema';
-import { readParticipantSessionCookie, resolveAuthorizedMode } from '@/server/auth';
+import {
+  checkSameOrigin,
+  getClientIpHash,
+  readParticipantSessionCookie,
+  resolveAuthorizedMode,
+} from '@/server/auth';
 import { getPublicEventConfig } from '@/server/queries';
+import { consumeRateLimit } from '@/server/rate-limit';
+import { parseJsonBody } from '@/server/request-guard';
 
 const BodySchema = z.object({
-  participantId: z.string().min(1),
+  participantId: z.string().min(1).max(64),
 });
 
 export async function POST(req: NextRequest) {
   await ensureDatabaseInitialized();
+
+  if (!checkSameOrigin(req)) {
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
+  }
 
   const mode = await resolveAuthorizedMode(req);
   if (!mode) {
     return NextResponse.json({ error: 'Sandbox preview access denied.' }, { status: 403 });
   }
 
-  let parsed: z.infer<typeof BodySchema>;
-  try {
-    parsed = BodySchema.parse(await req.json());
-  } catch {
-    return NextResponse.json({ error: 'Invalid participant information.' }, { status: 400 });
+  const eligLimit = await consumeRateLimit(
+    `verify_elig:${mode}:${getClientIpHash(req)}`,
+    60,
+    15 * 60 * 1000
+  );
+  if (!eligLimit.allowed) {
+    return NextResponse.json(
+      { eligible: false, reason: 'RATE_LIMITED', message: 'Too many requests. Please wait a moment.' },
+      { status: 429 }
+    );
   }
+
+  const body = await parseJsonBody(req, BodySchema, {
+    maxBytes: 4096,
+    errorMessage: 'Invalid participant information.',
+  });
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
+  }
+  const parsed = body.data;
 
   const event = await getPublicEventConfig(mode);
   if (!event || event.status !== 'open') {

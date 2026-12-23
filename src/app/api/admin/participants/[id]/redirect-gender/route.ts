@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ensureDatabaseInitialized } from '@/db/init';
 import { logAudit } from '@/server/audit';
 import { checkSameOrigin, getAuthenticatedAdmin } from '@/server/auth';
+import { parseJsonBody } from '@/server/request-guard';
 import {
   redirectUndrawnRecipientByGender,
   VaultError,
@@ -29,12 +30,14 @@ export async function POST(
     return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
-  let parsed: z.infer<typeof RedirectGenderSchema>;
-  try {
-    parsed = RedirectGenderSchema.parse(await req.json());
-  } catch {
-    return NextResponse.json({ error: 'Invalid redirect request.' }, { status: 400 });
+  const body = await parseJsonBody(req, RedirectGenderSchema, {
+    maxBytes: 4096,
+    errorMessage: 'Invalid redirect request.',
+  });
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
   }
+  const parsed = body.data;
 
   const { id } = await context.params;
 

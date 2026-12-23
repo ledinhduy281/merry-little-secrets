@@ -1968,13 +1968,20 @@ export async function recoverWithCode(
 }> {
   const { mode, participantId, rawCode, ipHash } = params;
   const rateKey = `recover:${mode}:${participantId}:${ipHash}`;
+  const targetRateKey = `recover_target:${mode}:${participantId}`;
+  const TARGET_MAX_ATTEMPTS = 15;
+  const DUMMY_SALT = '000102030405060708090a0b0c0d0e0f';
 
-  const rateStatus = await checkRateLimit(rateKey, RECOVER_MAX_ATTEMPTS, RECOVER_WINDOW_MS, ctx);
-  if (!rateStatus.allowed) {
+  const [rateStatus, targetRateStatus] = await Promise.all([
+    checkRateLimit(rateKey, RECOVER_MAX_ATTEMPTS, RECOVER_WINDOW_MS, ctx),
+    checkRateLimit(targetRateKey, TARGET_MAX_ATTEMPTS, RECOVER_WINDOW_MS, ctx),
+  ]);
+  if (!rateStatus.allowed || !targetRateStatus.allowed) {
+    const retrySec = Math.max(rateStatus.retryAfterSeconds, targetRateStatus.retryAfterSeconds);
     throw new VaultError(
       'RATE_LIMITED',
       429,
-      `Too many incorrect recovery code attempts. Please try again in about ${Math.ceil(rateStatus.retryAfterSeconds / 60)} minute(s).`
+      `Too many incorrect recovery code attempts. Please try again in about ${Math.ceil(retrySec / 60)} minute(s).`
     );
   }
 
@@ -1988,6 +1995,8 @@ export async function recoverWithCode(
   }
   const eventRound = Number(cfg.event_round);
 
+  const code = canonicalizeRecoveryCode(rawCode);
+
   const giverRes = await ctx.client.execute({
     sql: `SELECT id, full_name, character_config_json, has_drawn
           FROM participants WHERE id = ? AND mode = ? LIMIT 1`,
@@ -1995,7 +2004,12 @@ export async function recoverWithCode(
   });
   const giverRow = giverRes.rows[0];
   if (!giverRow || !Number(giverRow.has_drawn)) {
-    await incrementRateLimit(rateKey, RECOVER_WINDOW_MS, ctx);
+    // Run dummy scrypt to keep response timing consistent across existing and missing participants
+    await deriveScryptHex(code, DUMMY_SALT);
+    await Promise.all([
+      incrementRateLimit(rateKey, RECOVER_WINDOW_MS, ctx),
+      incrementRateLimit(targetRateKey, RECOVER_WINDOW_MS, ctx),
+    ]);
     throw new VaultError(
       'INVALID_CODE',
       401,
@@ -2010,7 +2024,11 @@ export async function recoverWithCode(
   });
   const assignRow = assignRes.rows[0];
   if (!assignRow || !assignRow.recovery_code_hash || !assignRow.auth_salt || !assignRow.seal_salt) {
-    await incrementRateLimit(rateKey, RECOVER_WINDOW_MS, ctx);
+    await deriveScryptHex(code, DUMMY_SALT);
+    await Promise.all([
+      incrementRateLimit(rateKey, RECOVER_WINDOW_MS, ctx),
+      incrementRateLimit(targetRateKey, RECOVER_WINDOW_MS, ctx),
+    ]);
     throw new VaultError(
       'INVALID_CODE',
       401,
@@ -2018,14 +2036,16 @@ export async function recoverWithCode(
     );
   }
 
-  const code = canonicalizeRecoveryCode(rawCode);
   const candidateHash = await deriveScryptHex(code, String(assignRow.auth_salt));
   if (!timingSafeEqualHex(candidateHash, String(assignRow.recovery_code_hash))) {
-    await incrementRateLimit(rateKey, RECOVER_WINDOW_MS, ctx);
+    await Promise.all([
+      incrementRateLimit(rateKey, RECOVER_WINDOW_MS, ctx),
+      incrementRateLimit(targetRateKey, RECOVER_WINDOW_MS, ctx),
+    ]);
     throw new VaultError(
       'INVALID_CODE',
       401,
-      'Incorrect recovery code. Please check uppercase letters and numbers.'
+      'Name or recovery code does not match. Please double-check and try again.'
     );
   }
 

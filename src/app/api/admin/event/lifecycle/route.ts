@@ -7,6 +7,7 @@ import { assignments, eventConfig, participants } from '@/db/schema';
 import { logAudit } from '@/server/audit';
 import { checkSameOrigin, getAuthenticatedAdmin } from '@/server/auth';
 import { getPublicEventConfig } from '@/server/queries';
+import { parseJsonBody } from '@/server/request-guard';
 import {
   openEventAndGenerateDerangement,
   resetEvent,
@@ -29,12 +30,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
-  let parsed: z.infer<typeof LifecycleSchema>;
-  try {
-    parsed = LifecycleSchema.parse(await req.json());
-  } catch {
-    return NextResponse.json({ error: 'Invalid lifecycle action.' }, { status: 400 });
+  const body = await parseJsonBody(req, LifecycleSchema, {
+    maxBytes: 4096,
+    errorMessage: 'Invalid lifecycle action.',
+  });
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
   }
+  const parsed = body.data;
 
   const { db } = getDbContext();
   const current = await getPublicEventConfig('live');

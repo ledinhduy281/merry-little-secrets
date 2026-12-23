@@ -12,6 +12,8 @@ import {
   resolveAuthorizedMode,
 } from '@/server/auth';
 import { sha256Hex } from '@/server/crypto';
+import { consumeRateLimit } from '@/server/rate-limit';
+import { parseJsonBody } from '@/server/request-guard';
 
 const BodySchema = z.object({
   characterConfig: CharacterConfigSchema,
@@ -37,15 +39,26 @@ export async function PATCH(req: NextRequest) {
     );
   }
 
-  let parsed: z.infer<typeof BodySchema>;
-  try {
-    parsed = BodySchema.parse(await req.json());
-  } catch {
+  const avatarLimit = await consumeRateLimit(
+    `my_avatar:${mode}:${sessionPayload.participantId}`,
+    30,
+    15 * 60 * 1000
+  );
+  if (!avatarLimit.allowed) {
     return NextResponse.json(
-      { error: 'Invalid avatar configuration.' },
-      { status: 400 }
+      { error: 'Too many avatar updates. Please wait a moment.' },
+      { status: 429 }
     );
   }
+
+  const body = await parseJsonBody(req, BodySchema, {
+    maxBytes: 8192,
+    errorMessage: 'Invalid avatar configuration.',
+  });
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
+  }
+  const parsed = body.data;
 
   const { db } = getDbContext();
   const cfgRows = await db

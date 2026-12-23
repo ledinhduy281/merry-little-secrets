@@ -5,8 +5,8 @@ import { ensureDatabaseInitialized } from '@/db/init';
 import { adminSessions } from '@/db/schema';
 import {
   ADMIN_COOKIE_NAME,
+  adminCookieOptions,
   checkSameOrigin,
-  cookieOptions,
   getAuthenticatedAdmin,
 } from '@/server/auth';
 
@@ -23,6 +23,6 @@ export async function POST(req: NextRequest) {
   }
 
   const res = NextResponse.json({ ok: true });
-  res.cookies.set(ADMIN_COOKIE_NAME, '', cookieOptions(0));
+  res.cookies.set(ADMIN_COOKIE_NAME, '', adminCookieOptions(0));
   return res;
 }

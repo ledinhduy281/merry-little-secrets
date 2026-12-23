@@ -8,11 +8,12 @@ import {
   setParticipantSessionCookie,
 } from '@/server/auth';
 import { getPublicEventConfig } from '@/server/queries';
+import { parseJsonBody } from '@/server/request-guard';
 import { recoverWithCode, VaultError } from '@/server/vault/assignments-vault';
 
 const BodySchema = z.object({
-  participantId: z.string().min(1),
-  recoveryCode: z.string().min(1),
+  participantId: z.string().min(1).max(64),
+  recoveryCode: z.string().min(1).max(64),
 });
 
 export async function POST(req: NextRequest) {
@@ -27,15 +28,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Sandbox preview access denied.' }, { status: 403 });
   }
 
-  let parsed: z.infer<typeof BodySchema>;
-  try {
-    parsed = BodySchema.parse(await req.json());
-  } catch {
-    return NextResponse.json(
-      { error: 'Please select your name and enter your recovery code.' },
-      { status: 400 }
-    );
+  const body = await parseJsonBody(req, BodySchema, {
+    maxBytes: 4096,
+    errorMessage: 'Please select your name and enter your recovery code.',
+  });
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
   }
+  const parsed = body.data;
 
   try {
     const result = await recoverWithCode({

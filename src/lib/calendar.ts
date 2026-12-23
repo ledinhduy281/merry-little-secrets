@@ -1,3 +1,4 @@
+import { isSafeIanaTimezone, sanitizeHttpUrl } from './url-safety';
 import { formatVnd, formatVietnameseDate } from './utils';
 
 export interface PublicEventCalendarData {
@@ -43,8 +44,9 @@ function buildCalendarDescription(event: PublicEventCalendarData): string {
   if (event.notes.trim()) {
     lines.push(`Notes: ${event.notes.trim()}`);
   }
-  if (event.mapsUrl.trim()) {
-    lines.push(`Map: ${event.mapsUrl.trim()}`);
+  const safeMapsUrl = sanitizeHttpUrl(event.mapsUrl);
+  if (safeMapsUrl) {
+    lines.push(`Map: ${safeMapsUrl}`);
   }
   return lines.join('\n');
 }
@@ -92,7 +94,8 @@ function escapeIcsText(value: string): string {
 }
 
 export function buildIcsContent(event: PublicEventCalendarData): string {
-  const tz = event.timezone || 'Asia/Ho_Chi_Minh';
+  const tz = isSafeIanaTimezone(event.timezone) ? event.timezone.trim() : 'Asia/Ho_Chi_Minh';
+  const safeMapsUrl = sanitizeHttpUrl(event.mapsUrl);
   const start = toCompactDateTime(event.eventDate, event.startTime);
   const end = toCompactDateTime(event.eventDate, event.endTime);
   const nowUtc = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
@@ -124,7 +127,7 @@ export function buildIcsContent(event: PublicEventCalendarData): string {
     `SUMMARY:${summary}`,
     `LOCATION:${location}`,
     `DESCRIPTION:${description}`,
-    event.mapsUrl.trim() ? `URL:${event.mapsUrl.trim()}` : '',
+    safeMapsUrl ? `URL:${escapeIcsText(safeMapsUrl)}` : '',
     'STATUS:CONFIRMED',
     'END:VEVENT',
     'END:VCALENDAR',

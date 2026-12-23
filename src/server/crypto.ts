@@ -42,6 +42,20 @@ export function timingSafeEqualHex(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+/**
+ * Constant-time string comparison that hides both character contents and length
+ * by hashing both inputs with HMAC-SHA256 before comparing fixed-width digests.
+ */
+export function timingSafeEqualString(a: string, b: string): boolean {
+  const key =
+    process.env.COOKIE_SIGNING_SECRET && /^[0-9a-fA-F]{64}$/.test(process.env.COOKIE_SIGNING_SECRET.trim())
+      ? Buffer.from(process.env.COOKIE_SIGNING_SECRET.trim(), 'hex')
+      : Buffer.from('mls-timing-safe-compare-fallback-key', 'utf8');
+  const macA = crypto.createHmac('sha256', key).update(a, 'utf8').digest();
+  const macB = crypto.createHmac('sha256', key).update(b, 'utf8').digest();
+  return crypto.timingSafeEqual(macA, macB);
+}
+
 export async function deriveScryptKey(secret: string, saltHex: string): Promise<Buffer> {
   return new Promise((resolve, reject) => {
     crypto.scrypt(secret, Buffer.from(saltHex, 'hex'), 32, SCRYPT_OPTS, (err, derivedKey) => {
@@ -247,8 +261,5 @@ export async function verifyAdminPassword(password: string): Promise<boolean> {
 
   const envPassword = process.env.ADMIN_PASSWORD;
   if (!envPassword) return false;
-  const a = Buffer.from(password, 'utf8');
-  const b = Buffer.from(envPassword, 'utf8');
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
+  return timingSafeEqualString(password, envPassword);
 }

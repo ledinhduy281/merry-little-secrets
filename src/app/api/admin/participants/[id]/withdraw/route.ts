@@ -4,6 +4,7 @@ import { ensureDatabaseInitialized } from '@/db/init';
 import { logAudit } from '@/server/audit';
 import { checkSameOrigin, getAuthenticatedAdmin } from '@/server/auth';
 import { getPublicParticipants } from '@/server/queries';
+import { parseJsonBody } from '@/server/request-guard';
 import { VaultError, withdrawParticipantAndSplice } from '@/server/vault/assignments-vault';
 
 const BodySchema = z.object({
@@ -26,15 +27,14 @@ export async function POST(
     return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
-  let parsed: z.infer<typeof BodySchema>;
-  try {
-    parsed = BodySchema.parse(await req.json());
-  } catch {
-    return NextResponse.json(
-      { error: 'Explicit confirmation is required before withdrawing and splicing the cycle.' },
-      { status: 400 }
-    );
+  const body = await parseJsonBody(req, BodySchema, {
+    maxBytes: 4096,
+    errorMessage: 'Explicit confirmation is required before withdrawing and splicing the cycle.',
+  });
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
   }
+  const parsed = body.data;
 
   const mode = parsed.mode ?? 'live';
   const { id } = await context.params;

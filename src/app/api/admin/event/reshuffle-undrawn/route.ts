@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ensureDatabaseInitialized } from '@/db/init';
 import { logAudit } from '@/server/audit';
 import { checkSameOrigin, getAuthenticatedAdmin } from '@/server/auth';
+import { parseJsonBody } from '@/server/request-guard';
 import {
   reshuffleUndrawnAssignments,
   VaultError,
@@ -25,12 +26,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
-  let parsed: z.infer<typeof BodySchema>;
-  try {
-    parsed = BodySchema.parse(await req.json());
-  } catch {
-    return NextResponse.json({ error: 'Invalid request payload.' }, { status: 400 });
+  const body = await parseJsonBody(req, BodySchema, {
+    maxBytes: 4096,
+    errorMessage: 'Invalid request payload.',
+  });
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
   }
+  const parsed = body.data;
 
   try {
     const result = await reshuffleUndrawnAssignments(parsed.mode);

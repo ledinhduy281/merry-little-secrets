@@ -3,16 +3,19 @@ import { z } from 'zod';
 import { ensureDatabaseInitialized } from '@/db/init';
 import {
   checkSameOrigin,
+  getClientIpHash,
   readParticipantSessionCookie,
   readPendingTicketCookie,
   resolveAuthorizedMode,
   setParticipantSessionCookie,
   setPendingTicketCookie,
 } from '@/server/auth';
+import { consumeRateLimit } from '@/server/rate-limit';
+import { parseJsonBody } from '@/server/request-guard';
 import { claimDraw, VaultError } from '@/server/vault/assignments-vault';
 
 const BodySchema = z.object({
-  participantId: z.string().min(1),
+  participantId: z.string().min(1).max(64),
 });
 
 export async function POST(req: NextRequest) {
@@ -27,12 +30,26 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Sandbox preview access denied.' }, { status: 403 });
   }
 
-  let parsed: z.infer<typeof BodySchema>;
-  try {
-    parsed = BodySchema.parse(await req.json());
-  } catch {
-    return NextResponse.json({ error: 'Please select your name before opening your gift.' }, { status: 400 });
+  const claimLimit = await consumeRateLimit(
+    `draw_claim:${mode}:${getClientIpHash(req)}`,
+    30,
+    15 * 60 * 1000
+  );
+  if (!claimLimit.allowed) {
+    return NextResponse.json(
+      { error: 'Too many requests. Please try again in a few minutes.' },
+      { status: 429 }
+    );
   }
+
+  const body = await parseJsonBody(req, BodySchema, {
+    maxBytes: 4096,
+    errorMessage: 'Please select your name before opening your gift.',
+  });
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
+  }
+  const parsed = body.data;
 
   try {
     const existingSession = readParticipantSessionCookie(req, mode);

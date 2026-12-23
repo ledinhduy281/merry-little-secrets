@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { ensureDatabaseInitialized } from '@/db/init';
 import { logAudit } from '@/server/audit';
 import { checkSameOrigin, getAuthenticatedAdmin } from '@/server/auth';
+import { parseJsonBody } from '@/server/request-guard';
 import { revealSingleAssignmentForAdmin, VaultError } from '@/server/vault/assignments-vault';
 
 export const dynamic = 'force-dynamic';
@@ -26,15 +27,14 @@ export async function POST(
     return NextResponse.json({ error: 'Admin authentication required.' }, { status: 401 });
   }
 
-  let parsed: z.infer<typeof RevealBodySchema>;
-  try {
-    parsed = RevealBodySchema.parse(await req.json());
-  } catch {
-    return NextResponse.json(
-      { error: 'Explicit confirmation is required before revealing a pairing.' },
-      { status: 400 }
-    );
+  const body = await parseJsonBody(req, RevealBodySchema, {
+    maxBytes: 4096,
+    errorMessage: 'Explicit confirmation is required before revealing a pairing.',
+  });
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
   }
+  const parsed = body.data;
 
   const { id } = await context.params;
 

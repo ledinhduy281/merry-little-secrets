@@ -24,6 +24,7 @@ import {
   resolveLocalizedEventCopy,
   useLanguage,
 } from '@/lib/i18n';
+import { sanitizeHttpUrl } from '@/lib/url-safety';
 import type { PublicEventConfigDto } from '@/server/queries';
 
 interface Scene06EventInfoProps {
@@ -45,6 +46,7 @@ export function Scene06EventInfo({
   const googleCalUrl = buildGoogleCalendarUrl(event);
   const outlookCalUrl = buildOutlookCalendarUrl(event);
   const mapsEmbedUrl = buildGoogleMapsEmbedUrl(event);
+  const safeMapsUrl = sanitizeHttpUrl(event.mapsUrl);
   const icsHref =
     event.mode === 'sandbox' ? '/api/event/calendar.ics?mode=sandbox' : '/api/event/calendar.ics';
 
@@ -135,24 +137,25 @@ export function Scene06EventInfo({
       </div>
 
       {/* Google Maps Preview + Directions */}
-      {(mapsEmbedUrl || event.mapsUrl) && (
+      {(mapsEmbedUrl || safeMapsUrl) && (
         <div className="mt-5 overflow-hidden rounded-2xl border border-[#C7A66B]/35 bg-white/85">
           {mapsEmbedUrl && (
             <iframe
               title={isEn ? `Map to ${event.venueName}` : `Bản đồ tới ${event.venueName}`}
               src={mapsEmbedUrl}
               loading="lazy"
+              sandbox="allow-scripts allow-same-origin allow-popups"
               referrerPolicy="no-referrer-when-downgrade"
               className="h-48 w-full border-0"
             />
           )}
-          {event.mapsUrl && (
+          {safeMapsUrl && (
             <div className="flex items-center justify-between gap-3 px-4 py-3">
               <span className="truncate text-xs font-medium text-[#6B5144]">
                 {event.venueName}
               </span>
               <a
-                href={event.mapsUrl}
+                href={safeMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#234D3C] px-4 py-2 text-xs font-semibold text-[#FAF6EF] transition hover:bg-[#31644F]"

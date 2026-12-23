@@ -8,10 +8,12 @@ import {
   setParticipantSessionCookie,
   setPendingTicketCookie,
 } from '@/server/auth';
+import { consumeRateLimit } from '@/server/rate-limit';
+import { parseJsonBody } from '@/server/request-guard';
 import { changeRecoveryCode, VaultError } from '@/server/vault/assignments-vault';
 
 const BodySchema = z.object({
-  newCode: z.string().optional(),
+  newCode: z.string().max(64).optional(),
   generateRandom: z.boolean().optional(),
 });
 
@@ -32,12 +34,26 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Please unlock your secret before changing your recovery code.' }, { status: 401 });
   }
 
-  let parsed: z.infer<typeof BodySchema>;
-  try {
-    parsed = BodySchema.parse(await req.json());
-  } catch {
-    return NextResponse.json({ error: 'Invalid code rotation payload.' }, { status: 400 });
+  const rateStatus = await consumeRateLimit(
+    `change_code:${mode}:${sessionPayload.participantId}`,
+    10,
+    15 * 60 * 1000
+  );
+  if (!rateStatus.allowed) {
+    return NextResponse.json(
+      { error: 'Too many code change attempts. Please wait a few minutes.' },
+      { status: 429 }
+    );
   }
+
+  const body = await parseJsonBody(req, BodySchema, {
+    maxBytes: 4096,
+    errorMessage: 'Invalid code rotation payload.',
+  });
+  if (!body.ok) {
+    return NextResponse.json({ error: body.error }, { status: body.status });
+  }
+  const parsed = body.data;
 
   try {
     const result = await changeRecoveryCode({
